@@ -4,7 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Trung Tâm Cầu Lông Linh Đàm</title>
+    <meta name="application-name" content="Trung Tâm Cầu Lông Linh Đàm">
+    <meta property="og:site_name" content="Trung Tâm Cầu Lông Linh Đàm">
+    <meta property="og:title" content="Trung Tâm Cầu Lông Linh Đàm">
+    <meta property="og:url" content="https://badminton-linhdam.vercel.app/">
     <link rel="icon" type="image/png" href="logo.png">
+
+    <!-- Khai báo tên trang web cho Google Search (thay thế chữ Vercel) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Trung Tâm Cầu Lông Linh Đàm",
+      "alternateName": ["TTCL Linh Đàm", "Học Viện Cầu Lông Linh Đàm"],
+      "url": "https://badminton-linhdam.vercel.app/"
+    }
+    </script>
     
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -146,7 +161,7 @@
 
         .hero p {
             font-size: 16px;
-            max-width: 700px;
+            max-width: 750px;
             margin: 0 auto 25px auto;
             font-weight: 500;
         }
@@ -219,7 +234,7 @@
             font-size: 15px;
         }
 
-        /* --- PHẦN TIN TỨC SỰ KIỆN MIỄN PHÍ THANH HÀ --- */
+        /* --- PHẦN TIN TỨC SỰ KIỆN MIỄN PHÍ HÀ ĐÔNG & ĐẠI THANH --- */
         .news-section {
             background: var(--white);
             border-radius: 20px;
@@ -363,7 +378,7 @@
             gap: 12px;
         }
 
-        .event-form input {
+        .event-form input, .event-form select {
             width: 100%;
             padding: 12px 16px;
             border-radius: 8px;
@@ -861,7 +876,7 @@
 <body>
 
     <div class="top-bar">
-        🔥 ĐĂNG KÝ NGAY HÔM NAY – MIỄN PHÍ HỌC THỬ KHU VỰC THANH HÀ! | HOTLINE: 0981 473 028
+        🔥 ĐĂNG KÝ NGAY HÔM NAY – MIỄN PHÍ HỌC THỬ KHU VỰC HÀ ĐÔNG & ĐẠI THANH (ĐẾN HẾT T12/2026)! | HOTLINE: 0981 473 028
     </div>
 
     <header>
@@ -874,7 +889,7 @@
         </div>
         <nav>
             <ul>
-                <li><a href="#tintuc">Sự Kiện Thanh Hà</a></li>
+                <li><a href="#tintuc">Ưu Đãi Học Thử</a></li>
                 <li><a href="#coso">Hệ thống sân</a></li>
                 <li><a href="#khoahoc">Khóa học</a></li>
                 <li><a href="#giaidau">Giải đấu 2026</a></li>
@@ -885,9 +900,9 @@
     </header>
 
     <section class="hero">
-        <div class="hero-badge">Đặc quyền độc quyền 15/10</div>
-        <h2>Dạy Cầu Lông Miễn Phí Tại Thanh Hà</h2>
-        <p>Chương trình đồng hành cùng học sinh khu vực Thanh Hà rèn luyện sức khỏe, phát triển kỹ năng thể thao hoàn toàn miễn phí!</p>
+        <div class="hero-badge">Ưu đãi đặc biệt đến hết tháng 12/2026</div>
+        <h2>Dạy Cầu Lông Miễn Phí Tại Hà Đông & Đại Thanh</h2>
+        <p>Chương trình trải nghiệm và rèn luyện kỹ năng cầu lông miễn phí tại Sân Ngọc Vân (Hà Đông) và Sân Đại Thanh dành cho học viên mới!</p>
         <div class="hero-buttons">
             <a href="#tintuc" class="btn-main"><i class="fa-solid fa-gift"></i> Xem Chi Tiết & Đăng Ký</a>
             <a href="https://zalo.me/0981473028" target="_blank" class="btn-secondary"><i class="fa-solid fa-comment-dots"></i> Tư Vấn Qua Zalo</a>
@@ -896,64 +911,70 @@
 
     <div class="container">
 
-        <!-- ================= MỤC TIN TỨC & SỰ KIỆN THANH HÀ MỚI BỔ SUNG ================= -->
+        <!-- ================= MỤC TIN TỨC & SỰ KIỆN MIỄN PHÍ HÀ ĐÔNG & ĐẠI THANH ================= -->
         <div id="tintuc" class="news-section">
             <div class="news-header">
                 <span>Tin Tức & Sự Kiện Nổi Bật</span>
-                <h3>Chuỗi Sự Kiện Dạy Cầu Lông Miễn Phí Cho Học Sinh Khu Vực Thanh Hà</h3>
+                <h3>Chương Trình Dạy Thử Cầu Lông Miễn Phí Tại Hà Đông & Đại Thanh</h3>
             </div>
 
             <div class="news-grid">
                 <div class="news-info">
-                    <h4>🏸 Cơ hội rèn luyện thể thao chuyên nghiệp không mất phí!</h4>
-                    <p>Nhằm tạo sân chơi lành mạnh, rèn luyện sức khỏe và phát triển năng khiếu thể thao cho các em học sinh, Trung tâm tổ chức chuỗi sự kiện hướng dẫn kỹ năng cầu lông cơ bản hoàn toàn miễn phí, độc quyền cho học sinh khu vực Thanh Hà.</p>
+                    <h4>🏸 Trải nghiệm sân tập & giáo trình chuyên nghiệp hoàn toàn miễn phí!</h4>
+                    <p>Nhằm tạo điều kiện cho các bạn học sinh, sinh viên và người yêu thích cầu lông tại khu vực Hà Đông và Đại Thanh được tiếp cận phương pháp tập luyện bài bản, Trung Tâm Cầu Lông Linh Đàm triển khai chương trình học thử miễn phí tại cả 2 cơ sở.</p>
                     
                     <div class="news-detail-block">
-                        <h5><i class="fa-solid fa-user-check"></i> 1. Đối Tượng Áp Dụng</h5>
+                        <h5><i class="fa-solid fa-user-check"></i> 1. Đối Tượng & Nội Dung Trải Nghiệm</h5>
                         <ul>
-                            <li>Dành riêng cho các em học sinh độ tuổi từ <strong>8 đến 18 tuổi</strong>.</li>
-                            <li>Đang sinh sống và học tập tại khu vực Thanh Hà.</li>
+                            <li>Dành cho học sinh, sinh viên và người mới bắt đầu tại khu vực <strong>Hà Đông & Đại Thanh</strong>.</li>
+                            <li>Được HLV kiểm tra trình độ, hướng dẫn cách cầm vợt, bộ pháp di chuyển và kỹ thuật đánh cầu cơ bản.</li>
                         </ul>
                     </div>
 
                     <div class="news-detail-block">
-                        <h5><i class="fa-solid fa-clock"></i> 2. Thời Gian & Khung Ca Học</h5>
+                        <h5><i class="fa-solid fa-clock"></i> 2. Thời Gian Áp Dụng</h5>
                         <ul>
-                            <li><strong>Ngày bắt đầu:</strong> 15/10/2026.</li>
-                            <li><strong>Ca 1:</strong> 15h30 – 17h30 chiều.</li>
-                            <li><strong>Ca 2:</strong> 18h00 – 20h00 tối.</li>
+                            <li><strong>Thời hạn chương trình:</strong> Áp dụng từ nay đến <strong>hết tháng 12/2026</strong>.</li>
+                            <li><strong>Lịch học nhóm cố định:</strong> Thứ 7 & Chủ Nhật hàng tuần (15h30 – 17h30) hoặc sắp xếp theo ca tập tại cơ sở.</li>
                         </ul>
                     </div>
 
                     <div class="news-detail-block">
-                        <h5><i class="fa-solid fa-location-dot"></i> 3. Địa Điểm Tổ Chức</h5>
+                        <h5><i class="fa-solid fa-location-dot"></i> 3. Địa Điểm Tổ Chức (2 Cơ Sở)</h5>
                         <ul>
-                            <li><strong>Sân Cầu Lông LoL:</strong> Số 32, Đường Miền Đông, Thôn Thượng, Thanh Oai, Hà Nội.</li>
-                            <li>Không gian thoáng mát, thảm tiêu chuẩn, ánh sáng chống chói.</li>
+                            <li><strong>Cơ sở 1 – Đại Thanh:</strong> Sân cầu lông Đại Thanh (Đường Phan Trọng Tuệ / Giữa số 61 và 63 đối diện KĐT Đại Thanh, Hà Nội).</li>
+                            <li><strong>Cơ sở 2 – Hà Đông:</strong> Sân cầu lông Ngọc Vân (Số 948 Quang Trung, Yên Nghĩa, Hà Đông, Hà Nội).</li>
                         </ul>
                     </div>
                 </div>
 
                 <div>
                     <div class="news-images">
-                        <img src="giai1.jpg" alt="Học sinh tập cầu lông 1" class="full-img">
-                        <img src="giai3.jpg" alt="Học sinh tập cầu lông 2">
+                        <img src="giai1.jpg" alt="Học viên tập cầu lông 1" class="full-img">
+                        <img src="giai3.jpg" alt="Học viên tập cầu lông 2">
                         <img src="chuyensau5.jpg" alt="Hoạt động trung tâm">
                     </div>
 
                     <!-- FORM ĐĂNG KÝ HỌC THỬ TẠI MỤC TIN TỨC -->
                     <div class="event-booking-box">
-                        <h4>Đăng Ký Giữ Chỗ Miễn Phí</h4>
-                        <p style="font-size: 13px; margin-bottom: 12px;">Điền thông tin của con để trung tâm liên hệ sắp xếp ca học:</p>
+                        <h4>Đăng Ký Học Thử Miễn Phí</h4>
+                        <p style="font-size: 13px; margin-bottom: 12px;">Điền thông tin để trung tâm sắp xếp lịch học thử tại Hà Đông hoặc Đại Thanh (đến hết T12/2026):</p>
                         <form class="event-form" action="https://formspree.io/f/mjygkkqr" method="POST">
                             <div>
-                                <input type="text" name="Ho_Ten_Con" placeholder="Họ và tên của con *" required>
+                                <input type="text" name="Ho_Ten_Hoc_Vien" placeholder="Họ và tên học viên *" required>
                             </div>
                             <div>
-                                <input type="number" name="Do_Tuoi" placeholder="Độ tuổi của con *" required>
+                                <input type="number" name="Do_Tuoi" placeholder="Độ tuổi *" required>
                             </div>
                             <div class="full-width">
-                                <input type="tel" name="So_Dien_Thoai_Phu_Huynh" placeholder="Số điện thoại / Zalo của phụ huynh *" required>
+                                <select name="Dia_Diem_Hoc_Thu" required>
+                                    <option value="">-- Chọn địa điểm học thử miễn phí --</option>
+                                    <option value="Sân cầu lông Đại Thanh (Phan Trọng Tuệ)">Cơ sở 1: Sân cầu lông Đại Thanh</option>
+                                    <option value="Sân cầu lông Ngọc Vân (948 Quang Trung, Hà Đông)">Cơ sở 2: Sân cầu lông Ngọc Vân (Hà Đông)</option>
+                                </select>
+                            </div>
+                            <div class="full-width">
+                                <input type="tel" name="So_Dien_Thoai" placeholder="Số điện thoại / Zalo liên hệ *" required>
                             </div>
                             <div class="full-width">
                                 <button type="submit" class="btn-event-submit"><i class="fa-solid fa-paper-plane"></i> Gửi Đăng Ký Miễn Phí Ngay</button>
@@ -984,7 +1005,7 @@
                     <li>
                         <i class="fa-solid fa-map-pin"></i>
                         <div>
-                            <strong>Cơ sở 2:</strong> Sân cầu lông Ngọc Vân (948 Quang Trung, Yên Nghĩa, Hà Nội).<br>
+                            <strong>Cơ sở 2:</strong> Sân cầu lông Ngọc Vân (948 Quang Trung, Yên Nghĩa, Hà Đông, Hà Nội).<br>
                             <a href="https://maps.app.goo.gl/zvnaJq1NNevaxzfL6" target="_blank" class="map-link"><i class="fa-solid fa-route"></i> Xem đường đi Google Maps</a>
                         </div>
                     </li>
@@ -1195,17 +1216,17 @@
                     <select name="Co_So" required>
                         <option value="">-- Chọn cơ sở tập luyện --</option>
                         <option value="Cơ sở 1: Sân Đại Thanh (Phan Trọng Tuệ)">Cơ sở 1: Sân Đại Thanh (Phan Trọng Tuệ)</option>
-                        <option value="Cơ sở 2: Sân Ngọc Vân (Quang Trung, Yên Nghĩa)">Cơ sở 2: Sân Ngọc Vân (Quang Trung, Yên Nghĩa)</option>
+                        <option value="Cơ sở 2: Sân Ngọc Vân (948 Quang Trung, Hà Đông)">Cơ sở 2: Sân Ngọc Vân (948 Quang Trung, Hà Đông)</option>
                     </select>
                 </div>
                 <div>
                     <select name="Khoa_Hoc" id="khoaHocSelect" onchange="checkHoc11(this)" required>
                         <option value="">-- Chọn khóa học / nhu cầu --</option>
+                        <option value="Đăng ký dạy thử miễn phí (Hà Đông / Đại Thanh - đến hết T12/2026)">Đăng ký dạy thử miễn phí (Hà Đông / Đại Thanh)</option>
                         <option value="Lớp Cơ Bản">Lớp Cơ Bản</option>
                         <option value="Lớp Nâng Cao">Lớp Nâng Cao</option>
                         <option value="Lớp Chuyên Sâu">Lớp Chuyên Sâu (HLV trưởng đứng lớp)</option>
                         <option value="Lớp Cá Nhân Hóa (1-1 đến 1-4)">Lớp Cá Nhân Hóa (1-1 đến 1-4)</option>
-                        <option value="Đăng ký miễn phí học thử Thanh Hà">Đăng ký miễn phí học thử Thanh Hà</option>
                     </select>
                 </div>
                 
@@ -1238,7 +1259,7 @@
             <div class="footer-col">
                 <h5>Hệ Thống Cơ Sở</h5>
                 <p><i class="fa-solid fa-location-dot"></i> CS1: Sân Đại Thanh, Phan Trọng Tuệ, Hà Nội</p>
-                <p><i class="fa-solid fa-location-dot"></i> CS2: 948 Quang Trung, Yên Nghĩa, Hà Nội</p>
+                <p><i class="fa-solid fa-location-dot"></i> CS2: Sân Ngọc Vân, 948 Quang Trung, Yên Nghĩa, Hà Đông, Hà Nội</p>
             </div>
             <div class="footer-col">
                 <h5>Liên Hệ & Hỗ Trợ</h5>
