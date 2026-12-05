@@ -751,6 +751,72 @@
             transform: scale(1.05);
         }
 
+        /* --- FORM ĐĂNG KÝ GIẢI ĐẤU 2027 --- */
+        .tour-register {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.06);
+            margin-top: 35px;
+            border-left: 6px solid var(--accent-orange);
+        }
+        .tour-register h3 {
+            font-size: 26px;
+            color: var(--primary-green);
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+        .tour-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 24px;
+            margin: 10px 0 22px 0;
+            font-size: 14px;
+            color: #444;
+            font-weight: 600;
+        }
+        .tour-meta i { color: var(--accent-orange); margin-right: 6px; }
+        .tour-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .tour-form .full-width { grid-column: span 2; }
+        .tour-form label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .tour-form input, .tour-form select, .tour-form textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid #d5d9d7;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+        }
+        .tour-form input:focus, .tour-form select:focus, .tour-form textarea:focus {
+            border-color: var(--primary-green);
+        }
+        #doiGroup { display: none; }
+        .tour-status {
+            display: none;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .tour-status.ok { display: block; background: #e6f6ec; color: #0b6b3a; }
+        .tour-status.err { display: block; background: #fdecea; color: #b3261e; }
+        @media (max-width: 600px) {
+            .tour-form { grid-template-columns: 1fr; }
+            .tour-form .full-width { grid-column: span 1; }
+            .tour-register { padding: 24px 18px; }
+        }
+
         .booking-section {
             background: linear-gradient(135deg, var(--primary-green), var(--light-green));
             color: var(--white);
@@ -893,6 +959,7 @@
                 <li><a href="#coso">Hệ thống sân</a></li>
                 <li><a href="#khoahoc">Khóa học</a></li>
                 <li><a href="#giaidau">Giải đấu 2026</a></li>
+                <li><a href="#dangkygiai">Đăng ký giải 2027</a></li>
                 <li><a href="#datlich">Đăng ký lịch tập</a></li>
                 <li><a href="https://zalo.me/0981473028" target="_blank" class="btn-cta"><i class="fa-solid fa-phone"></i> Liên hệ Zalo</a></li>
             </ul>
@@ -1201,6 +1268,81 @@
             </div>
         </div>
 
+        <div id="dangkygiai" class="tour-register">
+            <h3>🏸 Đăng Ký: GIẢI CẦU LÔNG LINH ĐÀM - NGỌC VÂN BADMINTON 2027</h3>
+            <div class="tour-meta">
+                <span><i class="fa-solid fa-calendar-days"></i>Thời gian: 16 - 17/01/2027</span>
+                <span><i class="fa-solid fa-location-dot"></i>Sân Ngọc Vân, 948 Quang Trung, Yên Nghĩa, Hà Đông, Hà Nội</span>
+            </div>
+
+            <form id="tourForm" class="tour-form" action="https://formspree.io/f/mjygkkqr" method="POST">
+                <input type="hidden" name="Giai_Dau" value="GIẢI CẦU LÔNG LINH ĐÀM - NGỌC VÂN BADMINTON 2027 (16-17/01/2027)">
+                <input type="hidden" name="_subject" value="Đăng ký Giải Linh Đàm - Ngọc Vân Badminton 2027">
+
+                <div>
+                    <label for="tHoTen">Họ và tên VĐV *</label>
+                    <input type="text" id="tHoTen" name="Ho_Va_Ten" placeholder="Nguyễn Văn A" required>
+                </div>
+                <div>
+                    <label for="tSdt">Số điện thoại / Zalo *</label>
+                    <input type="tel" id="tSdt" name="So_Dien_Thoai" placeholder="09xx xxx xxx" pattern="[0-9 .+\-]{9,15}" required>
+                </div>
+                <div>
+                    <label for="tNgaySinh">Ngày sinh *</label>
+                    <input type="date" id="tNgaySinh" name="Ngay_Sinh" required>
+                </div>
+                <div>
+                    <label for="tClb">CLB / Đơn vị</label>
+                    <input type="text" id="tClb" name="CLB" placeholder="Để trống nếu thi đấu tự do">
+                </div>
+                <div>
+                    <label for="tNoiDung">Nội dung thi đấu *</label>
+                    <select id="tNoiDung" name="Noi_Dung" onchange="toggleDoi(this)" required>
+                        <option value="">-- Chọn nội dung --</option>
+                        <option value="Đơn nam">Đơn nam</option>
+                        <option value="Đơn nữ">Đơn nữ</option>
+                        <option value="Đôi nam">Đôi nam</option>
+                        <option value="Đôi nữ">Đôi nữ</option>
+                        <option value="Đôi nam nữ">Đôi nam nữ</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="tTrinhDo">Trình độ *</label>
+                    <select id="tTrinhDo" name="Trinh_Do" required>
+                        <option value="">-- Chọn trình độ --</option>
+                        <option value="Mới chơi / Cơ bản">Mới chơi / Cơ bản</option>
+                        <option value="Trung bình">Trung bình</option>
+                        <option value="Khá">Khá</option>
+                        <option value="Nâng cao / Bán chuyên">Nâng cao / Bán chuyên</option>
+                    </select>
+                </div>
+
+                <div id="doiGroup" class="full-width" style="display:none;">
+                    <div class="tour-form" style="grid-template-columns: 1fr 1fr;">
+                        <div>
+                            <label for="tTenDoi">Họ tên VĐV 2 (đồng đội) *</label>
+                            <input type="text" id="tTenDoi" name="Ho_Ten_VDV_2" placeholder="Nguyễn Văn B">
+                        </div>
+                        <div>
+                            <label for="tSdtDoi">SĐT VĐV 2</label>
+                            <input type="tel" id="tSdtDoi" name="SDT_VDV_2" placeholder="09xx xxx xxx">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="full-width">
+                    <label for="tGhiChu">Ghi chú</label>
+                    <textarea id="tGhiChu" name="Ghi_Chu" rows="3" placeholder="Yêu cầu riêng (khung giờ thi đấu, tìm bạn đánh đôi...)"></textarea>
+                </div>
+                <div class="full-width">
+                    <div id="tourStatus" class="tour-status" role="status"></div>
+                </div>
+                <div class="full-width">
+                    <button type="submit" class="btn-submit"><i class="fa-solid fa-paper-plane"></i> Gửi Đăng Ký Giải Đấu</button>
+                </div>
+            </form>
+        </div>
+
         <div id="datlich" class="booking-section">
             <h3>Đăng Ký Lớp Học & Đặt Lịch Tập Trực Tuyến</h3>
             <p>Điền thông tin của bạn bên dưới, hệ thống sẽ tự động gửi thông tin về email của trung tâm!</p>
@@ -1304,6 +1446,45 @@
                 khuVucInput.value = "";
             }
         }
+
+        // Form đăng ký giải đấu 2027: hiện ô VĐV 2 khi chọn nội dung đôi
+        function toggleDoi(selectObj) {
+            var isDoi = selectObj.value.indexOf("Đôi") === 0;
+            var group = document.getElementById("doiGroup");
+            var ten = document.getElementById("tTenDoi");
+            group.style.display = isDoi ? "block" : "none";
+            if (isDoi) {
+                ten.setAttribute("required", "true");
+            } else {
+                ten.removeAttribute("required");
+                ten.value = "";
+                document.getElementById("tSdtDoi").value = "";
+            }
+        }
+
+        // Gửi form giải đấu bằng fetch để ở lại trang và báo kết quả
+        document.getElementById("tourForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            var form = e.currentTarget;
+            var status = document.getElementById("tourStatus");
+            var show = function (cls, msg) { status.className = "tour-status " + cls; status.textContent = msg; };
+
+            if (form.action.indexOf("REPLACE_WITH_TOURNAMENT_FORM_ENDPOINT") !== -1) {
+                show("err", "Form chưa được cấu hình nơi nhận dữ liệu. Vui lòng liên hệ Zalo 0981 473 028 để đăng ký.");
+                return;
+            }
+            var btn = form.querySelector("button[type=submit]");
+            btn.disabled = true;
+            fetch(form.action, { method: "POST", body: new FormData(form), headers: { "Accept": "application/json" } })
+                .then(function (r) {
+                    if (!r.ok) throw new Error("HTTP " + r.status);
+                    form.reset();
+                    toggleDoi(document.getElementById("tNoiDung"));
+                    show("ok", "Đăng ký thành công! Ban tổ chức sẽ liên hệ xác nhận qua Zalo/SĐT.");
+                })
+                .catch(function () { show("err", "Gửi chưa được. Vui lòng thử lại hoặc nhắn Zalo 0981 473 028."); })
+                .finally(function () { btn.disabled = false; });
+        });
     </script>
 
 </body>
