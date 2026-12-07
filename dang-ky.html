@@ -33,6 +33,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <div class="grid">
 <div class="field"><label for="name">Họ và tên vận động viên <em>*</em></label><input id="name" name="Ho_va_ten" autocomplete="name" required placeholder="Nhập họ và tên"></div>
 <div class="field"><label for="phone">Số điện thoại / Zalo <em>*</em></label><input id="phone" name="So_dien_thoai" type="tel" autocomplete="tel" required placeholder="Nhập số điện thoại"></div>
+<div class="field"><label for="email">Email nhận xác nhận</label><input id="email" name="Email" type="email" autocomplete="email" placeholder="name@example.com"><span class="hint">Không bắt buộc; nhập email để nhận mã đăng ký và lệ phí.</span></div>
 <div class="field"><label for="event">Nội dung đăng ký <em>*</em></label><select id="event" name="Noi_dung_thi_dau" required><option value="">-- Chọn nội dung --</option><option>Đơn nam</option><option>Đơn nữ</option><option>Đôi nam</option><option>Đôi nữ</option><option>Đôi nam nữ</option></select></div>
 <div class="field"><label for="level">Trình độ / nhóm thi đấu</label><select id="level" name="Trinh_do"><option value="">-- Chọn nếu đã xác định --</option><option>Phong trào</option><option>Trung bình</option><option>Khá</option><option>Nâng cao</option><option>Chưa xác định / cần tư vấn</option></select></div>
 <div class="field"><label for="partner">Họ tên đồng đội (nếu đăng ký nội dung đôi)</label><input id="partner" name="Dong_doi" placeholder="Nhập tên đồng đội nếu đã có"></div>
@@ -42,6 +43,14 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <label class="consent"><input type="checkbox" name="Xac_nhan_thong_tin" value="Đồng ý" required><span>Tôi xác nhận thông tin đã cung cấp là chính xác và đồng ý để Ban tổ chức liên hệ về việc đăng ký giải đấu.</span></label>
 <button class="submit" type="submit"><i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ</button>
 </form>
+<div id="regResult" class="form-card" style="display:none;margin-top:20px;border:1px solid #dce9dd;background:#f7fbf7"></div>
+<iframe name="submitFrame" id="submitFrame" title="Kết quả gửi biểu mẫu" style="display:none"></iframe>
+<div id="paymentProof" class="form-card" style="display:none;margin-top:20px;border:2px dashed #e7dba0">
+<h2 style="color:#BD1010">Gửi ảnh xác nhận thanh toán</h2><p class="sub">Sau khi chuyển khoản, tải ảnh giao dịch thành công lên để Ban tổ chức đối chiếu.</p>
+<form id="proofForm" method="POST" target="submitFrame" action="https://script.google.com/macros/s/AKfycbzRajIAsxARnh_LPG3DM6hxdPHzaGWpgheYaRgfGIugcsAw_9SGrznHTO1hcWy5W2sB/exec">
+<input type="hidden" name="action" value="uploadProof"><input type="hidden" name="code" id="proofCode"><input type="hidden" name="phone" id="proofPhone"><input type="hidden" name="fileData" id="proofData">
+<div class="field"><label for="proofFile">Ảnh chụp giao dịch (JPG, PNG hoặc WEBP)</label><input id="proofFile" type="file" accept="image/jpeg,image/png,image/webp" required><span class="hint">Dung lượng tối đa 4 MB. Ảnh sẽ được lưu vào hồ sơ đăng ký.</span></div>
+<button class="submit" type="submit" style="margin-top:16px">GỬI ẢNH THANH TOÁN</button></form><p id="proofResult" class="hint" style="margin-top:12px"></p></div>
 
 <div class="form-card" style="margin-top:20px;border:2px dashed #e7dba0">
 <h2 style="color:#BD1010">Thông tin chuyển khoản lệ phí</h2><p class="sub">Khu vực QR và thông tin ngân hàng sẽ được cập nhật khi Ban tổ chức công bố chính thức.</p>
@@ -56,7 +65,50 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <script>
 const API_URL='https://script.google.com/macros/s/AKfycbzRajIAsxARnh_LPG3DM6hxdPHzaGWpgheYaRgfGIugcsAw_9SGrznHTO1hcWy5W2sB/exec';
 const regForm=document.getElementById('registrationForm');
-const regResult=document.getElementById('submitResult');
-regForm.addEventListener('submit',e=>{if(API_URL.startsWith('DAN_')){e.preventDefault();regResult.textContent='Biểu mẫu đang chờ Ban tổ chức kết nối hệ thống dữ liệu. Chưa thể tiếp nhận đăng ký trực tuyến.';return;}regForm.action=API_URL;regResult.textContent='Đang gửi đăng ký…';});
-window.addEventListener('message',e=>{if(!e.data||e.data.type!=='LDNV_RESPONSE')return;const d=e.data.payload;if(d.ok){regResult.innerHTML='';regResult.textContent='Đã tiếp nhận đăng ký. Mã hồ sơ của bạn: '+d.code+'. Hãy lưu mã này và dùng trang Tra cứu hồ sơ để kiểm tra trạng thái.';regForm.reset();}else{regResult.textContent=d.message||'Chưa gửi được hồ sơ. Vui lòng thử lại.';}});
+const regResult=document.getElementById('regResult');
+regForm.addEventListener('submit',()=>{
+  regForm.querySelector('.submit').disabled=true;
+  regResult.style.display='block';
+  regResult.textContent='Đang gửi thông tin đăng ký…';
+});
+function showProofForm(code,phone){
+  document.getElementById('proofCode').value=code;
+  document.getElementById('proofPhone').value=phone;
+  document.getElementById('paymentProof').style.display='block';
+}
+window.addEventListener('message',e=>{
+  if(!e.data||e.data.type!=='LDNV_RESPONSE')return;
+  const d=e.data.payload||{};
+  if(d.action==='uploadProof'){
+    document.getElementById('proofResult').textContent=d.ok?'Đã nhận ảnh thanh toán. Ban tổ chức sẽ kiểm tra và cập nhật trạng thái.':(d.message||'Chưa tải được ảnh, vui lòng thử lại.');
+    return;
+  }
+  if(d.ok){
+    regForm.style.display='none';
+    regResult.style.display='block';
+    regResult.innerHTML='';
+    const h=document.createElement('h2');h.textContent='Bạn đã đăng ký thành công!';
+    const p=document.createElement('p');p.textContent='Mã đăng ký: '+d.code+' • Lệ phí: '+Number(d.fee||0).toLocaleString('vi-VN')+'đ';
+    const note=document.createElement('p');note.textContent='Hồ sơ đã được ghi nhận. Trạng thái thanh toán: Chưa thanh toán; Ban tổ chức sẽ xác nhận sau khi đối chiếu.';
+    regResult.append(h,p,note);
+    showProofForm(d.code,document.getElementById('phone').value);
+    document.getElementById('paymentProof').scrollIntoView({behavior:'smooth',block:'center'});
+  }else{
+    regResult.style.display='block';
+    regResult.textContent=d.message||'Chưa gửi được hồ sơ. Vui lòng thử lại.';
+    regForm.querySelector('.submit').disabled=false;
+  }
+});
+document.getElementById('proofForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const file=document.getElementById('proofFile').files[0];
+  const out=document.getElementById('proofResult');
+  if(!file){out.textContent='Vui lòng chọn ảnh thanh toán.';return;}
+  if(file.size>4*1024*1024){out.textContent='Ảnh vượt quá 4 MB. Vui lòng chọn ảnh nhỏ hơn.';return;}
+  out.textContent='Đang tải ảnh lên…';
+  const reader=new FileReader();
+  reader.onload=()=>{document.getElementById('proofData').value=reader.result;e.target.submit();};
+  reader.onerror=()=>{out.textContent='Không đọc được ảnh. Vui lòng thử lại.';};
+  reader.readAsDataURL(file);
+});
 </script></body></html>
