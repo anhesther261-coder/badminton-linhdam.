@@ -65,7 +65,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <i class="fa-solid fa-qrcode" style="font-size:54px;color:#BD1010"></i><b style="margin-top:12px;color:#8f0909">KHU VỰC MÃ QR NGÂN HÀNG</b><small style="color:#777;margin-top:6px">Sẽ thay bằng ảnh QR chính thức</small>
 </div><div style="font-size:13px"><p><b>Ngân hàng:</b> Chờ cập nhật</p><p><b>Chủ tài khoản:</b> Chờ cập nhật</p><p><b>Số tài khoản:</b> Chờ cập nhật</p><p><b>Nội dung chuyển khoản:</b></p><code id="transferContent" style="display:block;padding:12px;background:#fff8d7;border-radius:8px">Mã chuyển khoản sẽ hiển thị sau khi đăng ký</code><small style="color:#777">Chưa thực hiện chuyển khoản cho đến khi có thông báo lệ phí và tài khoản chính thức từ BTC.</small></div>
 </div></div>
-<p class="footnote">Mã đăng ký được hệ thống tự động tạo riêng cho từng hồ sơ. Một số điện thoại có thể đăng ký nhiều vận động viên hoặc nhiều nội dung thi đấu.</p></section>
+<p class="footnote">Sau khi gửi đăng ký thành công, hệ thống sẽ cấp mã riêng cho từng hồ sơ. Bạn vui lòng lưu lại mã đăng ký và số điện thoại để tra cứu ngày, giờ tiếp nhận cùng trạng thái xác nhận của Ban tổ chức tại mục “Tra cứu hồ sơ”. Một số điện thoại có thể đăng ký nhiều vận động viên hoặc nhiều nội dung thi đấu.</p></section>
 <section class="zalo-panel"><div class="zalo-visual"><i class="fa-brands fa-rocketchat"></i><b>NHÓM ZALO GIẢI ĐẤU</b><small>ẢNH / QR MỜI VÀO NHÓM SẼ ĐƯỢC CẬP NHẬT</small></div><div class="zalo-copy"><h2>Kết nối cộng đồng giải đấu</h2><p>Tham gia nhóm Zalo để nhận thông báo từ Ban tổ chức, lịch thi đấu, hướng dẫn check-in và các cập nhật quan trọng. Hiện Ban tổ chức chưa cung cấp mã QR/link mời nhóm chính thức.</p><a class="zalo-link" href="https://zalo.me/0981473028" target="_blank" rel="noopener"><i class="fa-solid fa-comment-dots"></i>&nbsp; Nhắn BTC để nhận link nhóm</a></div></section>
 <div class="back"><a href="giai-dau-2027.html"><i class="fa-solid fa-arrow-left"></i> Quay lại thông tin giải đấu</a></div>
 </main>
@@ -151,26 +151,29 @@ function jsonp(params,callback){
 let verifyAttempts=0;
 let verifyTimer=null;
 let submittedIdentity=null;
+function normalizeLookupText(value){
+  return String(value||'').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/đ/g,'d').replace(/\\s+/g,' ');
+}
 function verifySubmittedRegistration(){
   if(!registrationPending||registrationHandled||!submittedIdentity)return;
   verifyAttempts++;
-  jsonp({
-    action:'verifyRegistration',
-    phone:submittedIdentity.phone,
-    name:submittedIdentity.name,
-    event:submittedIdentity.event,
-    partner:submittedIdentity.partner
-  },d=>{
+  jsonp({action:'lookupByPhone',phone:submittedIdentity.phone},d=>{
     if(!registrationPending||registrationHandled)return;
-    if(d&&d.ok&&d.code){
-      showRegistration({...d,duplicate:false});
+    const records=d&&d.ok&&Array.isArray(d.records)?d.records:[];
+    const found=records.find(r=>
+      normalizeLookupText(r.name)===normalizeLookupText(submittedIdentity.name)&&
+      normalizeLookupText(r.event)===normalizeLookupText(submittedIdentity.event)&&
+      normalizeLookupText(r.partner)===normalizeLookupText(submittedIdentity.partner)
+    );
+    if(found&&found.code){
+      showRegistration({ok:true,code:found.code,name:found.name,status:found.status,payment:found.payment,fee:found.fee,date:found.date});
       return;
     }
-    if(verifyAttempts<20){
-      verifyTimer=setTimeout(verifySubmittedRegistration,1000);
+    if(verifyAttempts<30){
+      verifyTimer=setTimeout(verifySubmittedRegistration,1500);
       return;
     }
-    regResult.textContent='Biểu mẫu đã được gửi. Hệ thống chưa xác minh được kết quả ngay lúc này. Bạn vui lòng không gửi lại; hãy dùng chức năng Tra cứu hồ sơ hoặc liên hệ Ban tổ chức để kiểm tra.';
+    regResult.textContent='Hệ thống đang xử lý hồ sơ. Bạn vui lòng không gửi lại biểu mẫu. Hãy thử Tra cứu hồ sơ sau ít phút bằng mã đăng ký (nếu đã nhận được) và số điện thoại, hoặc liên hệ Ban tổ chức để được hỗ trợ.';
     const button=regForm.querySelector('.submit');
     button.disabled=false;
     button.innerHTML='<i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ';
@@ -186,11 +189,11 @@ function showRegistration(d){
   const h=document.createElement('h2');
   h.textContent=d.duplicate?'Hồ sơ này đã được đăng ký trước đó':'Đăng ký đã được tiếp nhận thành công!';
   const p=document.createElement('p');
-  p.textContent='Mã đăng ký: '+d.code+' • Lệ phí: '+Number(d.fee||0).toLocaleString('vi-VN')+'đ';
+  p.textContent='Mã đăng ký: '+d.code+' • Lệ phí: '+Number(d.fee||0).toLocaleString('vi-VN')+'đ'+(d.date?' • Thời gian ghi nhận: '+new Date(d.date).toLocaleString('vi-VN'):'');
   const note=document.createElement('p');
   note.textContent=d.duplicate
     ?'Hệ thống đã tìm thấy hồ sơ trùng khớp và xác nhận đơn này đã được tiếp nhận trước đó. Bạn không cần gửi lại biểu mẫu. Vui lòng lưu mã đăng ký và tra cứu trạng thái hồ sơ trước khi thực hiện thao tác tiếp theo.'
-    :'Thông tin và ảnh minh chứng đã được gửi đến Ban tổ chức. Hãy lưu mã đăng ký và số điện thoại để tra cứu hồ sơ; hồ sơ đang chờ BTC kiểm tra giao dịch. Email xác nhận chính thức sẽ được gửi sau khi thanh toán được đối soát.';
+    :'Hệ thống đã ghi nhận thông tin và ảnh minh chứng. Bạn hãy lưu lại mã đăng ký cùng số điện thoại đã dùng để tra cứu hồ sơ bất cứ lúc nào. Trạng thái “Đã tiếp nhận” nghĩa là hệ thống đã nhận hồ sơ; Ban tổ chức sẽ kiểm tra thông tin và đối soát thanh toán trước khi chuyển sang “Đăng ký thành công”.';
   const status=document.createElement('p');
   status.style.cssText='margin-top:10px;font-weight:800;color:#9a6500';
   status.textContent='Trạng thái: '+(d.status||'Chờ BTC xác nhận thanh toán');
