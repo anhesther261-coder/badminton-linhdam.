@@ -161,7 +161,7 @@ function setRegistrationProgress(title,detail){
   body.append(heading,desc);wrap.append(spin,body);regResult.append(wrap);
 }
 function verifySubmittedRegistration(){
-  if(!registrationPending||registrationHandled||!submittedIdentity)return;
+  if(!registrationPending||registrationHandled||!submittedRequestToken)return;
   verifyAttempts++;
   jsonp({action:'lookupByRequestToken',token:submittedRequestToken},d=>{
     if(!registrationPending||registrationHandled)return;
