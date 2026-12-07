@@ -25,6 +25,7 @@ function doGet(e) {
   let result;
   try {
     if (action === 'lookup') result = lookup_(p.code, p.phone);
+    else if (action === 'lookupByPhone') result = lookupByPhone_(p.phone);
     else if (action === 'latestByPhone') result = latestByPhone_(p.phone);
     else if (action === 'proofStatus') result = proofStatus_(p.code, p.phone);
     else if (action === 'adminList') { requireAdmin_(p.key); result = adminList_(); }
@@ -54,19 +55,38 @@ function register_(p) {
     const phone = String(p.So_dien_thoai || '').replace(/[^0-9+]/g,'');
     const name = String(p.Ho_va_ten || '').trim();
     const event = String(p.Noi_dung_thi_dau || '').trim();
-    if (!name || phone.length < 9 || !event) throw new Error('Vui lòng kiểm tra họ tên, số điện thoại và nội dung thi đấu.');
-    const last = sh.getLastRow();
-    const seq = Math.max(1,last);
-    const code = 'LDNV27-' + String(seq).padStart(4,'0');
+    if (!name || phone.length < 9 || phone.length > 15 || !event) throw new Error('Vui lòng kiểm tra họ tên, số điện thoại và nội dung thi đấu.');
+    const existingRows = sh.getDataRange().getDisplayValues();
+    for (let i=1;i<existingRows.length;i++) {
+      if (String(existingRows[i][3]||'').replace(/[^0-9+]/g,'') === phone) throw new Error('Số điện thoại này đã có hồ sơ. Hãy dùng chức năng tra cứu hoặc liên hệ Ban tổ chức nếu cần bổ sung nội dung.');
+    }
+    const code = phone;
     const email = String(p.Email||'').trim();
     const fee = event.indexOf('Đôi')===0 ? 400000 : 200000;
-    sh.appendRow([code,new Date(),name,phone,event,p.Trinh_do||'',p.Dong_doi||'',p.Don_vi_cau_lac_bo||'',p.Ghi_chu||'','Chưa thanh toán','Chờ duyệt','','',email,fee]);
+    const newRow = sh.getLastRow()+1;
+    sh.getRange(newRow,1).setNumberFormat('@');
+    sh.getRange(newRow,4).setNumberFormat('@');
+    sh.getRange(newRow,1,1,HEADERS.length).setValues([[code,new Date(),name,phone,event,p.Trinh_do||'',p.Dong_doi||'',p.Don_vi_cau_lac_bo||'',p.Ghi_chu||'','Chưa thanh toán','Chờ duyệt','','',email,fee]]);
     let emailSent=false;
     if(email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
       try{MailApp.sendEmail(email,'Xác nhận đăng ký - Giải cầu lông Linh Đàm 2027','Chào '+name+',\n\nBan tổ chức đã tiếp nhận đăng ký của bạn.\nMã đăng ký: '+code+'\nNội dung: '+event+'\nLệ phí: '+fee.toLocaleString('vi-VN')+'đ\nTrạng thái: Chờ Ban tổ chức xác nhận.');emailSent=true;}catch(mailErr){}
     }
     return {ok:true,code:code,status:'Chờ duyệt',payment:'Chưa thanh toán',name:name,fee:fee,emailSent:emailSent};
   } finally { lock.releaseLock(); }
+}
+
+
+function lookupByPhone_(phone) {
+  phone = String(phone||'').replace(/[^0-9+]/g,'');
+  if (!phone) throw new Error('Vui lòng nhập số điện thoại đã đăng ký.');
+  const rows = sheet_().getDataRange().getValues();
+  for (let i=rows.length-1;i>=1;i--) {
+    const r=rows[i];
+    if (String(r[3]).replace(/[^0-9+]/g,'')===phone) {
+      return {ok:true,record:{code:r[0],date:r[1] instanceof Date?r[1].toISOString():r[1],name:r[2],event:r[4],level:r[5],partner:r[6],club:r[7],payment:r[9],status:r[10],note:r[11]}};
+    }
+  }
+  return {ok:false,message:'Không tìm thấy hồ sơ theo số điện thoại này. Vui lòng kiểm tra lại hoặc liên hệ Ban tổ chức.'};
 }
 
 function latestByPhone_(phone) {
