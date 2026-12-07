@@ -153,6 +153,7 @@ function adminUpdate_(p) {
     const row=i+1;
     const wasConfirmed=String(rows[i][9]||'')==='Đã thanh toán' || String(rows[i][10]||'')==='Đăng ký thành công';
     if(p.payment) sh.getRange(row,10).setValue(p.payment);
+    if(p.payment==='Đã thanh toán' && !p.status) sh.getRange(row,11).setValue('Đăng ký thành công');
     if(p.status) sh.getRange(row,11).setValue(p.status);
     if(p.note!==undefined) sh.getRange(row,12).setValue(p.note);
     const paymentNow=String(p.payment||rows[i][9]||'');
