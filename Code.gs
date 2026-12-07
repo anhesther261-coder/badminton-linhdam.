@@ -121,8 +121,8 @@ function lookupByPhone_(phone) {
 
 function normalizeDuplicateText_(value) {
   return String(value||'').trim().toLowerCase()
-    .normalize('NFD').replace(/[\\u0300-\\u036f]/g,'')
-    .replace(/đ/g,'d').replace(/\\s+/g,' ');
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/đ/g,'d').replace(/\s+/g,' ');
 }
 
 function findDuplicateRegistration_(sh, phone, name, event, partner) {
