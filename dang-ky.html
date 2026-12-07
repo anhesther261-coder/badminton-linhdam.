@@ -27,7 +27,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <main class="wrap">
 <section class="intro"><span>OFFICIAL REGISTRATION</span><h1>ĐĂNG KÝ THAM GIA<br>BADMINTON 2027</h1><p>Giải cầu lông Linh Đàm – Ngọc Vân, tranh Cúp Ngọc Vân. Điền thông tin bên dưới để Ban tổ chức tiếp nhận nguyện vọng tham gia.</p><div class="info"><span><i class="fa-regular fa-calendar"></i>17/01/2027</span><span><i class="fa-solid fa-location-dot"></i>Sân cầu lông Ngọc Vân</span></div></section>
 <section class="form-card"><h2>Thông tin vận động viên</h2><p class="sub">Các mục có dấu * là thông tin cần điền.</p>
-<form id="registrationForm" action="DAN_URL_WEB_APP_APPS_SCRIPT_SAU_KHI_DEPLOY" method="POST" target="submitFrame">\n<input type="hidden" name="action" value="register">
+<form id="registrationForm" action="https://script.google.com/macros/s/AKfycbzRajIAsxARnh_LPG3DM6hxdPHzaGWpgheYaRgfGIugcsAw_9SGrznHTO1hcWy5W2sB/exec" method="POST" target="submitFrame">\n<input type="hidden" name="action" value="register">
 <input type="hidden" name="_subject" value="Đăng ký Giải cầu lông Linh Đàm – Ngọc Vân Badminton 2027">
 <input type="hidden" name="Su_kien" value="Giải cầu lông Linh Đàm – Ngọc Vân Badminton 2027 | 17/01/2027 | Sân cầu lông Ngọc Vân">
 <div class="grid">
@@ -54,7 +54,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <div class="back"><a href="giai-dau-2027.html"><i class="fa-solid fa-arrow-left"></i> Quay lại thông tin giải đấu</a></div>
 </main>
 <script>
-const API_URL='DAN_URL_WEB_APP_APPS_SCRIPT_SAU_KHI_DEPLOY';
+const API_URL='https://script.google.com/macros/s/AKfycbzRajIAsxARnh_LPG3DM6hxdPHzaGWpgheYaRgfGIugcsAw_9SGrznHTO1hcWy5W2sB/exec';
 const regForm=document.getElementById('registrationForm');
 const regResult=document.getElementById('submitResult');
 regForm.addEventListener('submit',e=>{if(API_URL.startsWith('DAN_')){e.preventDefault();regResult.textContent='Biểu mẫu đang chờ Ban tổ chức kết nối hệ thống dữ liệu. Chưa thể tiếp nhận đăng ký trực tuyến.';return;}regForm.action=API_URL;regResult.textContent='Đang gửi đăng ký…';});
