@@ -154,7 +154,6 @@ function adminUpdate_(p) {
   const sh=sheet_(), rows=sh.getDataRange().getValues(), code=String(p.code||'').trim().toUpperCase();
   for(let i=1;i<rows.length;i++) if(String(rows[i][0]).toUpperCase()===code) {
     const row=i+1;
-    const wasConfirmed=String(rows[i][9]||'')==='Đã thanh toán' || String(rows[i][10]||'')==='Đăng ký thành công';
     if(p.payment) sh.getRange(row,10).setValue(p.payment);
     if(p.payment==='Đã thanh toán' && !p.status) sh.getRange(row,11).setValue('Đăng ký thành công');
     if(p.status) sh.getRange(row,11).setValue(p.status);
@@ -164,7 +163,7 @@ function adminUpdate_(p) {
     const confirmed=paymentNow==='Đã thanh toán' || statusNow==='Đăng ký thành công';
     let emailSent=false, emailMessage='';
     const emailAlreadySent=!!rows[i][15];
-    if(confirmed && !wasConfirmed && !emailAlreadySent) {
+    if(confirmed && !emailAlreadySent) {
       const email=String(rows[i][13]||'').trim();
       if(email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         try {
