@@ -66,7 +66,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <i class="fa-solid fa-qrcode" style="font-size:54px;color:#BD1010"></i><b style="margin-top:12px;color:#8f0909">KHU VỰC MÃ QR NGÂN HÀNG</b><small style="color:#777;margin-top:6px">Sẽ thay bằng ảnh QR chính thức</small>
 </div><div style="font-size:13px"><p><b>Ngân hàng:</b> Chờ cập nhật</p><p><b>Chủ tài khoản:</b> Chờ cập nhật</p><p><b>Số tài khoản:</b> Chờ cập nhật</p><p><b>Nội dung chuyển khoản:</b></p><code id="transferContent" style="display:block;padding:12px;background:#fff8d7;border-radius:8px">Mã chuyển khoản sẽ hiển thị sau khi đăng ký</code><small style="color:#777">Chưa thực hiện chuyển khoản cho đến khi có thông báo lệ phí và tài khoản chính thức từ BTC.</small></div>
 </div></div>
-<p class="footnote">Sau khi gửi đăng ký thành công, hệ thống sẽ cấp mã riêng cho từng hồ sơ. Bạn vui lòng lưu lại mã đăng ký và số điện thoại để tra cứu ngày, giờ tiếp nhận cùng trạng thái xác nhận của Ban tổ chức tại mục “Tra cứu hồ sơ”. Một số điện thoại có thể đăng ký nhiều vận động viên hoặc nhiều nội dung thi đấu.</p></section>
+<p class="footnote">Sau khi gửi hồ sơ, hệ thống sẽ cấp một mã đăng ký riêng. Hãy lưu mã này và số điện thoại để tra cứu hồ sơ. Sau khi Ban tổ chức kiểm tra và xác nhận, thông tin/hướng dẫn chuyển khoản lệ phí sẽ được gửi về email bạn đã đăng ký.</p></section>
 <section class="zalo-panel"><div class="zalo-visual"><i class="fa-brands fa-rocketchat"></i><b>NHÓM ZALO GIẢI ĐẤU</b><small>ẢNH / QR MỜI VÀO NHÓM SẼ ĐƯỢC CẬP NHẬT</small></div><div class="zalo-copy"><h2>Kết nối cộng đồng giải đấu</h2><p>Tham gia nhóm Zalo để nhận thông báo từ Ban tổ chức, lịch thi đấu, hướng dẫn check-in và các cập nhật quan trọng. Hiện Ban tổ chức chưa cung cấp mã QR/link mời nhóm chính thức.</p><a class="zalo-link" href="https://zalo.me/0981473028" target="_blank" rel="noopener"><i class="fa-solid fa-comment-dots"></i>&nbsp; Nhắn BTC để nhận link nhóm</a></div></section>
 <div class="back"><a href="giai-dau-2027.html"><i class="fa-solid fa-arrow-left"></i> Quay lại thông tin giải đấu</a></div>
 </main>
@@ -182,21 +182,31 @@ function showRegistration(d){
   regForm.style.display='none';
   regResult.style.display='block';regResult.innerHTML='';
   const h=document.createElement('h2');
-  h.textContent='Đăng ký đã được tiếp nhận thành công!';
-  const p=document.createElement('p');
-  p.textContent='Mã đăng ký: '+d.code+' • Lệ phí: '+Number(d.fee||0).toLocaleString('vi-VN')+'đ'+(d.date?' • Thời gian ghi nhận: '+new Date(d.date).toLocaleString('vi-VN'):'');
+  h.textContent='🎉 Xin chúc mừng! Hồ sơ của bạn đã được gửi thành công.';
+  const greeting=document.createElement('p');
+  greeting.style.cssText='font-size:15px;line-height:1.7;margin:10px 0 14px;color:#26364b';
+  greeting.textContent='Xin chúc mừng '+(d.name||'bạn')+'! Mã đăng ký của bạn là:';
+  const code=document.createElement('div');
+  code.textContent=d.code;
+  code.style.cssText='display:inline-block;padding:12px 20px;margin:0 0 12px;border:2px dashed #BD1010;border-radius:12px;background:#fff8d7;color:#8f0909;font-size:23px;font-weight:900;letter-spacing:1px';
+  const meta=document.createElement('p');
+  meta.style.cssText='font-size:13px;line-height:1.7;color:#64748b';
+  meta.textContent='Vận động viên: '+(d.name||'')+' • Nội dung: '+(d.event||'')+' • Lệ phí dự kiến: '+Number(d.fee||0).toLocaleString('vi-VN')+'đ'+(d.date?' • Thời gian ghi nhận: '+new Date(d.date).toLocaleString('vi-VN'):'');
   const note=document.createElement('p');
-  note.textContent='Mỗi lần gửi biểu mẫu hợp lệ sẽ được cấp một mã đăng ký riêng, kể cả khi sử dụng cùng số điện thoại cho nhiều hồ sơ. Hãy lưu lại mã này và số điện thoại đã đăng ký. Để kiểm tra: (1) mở mục “Tra cứu hồ sơ”; (2) nhập mã đăng ký vừa được cấp; (3) nhập đúng số điện thoại đã dùng trong biểu mẫu. Tại đó, bạn có thể xem ngày giờ tiếp nhận, trạng thái xác nhận và tình trạng thanh toán. “Đã tiếp nhận” nghĩa là hệ thống đã nhận hồ sơ; chỉ khi Ban tổ chức kiểm tra xong, trạng thái mới chuyển thành “Đăng ký thành công”.';
+  note.style.cssText='font-size:13px;line-height:1.75;margin-top:12px';
+  note.textContent='Vui lòng lưu lại mã đăng ký và số điện thoại đã sử dụng. Bạn có thể vào mục “Tra cứu hồ sơ”, nhập mã đăng ký cùng số điện thoại để xem thông tin và trạng thái hồ sơ. Mỗi hồ sơ có một mã riêng, kể cả khi dùng cùng số điện thoại để đăng ký nhiều nội dung.';
+  const email=document.createElement('p');
+  email.style.cssText='font-size:13px;line-height:1.75;margin-top:10px;padding:13px;background:#fff8e8;border-radius:10px;color:#754b00';
+  email.textContent='Lưu ý: Đây là thông báo hệ thống đã tiếp nhận hồ sơ, chưa phải xác nhận cuối cùng của Ban tổ chức. Sau khi kiểm tra và xác nhận đăng ký, thông tin/hướng dẫn chuyển khoản lệ phí sẽ được gửi về email bạn đã cung cấp. Vui lòng kiểm tra cả hộp thư Spam/Thư rác.';
   const status=document.createElement('p');
   status.style.cssText='margin-top:10px;font-weight:800;color:#9a6500';
-  status.textContent='Trạng thái: '+(d.status||'Chờ BTC xác nhận thanh toán');
+  status.textContent='Trạng thái hiện tại: '+(d.status||'Đã tiếp nhận');
   const lookup=document.createElement('p');
-  lookup.style.marginTop='14px';
+  lookup.style.marginTop='16px';
   const link=document.createElement('a');
-  link.href='tra-cuu.html';link.textContent='Tra cứu hồ sơ';link.style.cssText='display:inline-block;padding:10px 16px;background:#BD1010;color:#fff;border-radius:9px;text-decoration:none;font-weight:800';
+  link.href='tra-cuu.html';link.textContent='ĐI ĐẾN TRA CỨU HỒ SƠ';link.style.cssText='display:inline-block;padding:12px 18px;background:#BD1010;color:#fff;border-radius:9px;text-decoration:none;font-weight:900';
   lookup.appendChild(link);
-  regResult.append(h,p,note,status,lookup);
-  document.getElementById('transferContent').textContent=d.code;
+  regResult.append(h,greeting,code,meta,note,email,status,lookup);
 }
 
 regForm.addEventListener('submit',e=>{
