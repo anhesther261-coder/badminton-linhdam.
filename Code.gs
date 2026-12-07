@@ -3,7 +3,7 @@
  * Set Script Properties: SPREADSHEET_ID and ADMIN_KEY.
  */
 const SHEET_NAME = 'DangKy2027';
-const HEADERS = ['MaDangKy','ThoiGian','HoVaTen','SoDienThoai','NoiDung','TrinhDo','DongDoi','DonVi','GhiChu','ThanhToan','TrangThai','GhiChuBTC','AnhMinhChung','Email','LePhi','EmailXacNhanLuc'];
+const HEADERS = ['MaDangKy','ThoiGian','HoVaTen','SoDienThoai','NoiDung','TrinhDo','DongDoi','DonVi','GhiChu','ThanhToan','TrangThai','GhiChuBTC','AnhMinhChung','Email','LePhi','EmailXacNhanLuc','RequestToken'];
 
 function setup() {
   const id = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
@@ -26,7 +26,7 @@ function doGet(e) {
   try {
     if (action === 'lookup') result = lookup_(p.code, p.phone);
     else if (action === 'verifyRegistration') result = verifyRegistration_(p.phone, p.name, p.event, p.partner);
-    else if (action === 'lookupByPhone') result = lookupByPhone_(p.phone);
+    else if (action === 'lookupByPhone') result = lookupByPhone_(p.phone);\n    else if (action === 'lookupByRequestToken') result = lookupByRequestToken_(p.token);
     else if (action === 'latestByPhone') result = latestByPhone_(p.phone);
     else if (action === 'proofStatus') result = proofStatus_(p.code, p.phone);
     else if (action === 'adminList') { requireAdmin_(p.key); result = adminList_(); }
@@ -88,7 +88,7 @@ function register_(p) {
     const newRow = sh.getLastRow()+1;
     sh.getRange(newRow,1).setNumberFormat('@');
     sh.getRange(newRow,4).setNumberFormat('@');
-    sh.getRange(newRow,1,1,HEADERS.length).setValues([[code,new Date(),name,phone,event,p.Trinh_do||'',p.Dong_doi||'',p.Don_vi_cau_lac_bo||'',p.Ghi_chu||'','Chờ đối soát','Đã tiếp nhận','',proofFile.getUrl(),email,fee,'']]);
+    sh.getRange(newRow,1,1,HEADERS.length).setValues([[code,new Date(),name,phone,event,p.Trinh_do||'',p.Dong_doi||'',p.Don_vi_cau_lac_bo||'',p.Ghi_chu||'','Chờ đối soát','Đã tiếp nhận','',proofFile.getUrl(),email,fee,'',String(p.RequestToken||'')]]);
     return {ok:true,code:code,status:'Đã tiếp nhận',payment:'Chờ đối soát',name:name,event:event,partner:String(p.Dong_doi||''),date:new Date().toISOString(),fee:fee,proofUrl:proofFile.getUrl()};
   } catch(err) {
     if (proofFile) { try { proofFile.setTrashed(true); } catch(cleanErr) {} }
@@ -109,6 +109,19 @@ function lookupByPhone_(phone) {
   }
   if (!records.length) return {ok:false,message:'Không tìm thấy hồ sơ theo số điện thoại này. Vui lòng kiểm tra lại hoặc liên hệ Ban tổ chức.'};
   return {ok:true,records:records};
+}
+
+function lookupByRequestToken_(token) {
+  token=String(token||'').trim();
+  if(!token) throw new Error('Thiếu mã yêu cầu gửi hồ sơ.');
+  const rows=sheet_().getDataRange().getValues();
+  for(let i=rows.length-1;i>=1;i--){
+    const r=rows[i];
+    if(String(r[16]||'')===token){
+      return {ok:true,code:r[0],date:r[1] instanceof Date?r[1].toISOString():r[1],name:r[2],event:r[4],partner:r[6],status:r[10],payment:r[9],fee:Number(r[14]||0)};
+    }
+  }
+  return {ok:false,message:'Hồ sơ đang được ghi nhận.'};
 }
 
 function verifyRegistration_(phone, name, event, partner) {
