@@ -70,40 +70,75 @@ const regForm=document.getElementById('registrationForm');
 const regResult=document.getElementById('regResult');
 const eventSelect=document.getElementById('event');
 const feePreview=document.getElementById('feePreview');
+let registrationPending=false, registrationHandled=false, proofPending=false;
 function updateFee(){const v=eventSelect.value;feePreview.value=v?(v.startsWith('Đôi')?'400.000đ':'200.000đ'):'Chọn nội dung thi đấu';}
 eventSelect.addEventListener('change',updateFee);
 regForm.addEventListener('submit',()=>{
+  registrationPending=true; registrationHandled=false;
   regForm.querySelector('.submit').disabled=true;
   regResult.style.display='block';
   regResult.textContent='Đang gửi thông tin đăng ký…';
 });
+function jsonp(params, callback){
+  const name='__ldnvCb'+Date.now();
+  window[name]=data=>{try{callback(data);}finally{delete window[name];script.remove();}};
+  const script=document.createElement('script');
+  script.src=API_URL+'?'+new URLSearchParams({...params,callback:name,_:Date.now()}).toString();
+  script.onerror=()=>{delete window[name];script.remove();};
+  document.body.appendChild(script);
+}
 function showProofForm(code,phone){
   document.getElementById('proofCode').value=code;
   document.getElementById('proofPhone').value=phone;
   document.getElementById('paymentProof').style.display='block';
+  document.getElementById('paymentProof').scrollIntoView({behavior:'smooth',block:'center'});
 }
+function showRegistration(d){
+  if(registrationHandled||!d||!d.ok||!d.code)return;
+  registrationHandled=true; registrationPending=false;
+  regForm.style.display='none';
+  regResult.style.display='block'; regResult.innerHTML='';
+  const h=document.createElement('h2');h.textContent='Đăng ký đã được tiếp nhận!';
+  const p=document.createElement('p');p.textContent='Mã đăng ký: '+d.code+' • Lệ phí: '+Number(d.fee||0).toLocaleString('vi-VN')+'đ';
+  const note=document.createElement('p');note.textContent='Hồ sơ đã được ghi nhận. Trạng thái thanh toán: Chưa thanh toán; Ban tổ chức sẽ xác nhận sau khi đối chiếu.';
+  regResult.append(h,p,note);
+  document.getElementById('transferContent').textContent=d.code;
+  showProofForm(d.code,document.getElementById('phone').value);
+}
+function checkRegistration(){
+  if(!registrationPending||registrationHandled)return;
+  const phone=document.getElementById('phone').value;
+  jsonp({action:'latestByPhone',phone},d=>{
+    if(d&&d.ok) showRegistration(d);
+    else {
+      regResult.textContent=(d&&d.message)||'Đang chờ hệ thống xác nhận. Vui lòng đợi thêm một chút.';
+      regForm.querySelector('.submit').disabled=false;
+      registrationPending=false;
+    }
+  });
+}
+document.getElementById('submitFrame').addEventListener('load',()=>{
+  if(registrationPending&&!registrationHandled) setTimeout(checkRegistration,700);
+  if(proofPending){
+    const code=document.getElementById('proofCode').value;
+    const phone=document.getElementById('proofPhone').value;
+    setTimeout(()=>jsonp({action:'proofStatus',code,phone},d=>{
+      document.getElementById('proofResult').textContent=d&&d.ok?'Đã nhận ảnh thanh toán. Ban tổ chức sẽ kiểm tra và cập nhật trạng thái.':((d&&d.message)||'Chưa xác nhận được ảnh tải lên. Vui lòng thử lại.');
+      proofPending=false;
+    }),700);
+  }
+});
 window.addEventListener('message',e=>{
   if(!e.data||e.data.type!=='LDNV_RESPONSE')return;
   const d=e.data.payload||{};
   if(d.action==='uploadProof'){
     document.getElementById('proofResult').textContent=d.ok?'Đã nhận ảnh thanh toán. Ban tổ chức sẽ kiểm tra và cập nhật trạng thái.':(d.message||'Chưa tải được ảnh, vui lòng thử lại.');
-    return;
+    proofPending=false; return;
   }
-  if(d.ok){
-    regForm.style.display='none';
-    regResult.style.display='block';
-    regResult.innerHTML='';
-    const h=document.createElement('h2');h.textContent='Bạn đã đăng ký thành công!';
-    const p=document.createElement('p');p.textContent='Mã đăng ký: '+d.code+' • Lệ phí: '+Number(d.fee||0).toLocaleString('vi-VN')+'đ';
-    const note=document.createElement('p');note.textContent='Hồ sơ đã được ghi nhận. Trạng thái thanh toán: Chưa thanh toán; Ban tổ chức sẽ xác nhận sau khi đối chiếu.';
-    regResult.append(h,p,note);
-    document.getElementById('transferContent').textContent=d.code;
-    showProofForm(d.code,document.getElementById('phone').value);
-    document.getElementById('paymentProof').scrollIntoView({behavior:'smooth',block:'center'});
-  }else{
-    regResult.style.display='block';
+  if(d.ok) showRegistration(d);
+  else if(registrationPending&&!registrationHandled){
     regResult.textContent=d.message||'Chưa gửi được hồ sơ. Vui lòng thử lại.';
-    regForm.querySelector('.submit').disabled=false;
+    regForm.querySelector('.submit').disabled=false; registrationPending=false;
   }
 });
 document.getElementById('proofForm').addEventListener('submit',e=>{
@@ -112,10 +147,10 @@ document.getElementById('proofForm').addEventListener('submit',e=>{
   const out=document.getElementById('proofResult');
   if(!file){out.textContent='Vui lòng chọn ảnh thanh toán.';return;}
   if(file.size>4*1024*1024){out.textContent='Ảnh vượt quá 4 MB. Vui lòng chọn ảnh nhỏ hơn.';return;}
-  out.textContent='Đang tải ảnh lên…';
+  out.textContent='Đang tải ảnh lên…'; proofPending=true;
   const reader=new FileReader();
   reader.onload=()=>{document.getElementById('proofData').value=reader.result;e.target.submit();};
-  reader.onerror=()=>{out.textContent='Không đọc được ảnh. Vui lòng thử lại.';};
+  reader.onerror=()=>{proofPending=false;out.textContent='Không đọc được ảnh. Vui lòng thử lại.';};
   reader.readAsDataURL(file);
 });
 </script></body></html>
