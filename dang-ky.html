@@ -211,7 +211,6 @@ regForm.addEventListener('submit',e=>{
 });
 // Phản hồi trực tiếp là ưu tiên; iframe có thể không chuyển được postMessage trong một số môi trường.
 window.addEventListener('message',e=>{
-  if(e.source!==document.getElementById('submitFrame').contentWindow)return;
   if(!e.data||e.data.type!=='LDNV_RESPONSE')return;
   const d=e.data.payload||{};
   if(d.ok&&d.code){showRegistration(d);return;}
