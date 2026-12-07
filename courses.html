@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Khóa học cầu lông | Trung tâm Cầu lông Linh Đàm</title>
+<meta name="description" content="Khám phá các lớp cầu lông cơ bản, nâng cao, chuyên sâu và chương trình huấn luyện cá nhân hóa tại Trung tâm Cầu lông Linh Đàm.">
+<link rel="icon" type="image/png" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--green:#076223;--green2:#16823a;--gold:#d7b94b;--pale:#f6f9f5;--ink:#1d2b22;--muted:#68766b;--line:#e5ece5}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{font-family:'Be Vietnam Pro',sans-serif;background:var(--pale);color:var(--ink);line-height:1.65}
+a{text-decoration:none}
+.top{background:linear-gradient(90deg,#06491b,var(--green),var(--green2));color:white;text-align:center;padding:8px 15px;font-size:11px;font-weight:800;letter-spacing:.3px}
+header{position:sticky;top:0;z-index:20;background:#ffffffed;backdrop-filter:blur(14px);border-bottom:1px solid #e7eee7;display:flex;align-items:center;justify-content:space-between;padding:12px clamp(16px,5vw,70px);gap:20px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--green)}
+.brand img{width:44px;height:44px;object-fit:contain}
+.brand strong{display:block;font-size:15px;font-weight:900}
+.brand small{display:block;font-size:9px;color:#a1832c;font-weight:800;letter-spacing:.6px}
+nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+nav a{font-size:12px;font-weight:800;color:#344238}
+nav a:hover,nav a.active{color:var(--green)}
+nav .nav-cta{background:var(--gold);color:#203a25;padding:9px 15px;border-radius:25px}
+.hero{position:relative;overflow:hidden;color:white;padding:clamp(62px,8vw,105px) clamp(20px,8vw,110px);background:linear-gradient(100deg,rgba(3,43,17,.92),rgba(7,98,35,.82) 58%,rgba(7,98,35,.48)),url('anhbia.jpg') center 42%/cover}
+.hero:after{content:'🏸';position:absolute;right:9%;top:12%;font-size:clamp(100px,17vw,210px);opacity:.12;transform:rotate(-25deg)}
+.hero-inner{max-width:1180px;margin:auto;position:relative;z-index:1}
+.kicker{display:inline-block;padding:7px 13px;border:1px solid #ffffff55;border-radius:30px;background:#ffffff18;font-size:10px;font-weight:900;letter-spacing:1.6px;color:#ffe6a0}
+.hero h1{font-size:clamp(32px,5vw,58px);line-height:1.12;max-width:780px;margin:18px 0 14px;font-weight:900;letter-spacing:-1px}
+.hero h1 span{color:#f6df8a}
+.hero p{max-width:680px;color:#e9f4eb;font-size:14px;line-height:1.9}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 19px;border-radius:30px;font-size:13px;font-weight:900;transition:.25s}
+.btn-gold{background:var(--gold);color:#1e3823}.btn-white{background:white;color:var(--green)}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 22px #001b0b33}
+.wrap{max-width:1200px;margin:auto;padding:48px 20px 70px}
+.intro{text-align:center;max-width:760px;margin:0 auto 30px}
+.eyebrow{font-size:10px;font-weight:900;letter-spacing:2px;color:#9a7923}
+h2{font-size:clamp(24px,3vw,34px);line-height:1.25;color:var(--green);font-weight:900;letter-spacing:-.5px}
+.intro h2{margin:8px 0}
+.intro p{font-size:13px;color:var(--muted);line-height:1.8}
+.filters{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:26px 0 30px}
+.filter{border:1px solid #dfe9df;background:#fff;color:#405044;padding:9px 15px;border-radius:30px;font:800 12px 'Be Vietnam Pro';cursor:pointer;transition:.2s}
+.filter.active,.filter:hover{background:var(--green);color:#fff;border-color:var(--green)}
+.course-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.course-card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(22,55,29,.05);transition:transform .3s,box-shadow .3s}
+.course-card:hover{transform:translateY(-6px);box-shadow:0 18px 34px rgba(22,55,29,.12)}
+.course-card[hidden]{display:none}
+.course-image{height:190px;position:relative;overflow:hidden;background:#e8f0e7}
+.course-image img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.course-card:hover .course-image img{transform:scale(1.06)}
+.course-tag{position:absolute;left:13px;top:13px;background:#fff;color:var(--green);padding:6px 10px;border-radius:20px;font-size:10px;font-weight:900;box-shadow:0 4px 12px #0002}
+.course-body{padding:18px}
+.course-body h3{font-size:18px;color:var(--green);font-weight:900;margin-bottom:7px}
+.course-body p{font-size:12px;color:var(--muted);min-height:62px;line-height:1.75}
+.course-meta{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;color:#56645a;font-size:10px;font-weight:800}
+.course-meta span{display:flex;align-items:center;gap:5px}
+.course-meta i{color:#b18b25}
+.course-link{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid #edf1ed;color:var(--green);font-size:12px;font-weight:900}
+.course-link i{transition:transform .2s}.course-link:hover i{transform:translateX(4px)}
+.pathway{margin:58px 0 0;background:linear-gradient(120deg,#06491b,#0b6a2b);color:white;border-radius:22px;padding:clamp(22px,4vw,38px);display:grid;grid-template-columns:1.2fr .8fr;gap:25px;align-items:center;overflow:hidden}
+.pathway .eyebrow{color:#f6df8a}.pathway h2{color:white;margin:7px 0 10px}.pathway p{font-size:13px;color:#e5f0e6;line-height:1.8}
+.pathway-steps{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.step{border:1px solid #ffffff30;background:#ffffff12;border-radius:12px;padding:12px;font-size:11px;font-weight:800}
+.step b{display:block;font-size:19px;color:#f6df8a;margin-bottom:3px}
+.details{margin-top:58px}
+.detail-head{text-align:center;margin-bottom:25px}
+.detail-list{display:grid;gap:16px}
+.detail{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;scroll-margin-top:105px}
+.detail summary{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:19px 22px;cursor:pointer;list-style:none;color:var(--green);font-weight:900}
+.detail summary::-webkit-details-marker{display:none}
+.detail summary span{display:flex;align-items:center;gap:11px}
+.detail summary i:first-child{color:#b18b25}
+.detail summary .chev{transition:transform .2s}.detail[open] summary .chev{transform:rotate(180deg)}
+.detail-content{padding:0 22px 22px;display:grid;grid-template-columns:1fr 260px;gap:24px}
+.detail-content p,.detail-content li{font-size:12px;color:#58665b;line-height:1.85}
+.detail-content ul{padding-left:19px;margin:10px 0}
+.detail-content h4{font-size:13px;color:#315b38;margin-top:12px}
+.detail-content img{width:100%;height:190px;object-fit:cover;border-radius:12px}
+.detail-content .mini-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:7px}
+.detail-content .mini-gallery img{height:65px}
+.contact-strip{margin-top:18px;padding:12px 14px;background:#f0f7ef;border-left:3px solid var(--green);border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:11px;font-weight:800;color:var(--green)}
+.contact-strip a{background:var(--gold);color:#1d3922;padding:8px 13px;border-radius:20px}
+.cta{margin-top:55px;text-align:center;padding:35px 20px;border-radius:20px;background:#eef6ec;border:1px solid #dfebdc}
+.cta p{font-size:13px;color:var(--muted);margin:9px auto 18px;max-width:650px}
+footer{background:#102b19;color:#dbe7dc;padding:35px 20px;text-align:center;font-size:12px}
+footer a{color:#f6df8a;font-weight:800}
+@media(max-width:1000px){.course-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){header{align-items:flex-start;flex-direction:column}nav{gap:12px}nav a{font-size:11px}.hero{padding:58px 20px}.hero h1{font-size:34px}.wrap{padding:35px 14px 50px}.course-grid{gap:12px}.course-image{height:145px}.course-body{padding:13px}.course-body h3{font-size:15px}.course-body p{min-height:unset}.course-meta{gap:8px}.pathway{grid-template-columns:1fr}.detail-content{grid-template-columns:1fr}.detail-content>img{height:210px}.detail summary{padding:16px}.detail-content{padding:0 16px 18px}}
+@media(max-width:420px){.course-grid{grid-template-columns:1fr}.course-image{height:190px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top">🏸 TRUNG TÂM CẦU LÔNG LINH ĐÀM · HỌC BÀI BẢN – LUYỆN TẬP HIỆU QUẢ</div>
+<header>
+<a class="brand" href="index.html"><img src="logo.png" alt="Logo Trung tâm"><span><strong>CẦU LÔNG LINH ĐÀM</strong><small>HỌC CẦU LÔNG - HỌC KỸ NĂNG - HỌC CHIẾN THẮNG</small></span></a>
+<nav><a href="index.html">Trang chủ</a><a class="active" href="courses.html">Khóa học</a><a href="giai-dau-2027.html">Giải đấu</a><a href="index.html#coso">Hệ thống sân</a><a class="nav-cta" href="index.html#datlich">Đăng ký tư vấn</a></nav>
+</header>
+<section class="hero"><div class="hero-inner">
+<span class="kicker">LINH ĐÀM BADMINTON · TRAINING PROGRAMS</span>
+<h1>Tìm lớp học phù hợp.<br><span>Phát triển đúng lộ trình.</span></h1>
+<p>Mỗi học viên có một xuất phát điểm và mục tiêu riêng. Khám phá các chương trình đào tạo tại Trung tâm Cầu lông Linh Đàm để lựa chọn hình thức tập luyện phù hợp với trình độ, thời gian và định hướng của bạn.</p>
+<div class="hero-actions"><a class="btn btn-gold" href="#danh-sach">Khám phá khóa học <i class="fa-solid fa-arrow-down"></i></a><a class="btn btn-white" href="https://zalo.me/0981473028" target="_blank">Tư vấn qua Zalo <i class="fa-solid fa-comment-dots"></i></a></div>
+</div></section>
+<main class="wrap">
+<section id="danh-sach">
+<div class="intro"><span class="eyebrow">CHỌN CHƯƠNG TRÌNH CỦA BẠN</span><h2>Các lớp đào tạo tại Linh Đàm</h2><p>Từ nền tảng kỹ thuật đến hoàn thiện lối chơi và định hướng thi đấu. Chọn một chương trình để xem nội dung đào tạo chi tiết.</p></div>
+<div class="filters" aria-label="Lọc chương trình"><button class="filter active" data-filter="all">Tất cả chương trình</button><button class="filter" data-filter="foundation">Nền tảng</button><button class="filter" data-filter="development">Phát triển kỹ năng</button><button class="filter" data-filter="personal">Huấn luyện cá nhân</button></div>
+<div class="course-grid">
+<article class="course-card" data-category="foundation"><a href="#coban"><div class="course-image"><img src="coban.jpg.jpg" alt="Học viên lớp cầu lông cơ bản"><span class="course-tag">DÀNH CHO NGƯỜI MỚI</span></div><div class="course-body"><h3>Lớp Cơ Bản</h3><p>Làm quen với cầu lông, xây dựng nền tảng kỹ thuật và bộ pháp di chuyển đúng ngay từ đầu.</p><div class="course-meta"><span><i class="fa-solid fa-seedling"></i> Nhập môn</span><span><i class="fa-solid fa-user-group"></i> Học theo lớp</span></div><div class="course-link">Xem chương trình <i class="fa-solid fa-arrow-right"></i></div></div></a></article>
+<article class="course-card" data-category="development"><a href="#nangcao"><div class="course-image"><img src="nangcao.jpg.jpg" alt="Học viên lớp cầu lông nâng cao"><span class="course-tag">HOÀN THIỆN KỸ THUẬT</span></div><div class="course-body"><h3>Lớp Nâng Cao</h3><p>Củng cố kỹ thuật, tăng cường thể lực, tốc độ phản xạ và khả năng xử lý tình huống trên sân.</p><div class="course-meta"><span><i class="fa-solid fa-bolt"></i> Phát triển</span><span><i class="fa-solid fa-chart-line"></i> Nâng trình độ</span></div><div class="course-link">Xem chương trình <i class="fa-solid fa-arrow-right"></i></div></div></a></article>
+<article class="course-card" data-category="development"><a href="#chuyensau"><div class="course-image"><img src="chuyensau1.jpg" alt="Huấn luyện viên hướng dẫn lớp chuyên sâu"><span class="course-tag">ĐỊNH HƯỚNG THI ĐẤU</span></div><div class="course-body"><h3>Lớp Chuyên Sâu</h3><p>HLV trưởng trực tiếp phụ trách, đào tạo kỹ thuật, thể lực, tư duy chiến thuật và bản lĩnh thi đấu.</p><div class="course-meta"><span><i class="fa-solid fa-trophy"></i> Chuyên môn</span><span><i class="fa-solid fa-people-group"></i> 05–06 học viên</span></div><div class="course-link">Xem chương trình <i class="fa-solid fa-arrow-right"></i></div></div></a></article>
+<article class="course-card" data-category="personal"><a href="#canhan"><div class="course-image"><img src="canhan.jpg.jpg" alt="Lớp cầu lông cá nhân hóa"><span class="course-tag">KÈM RIÊNG LINH HOẠT</span></div><div class="course-body"><h3>Lớp Cá Nhân Hóa</h3><p>Thiết kế giáo án theo mục tiêu riêng, linh hoạt từ hình thức 1-1 đến nhóm 1-4 hoặc nhóm riêng.</p><div class="course-meta"><span><i class="fa-solid fa-user-tie"></i> 1-1 đến 1-4</span><span><i class="fa-solid fa-calendar-check"></i> Linh hoạt</span></div><div class="course-link">Xem chương trình <i class="fa-solid fa-arrow-right"></i></div></div></a></article>
+</div>
+</section>
+<section class="pathway"><div><span class="eyebrow">LỘ TRÌNH PHÁT TRIỂN</span><h2>Bắt đầu từ nền tảng – tiến xa hơn mỗi ngày</h2><p>Học viên có thể bắt đầu từ lớp cơ bản, tiếp tục hoàn thiện kỹ thuật ở lớp nâng cao hoặc trao đổi với Trung tâm để được đánh giá và tư vấn chương trình phù hợp. Với mục tiêu thi đấu hoặc nhu cầu kèm riêng, Trung tâm có các hình thức đào tạo chuyên biệt.</p></div><div class="pathway-steps"><div class="step"><b>01</b>Đánh giá trình độ & mục tiêu</div><div class="step"><b>02</b>Lựa chọn lớp phù hợp</div><div class="step"><b>03</b>Tập luyện theo lộ trình</div><div class="step"><b>04</b>Theo dõi & điều chỉnh</div></div></section>
+<section class="details" id="chi-tiet"><div class="detail-head"><span class="eyebrow">TÌM HIỂU KỸ HƠN</span><h2>Thông tin từng chương trình</h2></div><div class="detail-list">
+<details class="detail" id="coban"><summary><span><i class="fa-solid fa-seedling"></i> Lớp Cơ Bản</span><i class="fa-solid fa-chevron-down chev"></i></summary><div class="detail-content"><div><p>Dành cho người mới bắt đầu hoặc người muốn xây dựng lại nền tảng kỹ thuật và động tác chuẩn xác từ những bước di chuyển đầu tiên.</p><h4>Nội dung tập luyện</h4><ul><li>Làm quen với cách cầm vợt chuẩn xác.</li><li>Học các động tác cơ bản: phát cầu, bỏ nhỏ, phông cầu.</li><li>Rèn luyện bộ pháp di chuyển cơ bản trên sân.</li></ul><div class="contact-strip"><span>Quan tâm lịch học và học phí lớp Cơ Bản?</span><a href="https://zalo.me/0981473028" target="_blank">Tư vấn ngay</a></div></div><img src="coban.jpg.jpg" alt="Lớp Cơ Bản"></div></details>
+<details class="detail" id="nangcao"><summary><span><i class="fa-solid fa-bolt"></i> Lớp Nâng Cao</span><i class="fa-solid fa-chevron-down chev"></i></summary><div class="detail-content"><div><p>Dành cho học viên đã có nền tảng, mong muốn hoàn thiện toàn diện kỹ thuật và thể lực, tăng tốc độ phản xạ để xử lý tình huống tốt hơn trong thi đấu.</p><h4>Nội dung tập luyện</h4><ul><li>Hoàn thiện các kỹ thuật khó và nâng cao tốc độ vung vợt.</li><li>Đẩy mạnh thể lực chuyên sâu cho cầu lông.</li><li>Bài tập bổ trợ tăng tốc độ phản xạ và khả năng di chuyển trên sân.</li></ul><div class="contact-strip"><span>Quan tâm lịch học và học phí lớp Nâng Cao?</span><a href="https://zalo.me/0981473028" target="_blank">Tư vấn ngay</a></div></div><img src="nangcao.jpg.jpg" alt="Lớp Nâng Cao"></div></details>
+<details class="detail" id="chuyensau"><summary><span><i class="fa-solid fa-trophy"></i> Lớp Chuyên Sâu – HLV trưởng trực tiếp đứng lớp</span><i class="fa-solid fa-chevron-down chev"></i></summary><div class="detail-content"><div><p>Đào tạo bài bản từ thể lực, kỹ thuật đến tư duy chiến thuật; phát triển học viên theo lộ trình cá nhân và từng bước hướng tới môi trường thi đấu có chất lượng cao hơn.</p><h4>Mục tiêu đào tạo</h4><p>Không chỉ hướng tới việc tham gia một giải đấu, chương trình giúp học viên từng bước hình thành tư duy thi đấu, bản lĩnh trên sân và khả năng cạnh tranh ở những sân chơi có chất lượng cao hơn.</p><h4>Mô hình đào tạo & yêu cầu đầu vào</h4><ul><li>Quy mô lớp 05–06 học viên nhằm đảm bảo HLV theo sát từng người.</li><li>Học viên được kiểm tra, đánh giá trình độ trước khi xếp lớp.</li><li>Thời lượng 120 phút/buổi (15h30–17h30): 60 phút thể lực chuyên môn và 60 phút kỹ thuật, chiến thuật thực chiến.</li></ul><h4>Định hướng thi đấu & phát triển cá nhân</h4><ul><li>Định hướng lối chơi cho các nội dung đơn nam, đơn nữ, đôi nam, đôi nữ và đôi nam nữ.</li><li>Theo dõi tiến bộ qua đánh giá kỹ thuật, thể lực, khả năng thực chiến và điều chỉnh giáo án theo từng giai đoạn.</li></ul><h4>Đồng hành thi đấu</h4><ul><li>Phân tích đối thủ và xây dựng chiến thuật.</li><li>Điều chỉnh chiến thuật trong thi đấu.</li><li>Đánh giá, rút kinh nghiệm sau trận đấu.</li></ul><div class="contact-strip"><span>Quan tâm lịch tập & chi phí lớp Chuyên Sâu?</span><a href="https://zalo.me/0981473028" target="_blank">Tư vấn ngay</a></div></div><div><img src="chuyensau1.jpg" alt="Lớp Chuyên Sâu"><div class="mini-gallery"><img src="chuyensau2.jpg" alt="Hoạt động lớp chuyên sâu"><img src="chuyensau3.jpg" alt="Hoạt động lớp chuyên sâu"><img src="chuyensau4.jpg" alt="Hoạt động lớp chuyên sâu"><img src="chuyensau5.jpg" alt="Hoạt động lớp chuyên sâu"><img src="chuyensau6.jpg" alt="Hoạt động lớp chuyên sâu"></div></div></div></details>
+<details class="detail" id="canhan"><summary><span><i class="fa-solid fa-user-tie"></i> Lớp Cá Nhân Hóa – HLV trực tiếp kèm riêng</span><i class="fa-solid fa-chevron-down chev"></i></summary><div class="detail-content"><div><p>Hình thức đào tạo linh hoạt, được thiết kế theo nhu cầu, trình độ và mục tiêu riêng của từng học viên hoặc nhóm học viên.</p><h4>Đặc điểm nổi bật</h4><ul><li>Đa dạng hình thức: 1-1, 1-2, 1-3, 1-4 hoặc nhóm học theo nhu cầu riêng.</li><li>HLV trực tiếp đánh giá trình độ và xây dựng nội dung tập luyện phù hợp với thể lực, kỹ thuật và mục tiêu.</li><li>Phù hợp với cá nhân, nhóm bạn, gia đình, đồng nghiệp, công ty hoặc đơn vị có nhu cầu tổ chức tập luyện riêng.</li><li>Tập trung sửa kỹ thuật, nâng cao thể lực, hoàn thiện lối chơi hoặc phát triển chiến thuật.</li><li>Chủ động trao đổi và sắp xếp lịch học phù hợp.</li></ul><div class="contact-strip"><span>Quan tâm chương trình Cá Nhân Hóa?</span><a href="https://zalo.me/0981473028" target="_blank">Tư vấn ngay</a></div></div><img src="canhan.jpg.jpg" alt="Lớp Cá Nhân Hóa"></div></details>
+</div></section>
+<section class="cta"><span class="eyebrow">BẠN CHƯA BIẾT NÊN BẮT ĐẦU TỪ ĐÂU?</span><h2>Để Linh Đàm tư vấn lộ trình phù hợp</h2><p>Trao đổi với Trung tâm về độ tuổi, trình độ hiện tại, mục tiêu và thời gian tập luyện mong muốn. Đội ngũ sẽ hỗ trợ tư vấn chương trình phù hợp.</p><a class="btn btn-gold" href="index.html#datlich">Đăng ký tư vấn khóa học <i class="fa-solid fa-arrow-right"></i></a> <a class="btn btn-white" href="https://zalo.me/0981473028" target="_blank">Liên hệ Zalo</a></section>
+</main>
+<footer>© 2026 Trung tâm Cầu lông Linh Đàm · <a href="index.html">Quay về trang chủ</a> · Hotline 0981 473 028</footer>
+<script>
+document.querySelectorAll('.filter').forEach(function(btn){btn.addEventListener('click',function(){document.querySelectorAll('.filter').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');var filter=btn.dataset.filter;document.querySelectorAll('.course-card').forEach(function(card){card.hidden=filter!=='all'&&card.dataset.category!==filter})})});
+document.querySelectorAll('.course-card a').forEach(function(link){link.addEventListener('click',function(){var target=document.querySelector(link.getAttribute('href'));if(target)target.open=true})});
+</script>
+</body>
+</html>
