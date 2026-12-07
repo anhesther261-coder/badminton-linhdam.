@@ -172,6 +172,10 @@ regForm.addEventListener('submit',e=>{
   if(!regForm.reportValidity())return;
   const count=groupSize.value;
   const isDoubles=eventSelect.value.startsWith('Đôi');
+  if(!count||count==='3'){
+    alert('Vui lòng chọn số lượng vận động viên. Với nhóm từ 03 người, hãy liên hệ Ban tổ chức qua Zalo.');
+    return;
+  }
   if((count==='2'&&!isDoubles)||(count==='1'&&isDoubles)){
     alert('Vui lòng chọn số lượng vận động viên phù hợp với nội dung: nội dung đơn đăng ký 01 người, nội dung đôi đăng ký 02 người.');
     return;
