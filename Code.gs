@@ -36,10 +36,12 @@ function doPost(e) {
   let result;
   try {
     if (p.action === 'register') result = register_(p);
+    else if (p.action === 'uploadProof') result = uploadProof_(p);
     else if (p.action === 'adminUpdate') { requireAdmin_(p.key); result = adminUpdate_(p); }
     else result = {ok:false,message:'Yêu cầu không hợp lệ.'};
   } catch(err) { result = {ok:false,message:err.message}; }
-  return HtmlService.createHtmlOutput('<!doctype html><meta charset="utf-8"><script>parent.postMessage('+JSON.stringify({type:'LDNV_RESPONSE',payload:result})+',"*");</script>');
+  const safe = JSON.stringify({type:'LDNV_RESPONSE',payload:result}).replace(/</g,'\\u003c');
+  return HtmlService.createHtmlOutput('<!doctype html><meta charset="utf-8"><script>parent.postMessage('+safe+',"*");</script>');
 }
 
 function register_(p) {
