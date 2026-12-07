@@ -32,7 +32,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <div class="group-route"><label for="groupSize">Số lượng vận động viên đăng ký <em>*</em></label><select id="groupSize" name="So_luong_vdv" required><option value="" selected disabled>-- Vui lòng chọn số lượng --</option><option value="1">01 vận động viên</option><option value="2">02 vận động viên (đăng ký đôi)</option><option value="3">Từ 03 vận động viên trở lên</option></select><div id="groupNotice" class="group-notice"><b>Đăng ký nhóm từ 3 người</b><p>Để Ban tổ chức sắp xếp nội dung, đồng đội và tiếp nhận danh sách chính xác, vui lòng nhắn trực tiếp qua Zalo. Không cần điền biểu mẫu cá nhân bên dưới.</p><a class="zalo-link" href="https://zalo.me/0981473028" target="_blank" rel="noopener"><i class="fa-solid fa-comment-dots"></i>&nbsp; Liên hệ Ban tổ chức qua Zalo</a></div></div>
 <h2>Thông tin vận động viên</h2><p class="sub">Các mục có dấu * là thông tin cần điền.</p>
 <form id="registrationForm" action="https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec" method="POST" target="submitFrame">
-<input type="hidden" name="action" value="register">\n<input type="hidden" name="RequestToken" id="requestToken" value="">
+<input type="hidden" name="action" value="register">
+<input type="hidden" name="RequestToken" id="requestToken" value="">
 <input type="hidden" name="So_luong_vdv" id="participantCountInput" value="">
 <input type="hidden" name="_subject" value="Đăng ký Giải cầu lông Linh Đàm – Ngọc Vân Badminton 2027">
 <input type="hidden" name="Su_kien" value="Giải cầu lông Linh Đàm – Ngọc Vân Badminton 2027 | 17/01/2027 | Sân cầu lông Ngọc Vân">
