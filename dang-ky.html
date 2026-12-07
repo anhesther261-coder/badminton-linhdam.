@@ -47,10 +47,11 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 </form>
 <div id="regResult" class="form-card" style="display:none;margin-top:20px;border:1px solid #dce9dd;background:#f7fbf7"></div>
 <iframe name="submitFrame" id="submitFrame" title="Kết quả gửi biểu mẫu" style="display:none"></iframe>
-<div id="paymentProof" class="form-card" style="display:none;margin-top:20px;border:2px dashed #e7dba0">
-<h2 style="color:#BD1010">Gửi ảnh xác nhận thanh toán</h2><p class="sub">Sau khi chuyển khoản, tải ảnh giao dịch thành công lên để Ban tổ chức đối chiếu.</p>
+<div id="paymentProof" class="form-card" style="display:block;margin-top:20px;border:2px dashed #e7dba0">
+<h2 style="color:#BD1010">Gửi ảnh xác nhận thanh toán</h2><p class="sub">Mục tải ảnh luôn hiển thị. Sau khi đăng ký, mã hồ sơ và số điện thoại sẽ được tự điền; nếu chưa tự điền, mày có thể nhập thủ công theo thông tin đã đăng ký.</p>
 <form id="proofForm" method="POST" target="submitFrame" action="https://script.google.com/macros/s/AKfycbzRajIAsxARnh_LPG3DM6hxdPHzaGWpgheYaRgfGIugcsAw_9SGrznHTO1hcWy5W2sB/exec">
 <input type="hidden" name="action" value="uploadProof"><input type="hidden" name="code" id="proofCode"><input type="hidden" name="phone" id="proofPhone"><input type="hidden" name="fileData" id="proofData">
+<div class="grid" style="margin-bottom:14px"><div class="field"><label for="proofCodeEntry">Mã đăng ký <em>*</em></label><input id="proofCodeEntry" autocomplete="off" placeholder="Ví dụ: LDNV27-0001" required></div><div class="field"><label for="proofPhoneEntry">Số điện thoại đã đăng ký <em>*</em></label><input id="proofPhoneEntry" type="tel" autocomplete="tel" placeholder="Nhập số điện thoại" required></div></div>
 <div class="field"><label for="proofFile">Ảnh chụp giao dịch (JPG, PNG hoặc WEBP)</label><input id="proofFile" type="file" accept="image/jpeg,image/png,image/webp" required><span class="hint">Dung lượng tối đa 4 MB. Ảnh sẽ được lưu vào hồ sơ đăng ký.</span></div>
 <button class="submit" type="submit" style="margin-top:16px">GỬI ẢNH THANH TOÁN</button></form><p id="proofResult" class="hint" style="margin-top:12px"></p></div>
 
@@ -90,6 +91,8 @@ function jsonp(params, callback){
 function showProofForm(code,phone){
   document.getElementById('proofCode').value=code;
   document.getElementById('proofPhone').value=phone;
+  document.getElementById('proofCodeEntry').value=code;
+  document.getElementById('proofPhoneEntry').value=phone;
   document.getElementById('paymentProof').style.display='block';
   document.getElementById('paymentProof').scrollIntoView({behavior:'smooth',block:'center'});
 }
@@ -147,6 +150,11 @@ document.getElementById('proofForm').addEventListener('submit',e=>{
   const out=document.getElementById('proofResult');
   if(!file){out.textContent='Vui lòng chọn ảnh thanh toán.';return;}
   if(file.size>4*1024*1024){out.textContent='Ảnh vượt quá 4 MB. Vui lòng chọn ảnh nhỏ hơn.';return;}
+  const code=document.getElementById('proofCodeEntry').value.trim();
+  const phone=document.getElementById('proofPhoneEntry').value.trim();
+  if(!code||!phone){out.textContent='Vui lòng nhập mã đăng ký và số điện thoại đã đăng ký.';return;}
+  document.getElementById('proofCode').value=code;
+  document.getElementById('proofPhone').value=phone;
   out.textContent='Đang tải ảnh lên…'; proofPending=true;
   const reader=new FileReader();
   reader.onload=()=>{document.getElementById('proofData').value=reader.result;e.target.submit();};
