@@ -26,7 +26,7 @@ function doGet(e) {
   try {
     const action = p.action || '';
     if (action === 'lookup') result = lookup_(p.code, p.phone);
-    else if (action === 'verifyRegistration') result = verifyRegistration_(p.phone, p.name, p.event, p.partner);
+    else if (action === 'verifyRegistration') result = verifyRegistration_(p.phone, p.name, p.event, p.partner, p.since);
     else if (action === 'lookupByPhone') result = lookupByPhone_(p.phone);
     else if (action === 'latestByPhone') result = latestByPhone_(p.phone);
     else if (action === 'proofStatus') result = proofStatus_(p.code, p.phone);
@@ -184,17 +184,24 @@ function lookupByPhone_(phone) {
   }
   return records.length?{ok:true,records}: {ok:false,message:'Không tìm thấy hồ sơ theo số điện thoại này. Vui lòng kiểm tra lại hoặc liên hệ Ban tổ chức.'};
 }
-function verifyRegistration_(phone,name,event,partner) {
+function verifyRegistration_(phone,name,event,partner,since) {
   phone=String(phone||'').replace(/[^0-9+]/g,'');
   const n=normalizeDuplicateText_(name),e=normalizeDuplicateText_(event),p=normalizeDuplicateText_(partner);
+  const submittedAt=Number(since||0);
   if(!phone||!n||!e) return {ok:false,message:'Thiếu thông tin để kiểm tra hồ sơ.'};
   const sh=sheet_(),map=headerMap_(sh),rows=sh.getDataRange().getValues();
   for(let i=rows.length-1;i>=1;i--) {
     const r=readRecord_(rows[i],map);
-    if(String(r.phone||'').replace(/[^0-9+]/g,'')===phone&&normalizeDuplicateText_(r.name)===n&&normalizeDuplicateText_(r.event)===e&&normalizeDuplicateText_(r.partner)===p)
-      return {ok:true,verified:true,code:r.code,name:r.name,status:r.status,payment:r.payment,fee:r.fee};
+    if(String(r.phone||'').replace(/[^0-9+]/g,'')!==phone||
+       normalizeDuplicateText_(r.name)!==n||
+       normalizeDuplicateText_(r.event)!==e||
+       normalizeDuplicateText_(r.partner)!==p) continue;
+    const recordTime=r.date instanceof Date?r.date.getTime():new Date(r.date).getTime();
+    // Only accept a record created during this submission, not an older matching entry.
+    if(submittedAt&&(!Number.isFinite(recordTime)||recordTime<submittedAt-15000)) continue;
+    return {ok:true,verified:true,code:r.code,date:formatDate_(r.date),name:r.name,event:r.event,partner:r.partner,status:r.status,payment:r.payment,fee:r.fee};
   }
-  return {ok:false,message:'Hệ thống chưa tìm thấy hồ sơ.'};
+  return {ok:false,message:'Hệ thống chưa tìm thấy hồ sơ vừa gửi.'};
 }
 function normalizeDuplicateText_(value) {
   return String(value||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/\s+/g,' ');
