@@ -874,6 +874,118 @@
     
         .archive-note{display:inline-block;margin-top:8px;padding:9px 14px;border-radius:20px;background:#EAF2FC;color:#123B73;font-weight:700;font-size:13px}
 
+    
+/* ===== HOME PAGE CLEANUP • 2026 ===== */
+:root{--primary-green:#123B73;--light-green:#1F68B5;--accent-orange:#D9A52E;--accent-yellow:#FFE08A;--light-bg:#F5F7FA}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{background:#f5f7fa;color:#202938}
+.top-bar{padding:8px 14px;font-size:11px;letter-spacing:.25px;background:#123B73}
+header{padding:12px clamp(16px,4vw,56px);gap:24px}
+.logo-container img{height:44px}
+.logo-text h1{font-size:15px;letter-spacing:.2px}
+.logo-text p{font-size:9px}
+nav ul{gap:clamp(10px,1.5vw,20px)}
+nav ul li a{font-size:12px;white-space:nowrap}
+.btn-cta{padding:9px 15px}
+.hero{padding:clamp(58px,8vw,94px) 20px;background-image:linear-gradient(110deg,rgba(8,42,72,.88),rgba(18,91,75,.78)),url('https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=1920&q=80');background-position:center 42%}
+.hero-badge{font-size:10px;letter-spacing:.5px;padding:7px 14px;background:#D9A52E;color:#172b49}
+.hero h2{max-width:900px;margin:0 auto 14px;font-size:clamp(27px,4vw,44px);line-height:1.14;color:#fff}
+.hero p{font-size:14px;max-width:680px;color:#eef5f8}
+.hero-buttons{gap:10px}
+.btn-main,.btn-secondary{padding:11px 19px;font-size:13px}
+.container{max-width:1160px;padding:34px 20px 52px}
+.section-title{margin:0 auto 22px}
+.section-title h3{font-size:clamp(22px,3vw,28px);letter-spacing:-.4px}
+.section-title p{font-size:13px;color:#697586}
+.news-section,.training-section,.tournament-section{border:1px solid #e7edf3;border-top:4px solid var(--accent-orange);border-radius:18px;padding:clamp(20px,3.5vw,34px);box-shadow:0 8px 28px rgba(22,45,70,.055);margin:0 0 28px}
+.news-header{margin-bottom:22px}
+.news-header span{font-size:10px;color:#8a6414;background:#fff6dc}
+.news-header h3{font-size:clamp(20px,2.7vw,27px);line-height:1.25}
+.news-grid{grid-template-columns:1.05fr .95fr;gap:26px}
+.news-info h4{font-size:17px}
+.news-info p,.news-detail-block ul li{font-size:12.5px}
+.news-detail-block{padding:12px 15px;margin-bottom:10px;background:#f7f9fb;border-left-color:#1f68b5}
+.news-detail-block h5{font-size:13px}
+.news-images{gap:8px}
+.news-images img{height:118px;border-radius:10px}
+.news-images img.full-img{height:155px}
+.event-booking-box{margin-top:18px;padding:22px;background:linear-gradient(135deg,#123B73,#1F68B5);border-radius:14px}
+.event-booking-box h4{font-size:18px}
+.event-booking-box p{font-size:12px!important}
+.event-form{margin-top:14px;gap:9px}
+.event-form input,.event-form select{padding:11px 12px;font-size:12px}
+.btn-event-submit{padding:12px;font-size:12px}
+#coso{margin:34px 0 20px}
+.grid-2{gap:16px}
+.card{padding:22px;border:1px solid #e7edf3;border-top:3px solid #D9A52E;border-radius:16px;box-shadow:0 6px 20px rgba(22,45,70,.045)}
+.card h4{font-size:17px;margin-bottom:10px}
+.card ul li{font-size:12.5px;padding:7px 0}
+.facility-banner{margin:24px 0 30px;border-radius:16px}
+.facility-banner img{max-height:360px}
+.training-section{margin-top:0}
+.training-tabs{justify-content:flex-start;gap:8px;padding-bottom:14px;margin-bottom:22px}
+.tab-btn{padding:10px 15px;font-size:12px}
+.tab-info h4{font-size:21px}
+.tab-info p,.content-block ul li{font-size:12.5px}
+.content-block{padding:13px;margin-bottom:12px}
+.content-block .sub-title{font-size:12px}
+.tab-img-container img{height:250px}
+.price-contact-box{padding:11px 13px;background:#f0f5fa}
+.price-contact-box span{font-size:12px}
+.tournament-section{margin-top:28px}
+.tournament-info h4{font-size:21px}
+.tournament-info p{font-size:13px}
+.gallery-grid{max-height:270px}
+.gallery-grid img{height:82px}
+.ld-2027-promo{margin:28px 0;padding:22px;box-shadow:0 12px 30px #123b7318}
+.booking-section{display:none!important}
+footer{margin-top:30px;padding:36px 20px 18px}
+.footer-content{gap:20px}
+.footer-col h5{font-size:14px}
+.footer-col p,.footer-col a{font-size:12px}
+.archive-note{font-size:11px}
+@media(max-width:900px){
+ header{align-items:flex-start;flex-direction:column;gap:10px}
+ header nav{width:100%;overflow-x:auto;padding:2px 0 7px}
+ nav ul{display:flex!important;flex-wrap:nowrap;justify-content:flex-start;gap:14px;width:max-content}
+ nav ul li a{font-size:11px}
+ .news-grid{grid-template-columns:1fr}
+ .news-images img{height:130px}
+}
+@media(max-width:600px){
+ .top-bar{font-size:9px;line-height:1.45}
+ header{padding:10px 15px}
+ .logo-container img{height:38px}
+ .logo-text h1{font-size:13px}
+ .logo-text p{font-size:8px}
+ nav ul{gap:13px}
+ nav ul li a{font-size:10px}
+ .hero{padding:52px 17px}
+ .hero h2{font-size:27px}
+ .hero p{font-size:12px}
+ .btn-main,.btn-secondary{font-size:11px;padding:10px 14px}
+ .container{padding:22px 13px 36px}
+ .news-section,.training-section,.tournament-section{padding:18px 15px;border-radius:15px;margin-bottom:20px}
+ .news-header h3{font-size:20px}
+ .news-info h4{font-size:15px}
+ .news-detail-block{padding:11px}
+ .news-images img{height:105px}
+ .news-images img.full-img{height:140px}
+ .event-booking-box{padding:17px 13px}
+ .grid-2{grid-template-columns:1fr}
+ .card{padding:18px}
+ .training-tabs{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap}
+ .tab-btn{white-space:nowrap;flex:none}
+ .tab-content.active{grid-template-columns:1fr;gap:15px}
+ .tab-info h4{font-size:19px}
+ .tab-img-container img{height:210px}
+ .ld-2027-promo{margin:22px 0;padding:15px}
+ .ld-promo-art{min-height:145px}
+ .ld-promo-copy h2{font-size:24px}
+ .gallery-grid{grid-template-columns:repeat(2,1fr);max-height:240px}
+ .gallery-grid img{height:90px}
+}
+
     </style>
 </head>
 <body>
