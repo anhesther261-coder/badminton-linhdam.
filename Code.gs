@@ -122,7 +122,8 @@ function uploadProof_(p) {
   sh.getRange(rowNumber,13).setValue(file.getUrl());
   return {ok:true,action:'uploadProof',url:file.getUrl()};
 }
-\nfunction sheet_() {
+
+function sheet_() {
   const id=PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
   if(!id) throw new Error('Chưa cấu hình SPREADSHEET_ID.');
   const sh=SpreadsheetApp.openById(id).getSheetByName(SHEET_NAME);
