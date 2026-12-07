@@ -29,7 +29,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <main class="wrap">
 <section class="intro"><span>OFFICIAL REGISTRATION</span><h1>ĐĂNG KÝ THAM GIA<br>BADMINTON 2027</h1><p>Giải cầu lông Linh Đàm – Ngọc Vân, tranh Cúp Ngọc Vân. Điền thông tin bên dưới để Ban tổ chức tiếp nhận nguyện vọng tham gia.</p><div class="info"><span><i class="fa-regular fa-calendar"></i>17/01/2027</span><span><i class="fa-solid fa-location-dot"></i>Sân cầu lông Ngọc Vân</span></div></section>
 <section class="form-card"><h2>Thông tin đăng ký</h2><p class="sub">Chọn quy mô đăng ký trước. Cá nhân/đôi (1–2 người) có thể gửi trực tiếp trên website; nhóm từ 3 người sẽ được Ban tổ chức hỗ trợ riêng.</p>
-<div class="group-route"><label for="groupSize">Số lượng vận động viên đăng ký <em>*</em></label><select id="groupSize"><option value="1">01 vận động viên</option><option value="2">02 vận động viên (đăng ký đôi)</option><option value="3">Từ 03 vận động viên trở lên</option></select><div id="groupNotice" class="group-notice"><b>Đăng ký nhóm từ 3 người</b><p>Để Ban tổ chức sắp xếp nội dung, đồng đội và tiếp nhận danh sách chính xác, vui lòng nhắn trực tiếp qua Zalo. Không cần điền biểu mẫu cá nhân bên dưới.</p><a class="zalo-link" href="https://zalo.me/0981473028" target="_blank" rel="noopener"><i class="fa-solid fa-comment-dots"></i>&nbsp; Liên hệ Ban tổ chức qua Zalo</a></div></div>
+<div class="group-route"><label for="groupSize">Số lượng vận động viên đăng ký <em>*</em></label><select id="groupSize" name="So_luong_vdv" required><option value="" selected disabled>-- Vui lòng chọn số lượng --</option><option value="1">01 vận động viên</option><option value="2">02 vận động viên (đăng ký đôi)</option><option value="3">Từ 03 vận động viên trở lên</option></select><div id="groupNotice" class="group-notice"><b>Đăng ký nhóm từ 3 người</b><p>Để Ban tổ chức sắp xếp nội dung, đồng đội và tiếp nhận danh sách chính xác, vui lòng nhắn trực tiếp qua Zalo. Không cần điền biểu mẫu cá nhân bên dưới.</p><a class="zalo-link" href="https://zalo.me/0981473028" target="_blank" rel="noopener"><i class="fa-solid fa-comment-dots"></i>&nbsp; Liên hệ Ban tổ chức qua Zalo</a></div></div>
 <h2>Thông tin vận động viên</h2><p class="sub">Các mục có dấu * là thông tin cần điền.</p>
 <form id="registrationForm" action="https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec" method="POST" target="submitFrame">
 <input type="hidden" name="action" value="register">
@@ -42,11 +42,11 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <div class="field"><label for="event">Nội dung đăng ký <em>*</em></label><select id="event" name="Noi_dung_thi_dau" required><option value="">-- Chọn nội dung --</option><option>Đơn nam</option><option>Đơn nữ</option><option>Đôi nam</option><option>Đôi nữ</option><option>Đôi nam nữ</option></select><span class="hint">Đơn: 200.000đ • Đôi: 400.000đ</span></div>
 <div class="field"><label for="feePreview">Lệ phí dự kiến</label><input id="feePreview" value="Chọn nội dung thi đấu" readonly></div>
 <div class="field"><label for="level">Trình độ / nhóm thi đấu</label><select id="level" name="Trinh_do"><option value="">-- Chọn nếu đã xác định --</option><option>Phong trào</option><option>Trung bình</option><option>Khá</option><option>Nâng cao</option><option>Chưa xác định / cần tư vấn</option></select></div>
-<div class="field"><label for="partner">Họ tên đồng đội (nếu đăng ký nội dung đôi)</label><input id="partner" name="Dong_doi" placeholder="Nhập tên đồng đội nếu đã có"></div>
+<div class="field" id="partnerField" style="display:none"><label for="partner">Họ tên đồng đội <em>*</em></label><input id="partner" name="Dong_doi" placeholder="Nhập họ tên đồng đội"></div>
 <div class="field"><label for="club">Đơn vị / câu lạc bộ</label><input id="club" name="Don_vi_cau_lac_bo" placeholder="Tên CLB hoặc đơn vị (nếu có)"></div>
 <div class="field full"><label for="note">Thông tin bổ sung</label><textarea id="note" name="Ghi_chu" placeholder="Ghi chú hoặc câu hỏi gửi Ban tổ chức..."></textarea></div>
 </div>
-<div class="field full" style="margin-top:18px;padding:18px;border:1px solid #ead9a6;border-radius:16px;background:#fffdf5">
+<div class="field full" id="proofField" style="margin-top:18px;padding:18px;border:1px solid #ead9a6;border-radius:16px;background:#fffdf5">
 <label for="paymentProofFile">Ảnh minh chứng chuyển khoản <em>*</em></label>
 <p class="hint">Tải ảnh chụp giao dịch sau khi chuyển khoản. Chỉ nhận JPG, PNG hoặc WEBP, tối đa 4 MB. Ảnh sẽ được gửi cùng thông tin đăng ký để BTC kiểm tra.</p>
 <input id="paymentProofFile" type="file" accept="image/jpeg,image/png,image/webp" required>
@@ -77,17 +77,62 @@ const feePreview=document.getElementById('feePreview');
 const groupSize=document.getElementById('groupSize');
 function updateGroupRoute(){
   const group=groupSize.value==='3';
+  const unselected=groupSize.value==='';
   document.getElementById('registrationFields').style.display=group?'none':'grid';
-  document.getElementById('individualSubmit').style.display=group?'none':'block';
+  document.getElementById('individualSubmit').style.display=(group||unselected)?'none':'block';
+  document.getElementById('proofField').style.display=(group||unselected)?'none':'flex';
   document.getElementById('groupNotice').style.display=group?'block':'none';
+  updateFee();
 }
-groupSize.addEventListener('change',updateGroupRoute);updateGroupRoute();
 function updateFee(){
+  const count=groupSize.value;
   const v=eventSelect.value;
-  feePreview.value=v?(v.startsWith('Đôi')?'400.000đ':'200.000đ'):'Chọn nội dung thi đấu';
+  const partnerField=document.getElementById('partnerField');
+  const partnerInput=document.getElementById('partner');
+  const isDoubles=v.startsWith('Đôi');
+  partnerField.style.display=isDoubles?'flex':'none';
+  partnerInput.required=isDoubles;
+  if(!count){feePreview.value='Chọn số lượng vận động viên';return;}
+  if(count==='3'){feePreview.value='Liên hệ Ban tổ chức';return;}
+  if(!v){feePreview.value=count==='2'?'400.000đ (nội dung đôi)':'Chọn nội dung thi đấu';return;}
+  if(isDoubles && count!=='2'){feePreview.value='Nội dung đôi cần chọn 02 vận động viên';return;}
+  if(!isDoubles && count!=='1'){feePreview.value='02 vận động viên chỉ đăng ký nội dung đôi';return;}
+  feePreview.value=count==='2'?'400.000đ':'200.000đ';
 }
+groupSize.addEventListener('change',updateGroupRoute);
 eventSelect.addEventListener('change',updateFee);
+updateGroupRoute();
 let registrationPending=false,registrationHandled=false;
+
+function compressProofImage(file){
+  return new Promise((resolve,reject)=>{
+    const image=new Image();
+    const objectUrl=URL.createObjectURL(file);
+    image.onload=()=>{
+      try{
+        const maxSide=1800,scale=Math.min(1,maxSide/Math.max(image.width,image.height));
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(image.width*scale));
+        canvas.height=Math.max(1,Math.round(image.height*scale));
+        const ctx=canvas.getContext('2d');
+        ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(image,0,0,canvas.width,canvas.height);
+        canvas.toBlob(blob=>{
+          URL.revokeObjectURL(objectUrl);
+          if(!blob){reject(new Error('Không thể nén ảnh. Vui lòng thử ảnh JPG hoặc PNG khác.'));return;}
+          if(blob.size>3*1024*1024){reject(new Error('Ảnh sau khi xử lý vẫn quá lớn. Vui lòng chọn ảnh khác.'));return;}
+          const reader=new FileReader();
+          reader.onload=()=>resolve(reader.result);
+          reader.onerror=()=>reject(new Error('Không đọc được ảnh sau khi xử lý.'));
+          reader.readAsDataURL(blob);
+        },'image/jpeg',0.82);
+      }catch(err){URL.revokeObjectURL(objectUrl);reject(err);}
+    };
+    image.onerror=()=>{URL.revokeObjectURL(objectUrl);reject(new Error('Không mở được ảnh. Chỉ tải JPG, PNG hoặc WEBP; ảnh HEIC cần chuyển sang JPG trước.'));};
+    image.src=objectUrl;
+  });
+}
+
 function jsonp(params,callback){
   const name='__ldnvCb'+Date.now();
   window[name]=data=>{try{callback(data);}finally{delete window[name];script.remove();}};
@@ -123,23 +168,26 @@ function checkRegistration(){
 regForm.addEventListener('submit',e=>{
   e.preventDefault();
   if(!regForm.reportValidity())return;
+  const count=groupSize.value;
+  const isDoubles=eventSelect.value.startsWith('Đôi');
+  if((count==='2'&&!isDoubles)||(count==='1'&&isDoubles)){
+    alert('Vui lòng chọn số lượng vận động viên phù hợp với nội dung: nội dung đơn đăng ký 01 người, nội dung đôi đăng ký 02 người.');
+    return;
+  }
   const file=document.getElementById('paymentProofFile').files[0];
   if(!file){document.getElementById('paymentProofFile').focus();return;}
-  if(file.size>4*1024*1024){alert('Ảnh vượt quá 4 MB. Vui lòng chọn ảnh nhỏ hơn.');return;}
+  if(file.size>12*1024*1024){alert('Ảnh vượt quá 12 MB. Vui lòng chọn ảnh nhỏ hơn.');return;}
   const button=regForm.querySelector('.submit');
   button.disabled=true;button.textContent='ĐANG GỬI ĐĂNG KÝ…';
   regResult.style.display='block';regResult.textContent='Đang tải ảnh và gửi thông tin đăng ký…';
   registrationPending=true;registrationHandled=false;
-  const reader=new FileReader();
-  reader.onload=()=>{
-    document.getElementById('registrationProofData').value=reader.result;
+  compressProofImage(file).then(dataUrl=>{
+    document.getElementById('registrationProofData').value=dataUrl;
     HTMLFormElement.prototype.submit.call(regForm);
-  };
-  reader.onerror=()=>{
+  }).catch(err=>{
     registrationPending=false;button.disabled=false;button.innerHTML='<i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ';
-    regResult.textContent='Không đọc được ảnh. Vui lòng chọn lại ảnh minh chứng.';
-  };
-  reader.readAsDataURL(file);
+    regResult.textContent=err.message||'Không xử lý được ảnh. Vui lòng chọn lại ảnh minh chứng.';
+  });
 });
 document.getElementById('submitFrame').addEventListener('load',()=>{
   if(registrationPending&&!registrationHandled)setTimeout(checkRegistration,900);
