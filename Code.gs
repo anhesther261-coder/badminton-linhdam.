@@ -110,9 +110,9 @@ function register_(p) {
     if(participantCount!=='1'&&participantCount!=='2') throw new Error('Vui lòng chọn số lượng vận động viên là 01 hoặc 02 người.');
     if((isDoubles&&participantCount!=='2')||(!isDoubles&&participantCount!=='1')) throw new Error('Số lượng vận động viên chưa khớp với nội dung thi đấu.');
     if(isDoubles&&!String(p.Dong_doi||'').trim()) throw new Error('Vui lòng nhập họ tên đồng đội cho nội dung đôi.');
-    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error('Vui lòng nhập email hợp lệ để nhận xác nhận đăng ký.');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Vui lòng nhập email hợp lệ để nhận xác nhận đăng ký.');
     const data=String(p.fileData||'');
-    const m=data.match(/^data:(image\\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+    const m=data.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
     if(!m) throw new Error('Vui lòng tải ảnh minh chứng JPG, PNG hoặc WEBP trước khi gửi đăng ký.');
     const bytes=Utilities.base64Decode(m[2]);
     if(!bytes.length||bytes.length>4*1024*1024) throw new Error('Ảnh minh chứng không hợp lệ hoặc vượt quá dung lượng 4 MB.');
@@ -216,7 +216,7 @@ function verifyRegistration_(phone,name,event,partner) {
   return {ok:false,message:'Hệ thống chưa tìm thấy hồ sơ.'};
 }
 function normalizeDuplicateText_(value) {
-  return String(value||'').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/đ/g,'d').replace(/\\s+/g,' ');
+  return String(value||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/\s+/g,' ');
 }
 function latestByPhone_(phone) {
   phone=String(phone||'').replace(/[^0-9+]/g,'');
@@ -272,11 +272,11 @@ function adminUpdate_(p) {
     const confirmed=paymentNow==='Đã thanh toán'||statusNow==='Đăng ký thành công';
     let emailSent=false,emailMessage='';
     if(confirmed&&!r.emailSentAt) {
-      if(r.email&&/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(String(r.email).trim())) {
+      if(r.email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(r.email).trim())) {
         try {
           const feeText=Number(r.fee||0).toLocaleString('vi-VN')+' VNĐ';
           const subject='THƯ XÁC NHẬN ĐĂNG KÝ | Giải cầu lông Linh Đàm – Ngọc Vân 2027';
-          const body='Kính gửi '+r.name+',\\n\\nBan Tổ chức đã kiểm tra và xác nhận hồ sơ đăng ký của bạn.\\n\\nMã đăng ký: '+r.code+'\\nNội dung thi đấu: '+r.event+'\\nLệ phí: '+feeText+'\\nTrạng thái: ĐĂNG KÝ THÀNH CÔNG\\n\\nVui lòng liên hệ Ban Tổ chức để nhận hướng dẫn chuyển khoản nếu email chưa có thông tin thanh toán.\\n\\nTrân trọng,\\nBAN TỔ CHỨC – Giải cầu lông Linh Đàm – Ngọc Vân 2027';
+          const body='Kính gửi '+r.name+',\n\nBan Tổ chức đã kiểm tra và xác nhận hồ sơ đăng ký của bạn.\n\nMã đăng ký: '+r.code+'\nNội dung thi đấu: '+r.event+'\nLệ phí: '+feeText+'\nTrạng thái: ĐĂNG KÝ THÀNH CÔNG\n\nVui lòng liên hệ Ban Tổ chức để nhận hướng dẫn chuyển khoản nếu email chưa có thông tin thanh toán.\n\nTrân trọng,\nBAN TỔ CHỨC – Giải cầu lông Linh Đàm – Ngọc Vân 2027';
           MailApp.sendEmail({to:r.email,subject:subject,body:body});
           sh.getRange(row,col_(map,'EmailXacNhanLuc')).setValue(new Date());
           emailSent=true;
@@ -313,7 +313,7 @@ function uploadProof_(p) {
     if(String(r.code||'').toUpperCase()===code&&String(r.phone||'').replace(/[^0-9+]/g,'')===phone) {rowNumber=i+1;break;}
   }
   if(!rowNumber) throw new Error('Không tìm thấy hồ sơ phù hợp để gắn ảnh thanh toán.');
-  const m=data.match(/^data:(image\\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+  const m=data.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
   if(!m) throw new Error('Định dạng ảnh không hợp lệ. Chỉ nhận JPG, PNG hoặc WEBP.');
   const bytes=Utilities.base64Decode(m[2]);
   if(bytes.length>4*1024*1024) throw new Error('Ảnh vượt quá dung lượng 4 MB.');
@@ -340,6 +340,6 @@ function requireAdmin_(key) {
 }
 function output_(obj,callback) {
   const json=JSON.stringify(obj);
-  if(callback&&/^[A-Za-z_$][\\w$]*$/.test(callback)) return ContentService.createTextOutput(callback+'('+json+');').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  if(callback&&/^[A-Za-z_$][\w$]*$/.test(callback)) return ContentService.createTextOutput(callback+'('+json+');').setMimeType(ContentService.MimeType.JAVASCRIPT);
   return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }
