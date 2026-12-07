@@ -104,7 +104,7 @@ function updateFee(){
 groupSize.addEventListener('change',updateGroupRoute);
 eventSelect.addEventListener('change',updateFee);
 updateGroupRoute();
-let registrationPending=false,registrationHandled=false;
+let registrationPending=false,registrationHandled=false,registrationStartedAt=0,verificationAttempts=0,verificationTimer=null;
 
 function compressProofImage(file){
   return new Promise((resolve,reject)=>{
@@ -195,27 +195,85 @@ regForm.addEventListener('submit',e=>{
   if(file.size>12*1024*1024){alert('Ảnh vượt quá 12 MB. Vui lòng chọn ảnh nhỏ hơn.');return;}
   const button=regForm.querySelector('.submit');
   button.disabled=true;button.textContent='ĐANG XỬ LÝ…';
-  registrationPending=true;registrationHandled=false;;
+  registrationPending=true;registrationHandled=false;registrationStartedAt=Date.now();verificationAttempts=0;registrationStartedAt=Date.now();verificationAttempts=0;
   setRegistrationProgress('Bước 1/2: Đang xử lý ảnh minh chứng','Hệ thống đang tối ưu dung lượng ảnh. Vui lòng giữ nguyên trang này và không bấm gửi thêm lần nữa.');
   compressProofImage(file).then(dataUrl=>{
     document.getElementById('registrationProofData').value=dataUrl;
     setRegistrationProgress('Bước 2/2: Đang gửi và lưu hồ sơ','Ảnh đã được xử lý. Hệ thống đang gửi thông tin và minh chứng lên máy chủ; vui lòng giữ nguyên trang này.');
     HTMLFormElement.prototype.submit.call(regForm);
+    scheduleRegistrationFallback();
   }).catch(err=>{
     registrationPending=false;button.disabled=false;button.innerHTML='<i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ';
     regResult.textContent=err.message||'Không xử lý được ảnh. Vui lòng chọn lại ảnh minh chứng.';
   });
 });
-// Máy chủ trả kết quả đăng ký trực tiếp qua postMessage; không cần truy vấn RequestToken.
+// Phản hồi trực tiếp là ưu tiên; iframe có thể không chuyển được postMessage trong một số môi trường.
 window.addEventListener('message',e=>{
+  if(e.source!==document.getElementById('submitFrame').contentWindow)return;
   if(!e.data||e.data.type!=='LDNV_RESPONSE')return;
   const d=e.data.payload||{};
-  if(d.ok)showRegistration(d);
-  else if(registrationPending&&!registrationHandled){
-    regResult.textContent=d.message||'Chưa gửi được hồ sơ. Vui lòng thử lại.';
+  if(d.ok&&d.code){showRegistration(d);return;}
+  if(registrationPending&&!registrationHandled&&d.ok===false){
+    registrationPending=false;
+    if(verificationTimer)clearTimeout(verificationTimer);
+    regResult.textContent=d.message||'Máy chủ chưa tiếp nhận được hồ sơ. Bạn có thể kiểm tra lại thông tin và gửi lại.';
     const button=regForm.querySelector('.submit');
     button.disabled=false;button.innerHTML='<i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ';
-    registrationPending=false;
   }
 });
+
+function verifyRegistrationFallback(){
+  if(!registrationPending||registrationHandled)return;
+  verificationAttempts++;
+  const params=new URLSearchParams({
+    action:'verifyRegistration',
+    phone:document.getElementById('phone').value.trim(),
+    name:document.getElementById('name').value.trim(),
+    event:eventSelect.value,
+    partner:document.getElementById('partner').value.trim(),
+    since:String(registrationStartedAt),
+    callback:'ldnvVerifyCallback',
+    _:String(Date.now())
+  });
+  let settled=false;
+  const script=document.createElement('script');
+  const finish=(result)=>{
+    if(settled)return;settled=true;
+    clearTimeout(requestTimeout);script.remove();
+    if(!registrationPending||registrationHandled)return;
+    if(result&&result.ok&&result.code){showRegistration(result);return;}
+    if(verificationAttempts<3){
+      setRegistrationProgress('Đang xác minh hồ sơ','Hệ thống chưa tìm thấy bản ghi ở lần kiểm tra này. Đang tự động kiểm tra lại; vui lòng không gửi lại biểu mẫu.');
+      verificationTimer=setTimeout(verifyRegistrationFallback,5000);
+    }else{
+      showVerificationPending();
+    }
+  };
+  window.ldnvVerifyCallback=finish;
+  script.onerror=()=>finish(null);
+  script.src=API_URL+'?'+params.toString();
+  document.body.appendChild(script);
+  const requestTimeout=setTimeout(()=>finish(null),5000);
+}
+
+function showVerificationPending(){
+  if(registrationHandled)return;
+  regResult.style.display='block';regResult.innerHTML='';
+  const heading=document.createElement('h2');
+  heading.textContent='Hồ sơ đang chờ xác minh';
+  const detail=document.createElement('p');
+  detail.style.cssText='font-size:14px;line-height:1.75;margin:10px 0;color:#475569';
+  detail.textContent='Website chưa nhận được phản hồi xác nhận từ máy chủ. Hệ thống cũng chưa tìm thấy bản ghi phù hợp trong các lần kiểm tra vừa rồi. Để tránh tạo hồ sơ trùng, biểu mẫu đang tạm khóa. Vui lòng chờ một chút rồi dùng chức năng Tra cứu hồ sơ hoặc liên hệ Ban tổ chức; không gửi lại ngay.';
+  const link=document.createElement('a');
+  link.href='tra-cuu.html';link.textContent='MỞ TRANG TRA CỨU HỒ SƠ';
+  link.style.cssText='display:inline-block;margin-top:8px;padding:12px 18px;background:#BD1010;color:#fff;border-radius:9px;text-decoration:none;font-weight:900';
+  regResult.append(heading,detail,link);
+}
+
+// Nếu không nhận được phản hồi trực tiếp sau 7 giây, xác minh bằng dữ liệu thực tế trong Sheet.
+// Mỗi lần kiểm tra chỉ đọc dữ liệu; không tạo thêm đăng ký.
+function scheduleRegistrationFallback(){
+  if(verificationTimer)clearTimeout(verificationTimer);
+  verificationTimer=setTimeout(verifyRegistrationFallback,7000);
+}
 </script></body></html>
