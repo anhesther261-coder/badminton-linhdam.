@@ -150,7 +150,7 @@ function showRegistration(d){
   regResult.style.display='block';regResult.innerHTML='';
   const h=document.createElement('h2');h.textContent='Đăng ký đã được tiếp nhận thành công!';
   const p=document.createElement('p');p.textContent='Mã đăng ký: '+d.code+' • Lệ phí: '+Number(d.fee||0).toLocaleString('vi-VN')+'đ';
-  const note=document.createElement('p');note.textContent='Thông tin và ảnh minh chứng đã được gửi đến Ban tổ chức. Hồ sơ đang chờ BTC kiểm tra giao dịch; email xác nhận chính thức sẽ được gửi sau khi thanh toán được đối soát.';
+  const note=document.createElement('p');note.textContent='Thông tin và ảnh minh chứng đã được gửi đến Ban tổ chức. Hãy lưu mã đăng ký và số điện thoại để tra cứu hồ sơ; hồ sơ đang chờ BTC kiểm tra giao dịch. Email xác nhận chính thức sẽ được gửi sau khi thanh toán được đối soát.';
   const status=document.createElement('p');status.style.cssText='margin-top:10px;font-weight:800;color:#9a6500';status.textContent='Trạng thái: Chờ BTC xác nhận thanh toán';
   regResult.append(h,p,note,status);
   document.getElementById('transferContent').textContent=d.code;
