@@ -3,7 +3,7 @@
  * Set Script Properties: SPREADSHEET_ID and ADMIN_KEY.
  */
 const SHEET_NAME = 'DangKy2027';
-const HEADERS = ['MaDangKy','ThoiGian','HoVaTen','SoDienThoai','NoiDung','TrinhDo','DongDoi','DonVi','GhiChu','ThanhToan','TrangThai','GhiChuBTC','AnhMinhChung','Email','LePhi'];
+const HEADERS = ['MaDangKy','ThoiGian','HoVaTen','SoDienThoai','NoiDung','TrinhDo','DongDoi','DonVi','GhiChu','ThanhToan','TrangThai','GhiChuBTC','AnhMinhChung','Email','LePhi','EmailXacNhanLuc'];
 
 function setup() {
   const id = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
@@ -50,31 +50,45 @@ function doPost(e) {
 
 function register_(p) {
   const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  let proofFile = null;
   try {
     const sh = sheet_();
     const phone = String(p.So_dien_thoai || '').replace(/[^0-9+]/g,'');
     const name = String(p.Ho_va_ten || '').trim();
     const event = String(p.Noi_dung_thi_dau || '').trim();
+    const email = String(p.Email||'').trim();
     if (!name || phone.length < 9 || phone.length > 15 || !event) throw new Error('Vui lòng kiểm tra họ tên, số điện thoại và nội dung thi đấu.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Vui lòng nhập email hợp lệ để nhận xác nhận đăng ký.');
+    const data = String(p.fileData||'');
+    const m = data.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+    if (!m) throw new Error('Vui lòng tải ảnh minh chứng JPG, PNG hoặc WEBP trước khi gửi đăng ký.');
+    const bytes = Utilities.base64Decode(m[2]);
+    if (bytes.length > 4*1024*1024) throw new Error('Ảnh minh chứng vượt quá dung lượng 4 MB.');
+    if (bytes.length === 0) throw new Error('Ảnh minh chứng không hợp lệ.');
+
     const existingRows = sh.getDataRange().getDisplayValues();
     for (let i=1;i<existingRows.length;i++) {
       if (String(existingRows[i][3]||'').replace(/[^0-9+]/g,'') === phone) throw new Error('Số điện thoại này đã có hồ sơ. Hãy dùng chức năng tra cứu hoặc liên hệ Ban tổ chức nếu cần bổ sung nội dung.');
     }
-    const code = phone;
-    const email = String(p.Email||'').trim();
+
+    const props=PropertiesService.getScriptProperties();
+    let folderId=props.getProperty('PROOF_FOLDER_ID'),folder;
+    if(folderId) folder=DriveApp.getFolderById(folderId);
+    else {folder=DriveApp.createFolder('Minh chung thanh toan - Giai Linh Dam Ngoc Van 2027');props.setProperty('PROOF_FOLDER_ID',folder.getId());}
+    const ext=m[1]==='image/png'?'png':(m[1]==='image/webp'?'webp':'jpg');
+    const code=phone;
+    proofFile=folder.createFile(Utilities.newBlob(bytes,m[1],code+'-'+Date.now()+'.'+ext));
     const fee = event.indexOf('Đôi')===0 ? 400000 : 200000;
     const newRow = sh.getLastRow()+1;
     sh.getRange(newRow,1).setNumberFormat('@');
     sh.getRange(newRow,4).setNumberFormat('@');
-    sh.getRange(newRow,1,1,HEADERS.length).setValues([[code,new Date(),name,phone,event,p.Trinh_do||'',p.Dong_doi||'',p.Don_vi_cau_lac_bo||'',p.Ghi_chu||'','Chưa thanh toán','Chờ duyệt','','',email,fee]]);
-    let emailSent=false;
-    if(email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-      try{MailApp.sendEmail(email,'Xác nhận đăng ký - Giải cầu lông Linh Đàm 2027','Chào '+name+',\n\nBan tổ chức đã tiếp nhận đăng ký của bạn.\nMã đăng ký: '+code+'\nNội dung: '+event+'\nLệ phí: '+fee.toLocaleString('vi-VN')+'đ\nTrạng thái: Chờ Ban tổ chức xác nhận.');emailSent=true;}catch(mailErr){}
-    }
-    return {ok:true,code:code,status:'Chờ duyệt',payment:'Chưa thanh toán',name:name,fee:fee,emailSent:emailSent};
+    sh.getRange(newRow,1,1,HEADERS.length).setValues([[code,new Date(),name,phone,event,p.Trinh_do||'',p.Dong_doi||'',p.Don_vi_cau_lac_bo||'',p.Ghi_chu||'','Chờ đối soát','Đã tiếp nhận','',proofFile.getUrl(),email,fee,'']]);
+    return {ok:true,code:code,status:'Đã tiếp nhận',payment:'Chờ đối soát',name:name,fee:fee,proofUrl:proofFile.getUrl()};
+  } catch(err) {
+    if (proofFile) { try { proofFile.setTrashed(true); } catch(cleanErr) {} }
+    throw err;
   } finally { lock.releaseLock(); }
 }
-
 
 function lookupByPhone_(phone) {
   phone = String(phone||'').replace(/[^0-9+]/g,'');
@@ -136,10 +150,32 @@ function adminList_() {
 function adminUpdate_(p) {
   const sh=sheet_(), rows=sh.getDataRange().getValues(), code=String(p.code||'').trim().toUpperCase();
   for(let i=1;i<rows.length;i++) if(String(rows[i][0]).toUpperCase()===code) {
-    if(p.payment) sh.getRange(i+1,10).setValue(p.payment);
-    if(p.status) sh.getRange(i+1,11).setValue(p.status);
-    if(p.note!==undefined) sh.getRange(i+1,12).setValue(p.note);
-    return {ok:true,message:'Đã cập nhật hồ sơ '+code};
+    const row=i+1;
+    const wasConfirmed=String(rows[i][9]||'')==='Đã thanh toán' || String(rows[i][10]||'')==='Đăng ký thành công';
+    if(p.payment) sh.getRange(row,10).setValue(p.payment);
+    if(p.status) sh.getRange(row,11).setValue(p.status);
+    if(p.note!==undefined) sh.getRange(row,12).setValue(p.note);
+    const paymentNow=String(p.payment||rows[i][9]||'');
+    const statusNow=String(p.status||rows[i][10]||'');
+    const confirmed=paymentNow==='Đã thanh toán' || statusNow==='Đăng ký thành công';
+    let emailSent=false, emailMessage='';
+    const emailAlreadySent=!!rows[i][15];
+    if(confirmed && !wasConfirmed && !emailAlreadySent) {
+      const email=String(rows[i][13]||'').trim();
+      if(email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        try {
+          const fee=Number(rows[i][14]||0);
+          MailApp.sendEmail({
+            to:email,
+            subject:'Xác nhận đăng ký thành công - Giải cầu lông Linh Đàm – Ngọc Vân 2027',
+            body:'Chào '+rows[i][2]+',\\n\\nBan tổ chức xác nhận đã nhận được lệ phí đăng ký của bạn. Hồ sơ tham gia giải đấu đã chính thức được xác nhận thành công.\\n\\nMã đăng ký: '+rows[i][0]+'\\nNội dung: '+rows[i][4]+'\\nLệ phí: '+fee.toLocaleString('vi-VN')+'đ\\nTrạng thái: Đăng ký thành công\\n\\nHẹn gặp bạn tại Giải cầu lông Linh Đàm – Ngọc Vân 2027!'
+          });
+          sh.getRange(row,16).setValue(new Date());
+          emailSent=true;
+        } catch(mailErr) { emailMessage=' Đã cập nhật thanh toán nhưng gửi email chưa thành công: '+mailErr.message; }
+      } else { emailMessage=' Hồ sơ chưa có email hợp lệ để gửi xác nhận.'; }
+    }
+    return {ok:true,message:'Đã cập nhật hồ sơ '+code+(emailSent?' và gửi email xác nhận.':emailMessage),emailSent:emailSent};
   }
   throw new Error('Không tìm thấy mã hồ sơ.');
 }
