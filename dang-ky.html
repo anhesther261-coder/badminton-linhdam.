@@ -65,7 +65,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <i class="fa-solid fa-qrcode" style="font-size:54px;color:#BD1010"></i><b style="margin-top:12px;color:#8f0909">KHU VỰC MÃ QR NGÂN HÀNG</b><small style="color:#777;margin-top:6px">Sẽ thay bằng ảnh QR chính thức</small>
 </div><div style="font-size:13px"><p><b>Ngân hàng:</b> Chờ cập nhật</p><p><b>Chủ tài khoản:</b> Chờ cập nhật</p><p><b>Số tài khoản:</b> Chờ cập nhật</p><p><b>Nội dung chuyển khoản:</b></p><code id="transferContent" style="display:block;padding:12px;background:#fff8d7;border-radius:8px">Mã chuyển khoản sẽ hiển thị sau khi đăng ký</code><small style="color:#777">Chưa thực hiện chuyển khoản cho đến khi có thông báo lệ phí và tài khoản chính thức từ BTC.</small></div>
 </div></div>
-<p class="footnote">Mã hồ sơ là số điện thoại đăng ký. Hồ sơ được xác nhận chính thức sau khi Ban tổ chức kiểm tra.</p></section>
+<p class="footnote">Mã đăng ký được hệ thống tự động tạo riêng cho từng hồ sơ. Một số điện thoại có thể đăng ký nhiều vận động viên hoặc nhiều nội dung thi đấu.</p></section>
 <section class="zalo-panel"><div class="zalo-visual"><i class="fa-brands fa-rocketchat"></i><b>NHÓM ZALO GIẢI ĐẤU</b><small>ẢNH / QR MỜI VÀO NHÓM SẼ ĐƯỢC CẬP NHẬT</small></div><div class="zalo-copy"><h2>Kết nối cộng đồng giải đấu</h2><p>Tham gia nhóm Zalo để nhận thông báo từ Ban tổ chức, lịch thi đấu, hướng dẫn check-in và các cập nhật quan trọng. Hiện Ban tổ chức chưa cung cấp mã QR/link mời nhóm chính thức.</p><a class="zalo-link" href="https://zalo.me/0981473028" target="_blank" rel="noopener"><i class="fa-solid fa-comment-dots"></i>&nbsp; Nhắn BTC để nhận link nhóm</a></div></section>
 <div class="back"><a href="giai-dau-2027.html"><i class="fa-solid fa-arrow-left"></i> Quay lại thông tin giải đấu</a></div>
 </main>
@@ -155,18 +155,7 @@ function showRegistration(d){
   regResult.append(h,p,note,status);
   document.getElementById('transferContent').textContent=d.code;
 }
-function checkRegistration(){
-  if(!registrationPending||registrationHandled)return;
-  const phone=document.getElementById('phone').value;
-  jsonp({action:'latestByPhone',phone},d=>{
-    if(d&&d.ok)showRegistration(d);
-    else{
-      regResult.textContent=(d&&d.message)||'Đang chờ hệ thống xác nhận. Vui lòng kiểm tra lại sau.';
-      regForm.querySelector('.submit').disabled=false;
-      registrationPending=false;
-    }
-  });
-}
+
 regForm.addEventListener('submit',e=>{
   e.preventDefault();
   if(!regForm.reportValidity())return;
@@ -196,7 +185,15 @@ regForm.addEventListener('submit',e=>{
   });
 });
 document.getElementById('submitFrame').addEventListener('load',()=>{
-  if(registrationPending&&!registrationHandled)setTimeout(checkRegistration,900);
+  if(registrationPending&&!registrationHandled){
+    setTimeout(()=>{
+      if(!registrationPending||registrationHandled)return;
+      regResult.textContent='Hệ thống chưa gửi được xác nhận cho đơn này. Vui lòng kiểm tra kết nối hoặc liên hệ Ban tổ chức trước khi gửi lại để tránh tạo hồ sơ trùng.';
+      const button=regForm.querySelector('.submit');
+      button.disabled=false;button.innerHTML='<i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ';
+      registrationPending=false;
+    },2500);
+  }
 });
 window.addEventListener('message',e=>{
   if(!e.data||e.data.type!=='LDNV_RESPONSE')return;
