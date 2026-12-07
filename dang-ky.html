@@ -33,7 +33,6 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <h2>Thông tin vận động viên</h2><p class="sub">Các mục có dấu * là thông tin cần điền.</p>
 <form id="registrationForm" action="https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec" method="POST" target="submitFrame">
 <input type="hidden" name="action" value="register">
-<input type="hidden" name="RequestToken" id="requestToken" value="">
 <input type="hidden" name="So_luong_vdv" id="participantCountInput" value="">
 <input type="hidden" name="_subject" value="Đăng ký Giải cầu lông Linh Đàm – Ngọc Vân Badminton 2027">
 <input type="hidden" name="Su_kien" value="Giải cầu lông Linh Đàm – Ngọc Vân Badminton 2027 | 17/01/2027 | Sân cầu lông Ngọc Vân">
@@ -136,21 +135,6 @@ function compressProofImage(file){
   });
 }
 
-let jsonpCounter=0;
-function jsonp(params,callback){
-  const name='__ldnvCb'+Date.now()+'_'+(++jsonpCounter);
-  const script=document.createElement('script');
-  let finished=false;
-  const cleanup=()=>{if(finished)return;finished=true;delete window[name];script.remove();};
-  window[name]=data=>{cleanup();callback(data);};
-  script.src=API_URL+'?'+new URLSearchParams({...params,callback:name,_:Date.now()}).toString();
-  script.onerror=()=>{cleanup();callback({ok:false,networkError:true});};
-  document.body.appendChild(script);
-  setTimeout(()=>{if(!finished){cleanup();callback({ok:false,timeout:true});}},3500);
-}
-
-let verifyAttempts=0,verifyTimer=null,submittedRequestToken='';
-function normalizeLookupText(value){return String(value||'').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/đ/g,'d').replace(/\\s+/g,' ');}
 function setRegistrationProgress(title,detail){
   regResult.style.display='block';regResult.innerHTML='';
   const wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:12px;align-items:flex-start;padding:8px 2px';
@@ -231,19 +215,14 @@ regForm.addEventListener('submit',e=>{
   setRegistrationProgress('Bước 1/2: Đang xử lý ảnh minh chứng','Hệ thống đang tối ưu dung lượng ảnh. Vui lòng giữ nguyên trang này và không bấm gửi thêm lần nữa.');
   compressProofImage(file).then(dataUrl=>{
     document.getElementById('registrationProofData').value=dataUrl;
-    submittedRequestToken='LDNVREQ-'+Date.now()+'-'+Math.random().toString(36).slice(2,10);
-    document.getElementById('requestToken').value=submittedRequestToken;
-    verifyAttempts=0;
-    setRegistrationProgress('Bước 2/2: Đang gửi và lưu hồ sơ','Ảnh đã được xử lý. Hệ thống đang gửi thông tin và minh chứng lên máy chủ; thời gian có thể thay đổi tùy dung lượng ảnh và kết nối.');
+    setRegistrationProgress('Bước 2/2: Đang gửi và lưu hồ sơ','Ảnh đã được xử lý. Hệ thống đang gửi thông tin và minh chứng lên máy chủ; vui lòng giữ nguyên trang này.');
     HTMLFormElement.prototype.submit.call(regForm);
-    setTimeout(verifySubmittedRegistration,1800);
   }).catch(err=>{
     registrationPending=false;button.disabled=false;button.innerHTML='<i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ';
     regResult.textContent=err.message||'Không xử lý được ảnh. Vui lòng chọn lại ảnh minh chứng.';
   });
 });
-// Không dùng iframe load để kết luận thất bại: Apps Script có thể ghi Sheet xong
-// nhưng trình duyệt không nhận được postMessage. Kết quả được xác minh trực tiếp từ Sheet.
+// Máy chủ trả kết quả đăng ký trực tiếp qua postMessage; không cần truy vấn RequestToken.
 window.addEventListener('message',e=>{
   if(!e.data||e.data.type!=='LDNV_RESPONSE')return;
   const d=e.data.payload||{};
