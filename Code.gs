@@ -211,7 +211,7 @@ function lookup_(code, phone) {
   for (let i=1;i<rows.length;i++) {
     const r=rows[i];
     if (String(r[0]).toUpperCase()===code && String(r[3]).replace(/[^0-9+]/g,'')===phone) {
-      return {ok:true,record:{code:r[0],date:r[1] instanceof Date?r[1].toISOString():r[1],name:r[2],event:r[4],level:r[5],partner:r[6],club:r[7],payment:r[9],status:r[10],note:r[11]}};
+      return {ok:true,record:{code:r[0],date:r[1] instanceof Date?r[1].toISOString():r[1],name:r[2],event:r[4],level:r[5],partner:r[6],club:r[7],payment:r[9],status:r[10],note:r[11],fee:Number(r[14]||0)}};
     }
   }
   return {ok:false,message:'Không tìm thấy hồ sơ phù hợp. Hãy kiểm tra lại mã đăng ký và số điện thoại.'};
