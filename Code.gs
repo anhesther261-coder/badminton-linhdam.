@@ -60,8 +60,13 @@ function register_(p) {
     const name = String(p.Ho_va_ten || '').trim();
     const event = String(p.Noi_dung_thi_dau || '').trim();
     const email = String(p.Email||'').trim();
+    const isDoubles = event.indexOf('Đôi') === 0;
+    const participantCount = String(p.So_luong_vdv || (isDoubles ? '2' : '1'));
     if (!name || phone.length < 9 || phone.length > 15 || !event) throw new Error('Vui lòng kiểm tra họ tên, số điện thoại và nội dung thi đấu.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Vui lòng nhập email hợp lệ để nhận xác nhận đăng ký.');
+    if (participantCount !== '1' && participantCount !== '2') throw new Error('Vui lòng chọn số lượng vận động viên là 01 hoặc 02 người.');
+    if ((isDoubles && participantCount !== '2') || (!isDoubles && participantCount !== '1')) throw new Error('Số lượng vận động viên chưa khớp với nội dung thi đấu: nội dung đơn đăng ký 01 người, nội dung đôi đăng ký 02 người.');
+    if (isDoubles && !String(p.Dong_doi || '').trim()) throw new Error('Vui lòng nhập họ tên đồng đội cho nội dung đôi.');
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error('Vui lòng nhập email hợp lệ để nhận xác nhận đăng ký.');
     const data = String(p.fileData||'');
     const m = data.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
     if (!m) throw new Error('Vui lòng tải ảnh minh chứng JPG, PNG hoặc WEBP trước khi gửi đăng ký.');
@@ -81,7 +86,7 @@ function register_(p) {
     const ext=m[1]==='image/png'?'png':(m[1]==='image/webp'?'webp':'jpg');
     const code=phone;
     proofFile=folder.createFile(Utilities.newBlob(bytes,m[1],code+'-'+Date.now()+'.'+ext));
-    const fee = event.indexOf('Đôi')===0 ? 400000 : 200000;
+    const fee = participantCount === '2' ? 400000 : 200000;
     const newRow = sh.getLastRow()+1;
     sh.getRange(newRow,1).setNumberFormat('@');
     sh.getRange(newRow,4).setNumberFormat('@');
