@@ -25,6 +25,7 @@ function doGet(e) {
   let result;
   try {
     if (action === 'lookup') result = lookup_(p.code, p.phone);
+    else if (action === 'verifyRegistration') result = verifyRegistration_(p.phone, p.name, p.event, p.partner);
     else if (action === 'lookupByPhone') result = lookupByPhone_(p.phone);
     else if (action === 'latestByPhone') result = latestByPhone_(p.phone);
     else if (action === 'proofStatus') result = proofStatus_(p.code, p.phone);
@@ -117,6 +118,29 @@ function lookupByPhone_(phone) {
   }
   if (!records.length) return {ok:false,message:'Không tìm thấy hồ sơ theo số điện thoại này. Vui lòng kiểm tra lại hoặc liên hệ Ban tổ chức.'};
   return {ok:true,records:records};
+}
+
+function verifyRegistration_(phone, name, event, partner) {
+  phone = String(phone||'').replace(/[^0-9+]/g,'');
+  const targetName = normalizeDuplicateText_(name);
+  const targetEvent = normalizeDuplicateText_(event);
+  const targetPartner = normalizeDuplicateText_(partner);
+  if (!phone || !targetName || !targetEvent) {
+    return {ok:false,message:'Thiếu thông tin để kiểm tra hồ sơ.'};
+  }
+  const rows = sheet_().getDataRange().getValues();
+  for (let i=rows.length-1;i>=1;i--) {
+    const r=rows[i];
+    if (String(r[3]||'').replace(/[^0-9+]/g,'') !== phone) continue;
+    if (normalizeDuplicateText_(r[2]) !== targetName) continue;
+    if (normalizeDuplicateText_(r[4]) !== targetEvent) continue;
+    if (normalizeDuplicateText_(r[6]) !== targetPartner) continue;
+    return {
+      ok:true, verified:true, code:r[0], name:r[2],
+      status:r[10], payment:r[9], fee:Number(r[14]||0)
+    };
+  }
+  return {ok:false,message:'Hệ thống chưa tìm thấy hồ sơ.'};
 }
 
 function normalizeDuplicateText_(value) {
