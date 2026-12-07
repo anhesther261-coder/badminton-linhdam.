@@ -225,36 +225,31 @@ window.addEventListener('message',e=>{
 
 function verifyRegistrationFallback(){
   if(!registrationPending||registrationHandled)return;
-  verificationAttempts++;
-  const params=new URLSearchParams({
-    action:'verifyRegistration',
-    phone:document.getElementById('phone').value.trim(),
-    name:document.getElementById('name').value.trim(),
-    event:eventSelect.value,
-    partner:document.getElementById('partner').value.trim(),
-    since:String(registrationStartedAt),
-    callback:'ldnvVerifyCallback',
-    _:String(Date.now())
-  });
+  // Chỉ hỏi hồ sơ mới nhất theo số điện thoại; không dò lặp nhiều lần.
+  const phone=document.getElementById('phone').value.trim();
+  const callback='ldnvLatestCallback';
   let settled=false;
+  let requestTimeout=null;
   const script=document.createElement('script');
   const finish=(result)=>{
-    if(settled)return;settled=true;
-    clearTimeout(requestTimeout);script.remove();
+    if(settled)return;
+    settled=true;
+    if(requestTimeout)clearTimeout(requestTimeout);
+    script.remove();
     if(!registrationPending||registrationHandled)return;
-    if(result&&result.ok&&result.code){showRegistration(result);return;}
-    if(verificationAttempts<3){
-      setRegistrationProgress('Đang xác minh hồ sơ','Hệ thống chưa tìm thấy bản ghi ở lần kiểm tra này. Đang tự động kiểm tra lại; vui lòng không gửi lại biểu mẫu.');
-      verificationTimer=setTimeout(verifyRegistrationFallback,5000);
-    }else{
-      showVerificationPending();
+    const sameName=result&&String(result.name||'').trim().toLowerCase()===document.getElementById('name').value.trim().toLowerCase();
+    const sameEvent=result&&String(result.event||'').trim()===eventSelect.value;
+    if(result&&result.ok&&result.code&&sameName&&sameEvent){
+      showRegistration(result);
+      return;
     }
+    showVerificationPending();
   };
-  window.ldnvVerifyCallback=finish;
+  window[callback]=finish;
   script.onerror=()=>finish(null);
-  script.src=API_URL+'?'+params.toString();
+  script.src=API_URL+'?action=latestByPhone&phone='+encodeURIComponent(phone)+'&callback='+callback+'&_='+Date.now();
+  requestTimeout=setTimeout(()=>finish(null),7000);
   document.body.appendChild(script);
-  const requestTimeout=setTimeout(()=>finish(null),5000);
 }
 
 function showVerificationPending(){
@@ -264,17 +259,16 @@ function showVerificationPending(){
   heading.textContent='Hồ sơ đang chờ xác minh';
   const detail=document.createElement('p');
   detail.style.cssText='font-size:14px;line-height:1.75;margin:10px 0;color:#475569';
-  detail.textContent='Website chưa nhận được phản hồi xác nhận từ máy chủ. Hệ thống cũng chưa tìm thấy bản ghi phù hợp trong các lần kiểm tra vừa rồi. Để tránh tạo hồ sơ trùng, biểu mẫu đang tạm khóa. Vui lòng chờ một chút rồi dùng chức năng Tra cứu hồ sơ hoặc liên hệ Ban tổ chức; không gửi lại ngay.';
+  detail.textContent='Hệ thống chưa trả được mã đăng ký về website. Hồ sơ có thể đã được ghi nhận, vì vậy bạn đừng gửi lại biểu mẫu để tránh trùng. Hãy liên hệ Ban tổ chức và cung cấp số điện thoại đã đăng ký để được gửi lại mã.';
   const link=document.createElement('a');
   link.href='tra-cuu.html';link.textContent='MỞ TRANG TRA CỨU HỒ SƠ';
   link.style.cssText='display:inline-block;margin-top:8px;padding:12px 18px;background:#BD1010;color:#fff;border-radius:9px;text-decoration:none;font-weight:900';
   regResult.append(heading,detail,link);
 }
 
-// Nếu không nhận được phản hồi trực tiếp sau 7 giây, xác minh bằng dữ liệu thực tế trong Sheet.
-// Mỗi lần kiểm tra chỉ đọc dữ liệu; không tạo thêm đăng ký.
+// Nếu phản hồi trực tiếp không tới, kiểm tra một lần hồ sơ mới nhất theo số điện thoại.
 function scheduleRegistrationFallback(){
   if(verificationTimer)clearTimeout(verificationTimer);
-  verificationTimer=setTimeout(verifyRegistrationFallback,7000);
+  verificationTimer=setTimeout(verifyRegistrationFallback,4000);
 }
 </script></body></html>
