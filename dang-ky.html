@@ -200,7 +200,7 @@ regForm.addEventListener('submit',e=>{
   setRegistrationProgress('Bước 1/2: Đang xử lý ảnh minh chứng','Hệ thống đang tối ưu dung lượng ảnh. Vui lòng giữ nguyên trang này và không bấm gửi thêm lần nữa.');
   compressProofImage(file).then(dataUrl=>{
     document.getElementById('registrationProofData').value=dataUrl;
-    setRegistrationProgress('Bước 2/2: Đang gửi và lưu hồ sơ','Ảnh đã được xử lý. Hệ thống đang gửi thông tin và minh chứng lên máy chủ; vui lòng giữ nguyên trang này.');
+    regResult.style.display='none';
     HTMLFormElement.prototype.submit.call(regForm);
     if(responseTimer)clearTimeout(responseTimer);
     responseTimer=setTimeout(()=>{
