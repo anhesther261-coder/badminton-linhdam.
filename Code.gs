@@ -41,7 +41,7 @@ function doPost(e) {
     else result = {ok:false,message:'Yêu cầu không hợp lệ.'};
   } catch(err) { result = {ok:false,message:err.message}; }
   const safe = JSON.stringify({type:'LDNV_RESPONSE',payload:result}).replace(/</g,'\\u003c');
-  return HtmlService.createHtmlOutput('<!doctype html><meta charset="utf-8"><script>parent.postMessage('+safe+',"*");</script>');
+  return HtmlService.createHtmlOutput('<!doctype html><meta charset="utf-8"><script>window.top.postMessage('+safe+',"*");</script>');
 }
 
 function register_(p) {
