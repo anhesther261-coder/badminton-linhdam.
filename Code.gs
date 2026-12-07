@@ -74,17 +74,12 @@ function register_(p) {
     if (bytes.length > 4*1024*1024) throw new Error('Ảnh minh chứng vượt quá dung lượng 4 MB.');
     if (bytes.length === 0) throw new Error('Ảnh minh chứng không hợp lệ.');
 
-    const existingRows = sh.getDataRange().getDisplayValues();
-    for (let i=1;i<existingRows.length;i++) {
-      if (String(existingRows[i][3]||'').replace(/[^0-9+]/g,'') === phone) throw new Error('Số điện thoại này đã có hồ sơ. Hãy dùng chức năng tra cứu hoặc liên hệ Ban tổ chức nếu cần bổ sung nội dung.');
-    }
-
     const props=PropertiesService.getScriptProperties();
     let folderId=props.getProperty('PROOF_FOLDER_ID'),folder;
     if(folderId) folder=DriveApp.getFolderById(folderId);
     else {folder=DriveApp.createFolder('Minh chung thanh toan - Giai Linh Dam Ngoc Van 2027');props.setProperty('PROOF_FOLDER_ID',folder.getId());}
     const ext=m[1]==='image/png'?'png':(m[1]==='image/webp'?'webp':'jpg');
-    const code=phone;
+    const code=nextRegistrationCode_(sh);
     proofFile=folder.createFile(Utilities.newBlob(bytes,m[1],code+'-'+Date.now()+'.'+ext));
     const fee = participantCount === '2' ? 400000 : 200000;
     const newRow = sh.getLastRow()+1;
@@ -102,13 +97,25 @@ function lookupByPhone_(phone) {
   phone = String(phone||'').replace(/[^0-9+]/g,'');
   if (!phone) throw new Error('Vui lòng nhập số điện thoại đã đăng ký.');
   const rows = sheet_().getDataRange().getValues();
+  const records = [];
   for (let i=rows.length-1;i>=1;i--) {
     const r=rows[i];
     if (String(r[3]).replace(/[^0-9+]/g,'')===phone) {
-      return {ok:true,record:{code:r[0],date:r[1] instanceof Date?r[1].toISOString():r[1],name:r[2],event:r[4],level:r[5],partner:r[6],club:r[7],payment:r[9],status:r[10],note:r[11]}};
+      records.push({code:r[0],date:r[1] instanceof Date?r[1].toISOString():r[1],name:r[2],event:r[4],level:r[5],partner:r[6],club:r[7],payment:r[9],status:r[10],note:r[11],fee:Number(r[14]||0)});
     }
   }
-  return {ok:false,message:'Không tìm thấy hồ sơ theo số điện thoại này. Vui lòng kiểm tra lại hoặc liên hệ Ban tổ chức.'};
+  if (!records.length) return {ok:false,message:'Không tìm thấy hồ sơ theo số điện thoại này. Vui lòng kiểm tra lại hoặc liên hệ Ban tổ chức.'};
+  return {ok:true,records:records};
+}
+
+function nextRegistrationCode_(sh) {
+  const values = sh.getRange(2,1,Math.max(sh.getLastRow()-1,0),1).getDisplayValues();
+  let maxNumber = 0;
+  values.forEach(row => {
+    const match = String(row[0]||'').trim().match(/^LDNV27-(\\d+)$/i);
+    if (match) maxNumber = Math.max(maxNumber, Number(match[1]));
+  });
+  return 'LDNV27-' + String(maxNumber + 1).padStart(4,'0');
 }
 
 function latestByPhone_(phone) {
