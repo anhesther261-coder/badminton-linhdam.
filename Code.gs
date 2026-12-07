@@ -332,7 +332,6 @@ function sheet_() {
   const sh=SpreadsheetApp.openById(id).getSheetByName(SHEET_NAME);
   if(!sh) throw new Error('Chưa có sheet. Hãy chạy setup().');
   ensureHeaders_(sh);
-  migrateLegacyRegistrationCodes_(sh);
   return sh;
 }
 function requireAdmin_(key) {
