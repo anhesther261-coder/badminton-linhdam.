@@ -144,22 +144,6 @@ function setRegistrationProgress(title,detail){
   desc.textContent=detail;desc.style.cssText='margin:6px 0 0;color:#64748b;font-size:13px;line-height:1.6';
   body.append(heading,desc);wrap.append(spin,body);regResult.append(wrap);
 }
-function verifySubmittedRegistration(){
-  if(!registrationPending||registrationHandled||!submittedRequestToken)return;
-  verifyAttempts++;
-  jsonp({action:'lookupByRequestToken',token:submittedRequestToken},d=>{
-    if(!registrationPending||registrationHandled)return;
-    if(d&&d.ok&&d.code){showRegistration(d);return;}
-    if(verifyAttempts<6){verifyTimer=setTimeout(verifySubmittedRegistration,1800);return;}
-    regResult.style.display='block';regResult.innerHTML='';
-    const h=document.createElement('b');h.textContent='Chưa nhận được phản hồi xác nhận';
-    const p=document.createElement('p');p.textContent='Yêu cầu gửi hồ sơ có thể vẫn đang được xử lý. Vui lòng không gửi lại ngay để tránh tạo hồ sơ ngoài ý muốn. Hãy chờ một chút rồi vào mục Tra cứu hồ sơ; nếu chưa có mã đăng ký, liên hệ Ban tổ chức để kiểm tra.';
-    p.style.cssText='font-size:13px;line-height:1.65;color:#64748b;margin:8px 0 12px';
-    const link=document.createElement('a');link.href='tra-cuu.html';link.textContent='Mở mục Tra cứu hồ sơ';link.style.cssText='display:inline-block;padding:10px 16px;background:#BD1010;color:#fff;border-radius:9px;text-decoration:none;font-weight:800';
-    regResult.append(h,p,link);regForm.querySelector('.submit').disabled=false;regForm.querySelector('.submit').innerHTML='<i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ';registrationPending=false;
-  });
-}
-
 function showRegistration(d){
   if(registrationHandled||!d||!d.ok||!d.code)return;
   registrationHandled=true;registrationPending=false;
@@ -211,7 +195,7 @@ regForm.addEventListener('submit',e=>{
   if(file.size>12*1024*1024){alert('Ảnh vượt quá 12 MB. Vui lòng chọn ảnh nhỏ hơn.');return;}
   const button=regForm.querySelector('.submit');
   button.disabled=true;button.textContent='ĐANG XỬ LÝ…';
-  registrationPending=true;registrationHandled=false;clearTimeout(verifyTimer);
+  registrationPending=true;registrationHandled=false;;
   setRegistrationProgress('Bước 1/2: Đang xử lý ảnh minh chứng','Hệ thống đang tối ưu dung lượng ảnh. Vui lòng giữ nguyên trang này và không bấm gửi thêm lần nữa.');
   compressProofImage(file).then(dataUrl=>{
     document.getElementById('registrationProofData').value=dataUrl;
