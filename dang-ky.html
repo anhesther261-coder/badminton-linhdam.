@@ -32,7 +32,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <div class="group-route"><label for="groupSize">Số lượng vận động viên đăng ký <em>*</em></label><select id="groupSize" name="So_luong_vdv" required><option value="" selected disabled>-- Vui lòng chọn số lượng --</option><option value="1">01 vận động viên</option><option value="2">02 vận động viên (đăng ký đôi)</option><option value="3">Từ 03 vận động viên trở lên</option></select><div id="groupNotice" class="group-notice"><b>Đăng ký nhóm từ 3 người</b><p>Để Ban tổ chức sắp xếp nội dung, đồng đội và tiếp nhận danh sách chính xác, vui lòng nhắn trực tiếp qua Zalo. Không cần điền biểu mẫu cá nhân bên dưới.</p><a class="zalo-link" href="https://zalo.me/0981473028" target="_blank" rel="noopener"><i class="fa-solid fa-comment-dots"></i>&nbsp; Liên hệ Ban tổ chức qua Zalo</a></div></div>
 <h2>Thông tin vận động viên</h2><p class="sub">Các mục có dấu * là thông tin cần điền.</p>
 <form id="registrationForm" action="https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec" method="POST" target="submitFrame">
-<input type="hidden" name="action" value="register">
+<input type="hidden" name="action" value="register">\n<input type="hidden" name="RequestToken" id="requestToken" value="">
 <input type="hidden" name="So_luong_vdv" id="participantCountInput" value="">
 <input type="hidden" name="_subject" value="Đăng ký Giải cầu lông Linh Đàm – Ngọc Vân Badminton 2027">
 <input type="hidden" name="Su_kien" value="Giải cầu lông Linh Đàm – Ngọc Vân Badminton 2027 | 17/01/2027 | Sân cầu lông Ngọc Vân">
@@ -148,7 +148,7 @@ function jsonp(params,callback){
   setTimeout(()=>{if(!finished){cleanup();callback({ok:false,timeout:true});}},3500);
 }
 
-let verifyAttempts=0,verifyTimer=null,submittedIdentity=null;
+let verifyAttempts=0,verifyTimer=null,submittedRequestToken='';
 function normalizeLookupText(value){return String(value||'').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/đ/g,'d').replace(/\\s+/g,' ');}
 function setRegistrationProgress(title,detail){
   regResult.style.display='block';regResult.innerHTML='';
@@ -162,10 +162,9 @@ function setRegistrationProgress(title,detail){
 function verifySubmittedRegistration(){
   if(!registrationPending||registrationHandled||!submittedIdentity)return;
   verifyAttempts++;
-  jsonp({action:'latestByPhone',phone:submittedIdentity.phone},d=>{
+  jsonp({action:'lookupByRequestToken',token:submittedRequestToken},d=>{
     if(!registrationPending||registrationHandled)return;
-    const found=d&&d.ok&&d.code&&normalizeLookupText(d.name)===normalizeLookupText(submittedIdentity.name)&&normalizeLookupText(d.event)===normalizeLookupText(submittedIdentity.event)&&normalizeLookupText(d.partner)===normalizeLookupText(submittedIdentity.partner);
-    if(found){showRegistration({ok:true,code:d.code,name:d.name,status:d.status,payment:d.payment,fee:d.fee,date:d.date});return;}
+    if(d&&d.ok&&d.code){showRegistration(d);return;}
     if(verifyAttempts<6){verifyTimer=setTimeout(verifySubmittedRegistration,1800);return;}
     regResult.style.display='block';regResult.innerHTML='';
     const h=document.createElement('b');h.textContent='Chưa nhận được phản hồi xác nhận';
@@ -221,7 +220,8 @@ regForm.addEventListener('submit',e=>{
   setRegistrationProgress('Bước 1/2: Đang xử lý ảnh minh chứng','Hệ thống đang tối ưu dung lượng ảnh. Vui lòng giữ nguyên trang này và không bấm gửi thêm lần nữa.');
   compressProofImage(file).then(dataUrl=>{
     document.getElementById('registrationProofData').value=dataUrl;
-    submittedIdentity={phone:document.getElementById('phone').value,name:document.getElementById('name').value,event:eventSelect.value,partner:document.getElementById('partner').value};
+    submittedRequestToken='LDNVREQ-'+Date.now()+'-'+Math.random().toString(36).slice(2,10);
+    document.getElementById('requestToken').value=submittedRequestToken;
     verifyAttempts=0;
     setRegistrationProgress('Bước 2/2: Đang gửi và lưu hồ sơ','Ảnh đã được xử lý. Hệ thống đang gửi thông tin và minh chứng lên máy chủ; thời gian có thể thay đổi tùy dung lượng ảnh và kết nối.');
     HTMLFormElement.prototype.submit.call(regForm);
