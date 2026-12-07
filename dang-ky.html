@@ -154,7 +154,7 @@ function showRegistration(d){
   p.textContent='Mã đăng ký: '+d.code+' • Lệ phí: '+Number(d.fee||0).toLocaleString('vi-VN')+'đ';
   const note=document.createElement('p');
   note.textContent=d.duplicate
-    ?'Hệ thống đã tìm thấy hồ sơ trùng khớp và xác nhận đơn này đã được tiếp nhận trước đó. Mày không cần gửi lại biểu mẫu. Vui lòng lưu mã đăng ký và tra cứu trạng thái hồ sơ trước khi thực hiện thao tác tiếp theo.'
+    ?'Hệ thống đã tìm thấy hồ sơ trùng khớp và xác nhận đơn này đã được tiếp nhận trước đó. Bạn không cần gửi lại biểu mẫu. Vui lòng lưu mã đăng ký và tra cứu trạng thái hồ sơ trước khi thực hiện thao tác tiếp theo.'
     :'Thông tin và ảnh minh chứng đã được gửi đến Ban tổ chức. Hãy lưu mã đăng ký và số điện thoại để tra cứu hồ sơ; hồ sơ đang chờ BTC kiểm tra giao dịch. Email xác nhận chính thức sẽ được gửi sau khi thanh toán được đối soát.';
   const status=document.createElement('p');
   status.style.cssText='margin-top:10px;font-weight:800;color:#9a6500';
