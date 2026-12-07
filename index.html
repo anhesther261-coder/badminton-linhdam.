@@ -1006,7 +1006,7 @@ footer{margin-top:30px;padding:36px 20px 18px}
             <ul>
                 <li><a href="#tintuc">Học thử</a></li>
                 <li><a href="#coso">Hệ thống sân</a></li>
-                <li><a href="#khoahoc">Khóa học</a></li>
+                <li><a href="courses.html">Khóa học</a></li>
                 <li><a href="giai-dau-2027.html">Giải đấu 2027</a></li>
                 <li><a href="dang-ky.html" class="btn-cta">Đăng ký giải</a></li>
                 <li><a href="tra-cuu.html">Tra cứu đăng ký</a></li>
@@ -1145,155 +1145,24 @@ footer{margin-top:30px;padding:36px 20px 18px}
             <img src="anhbia.jpg" alt="Ảnh Bìa Trung Tâm Cầu Lông Linh Đàm">
         </div>
 
-        <!-- PHẦN CHƯƠNG TRÌNH ĐÀO TẠO CHI TIẾT DẠNG TAB -->
-        <div id="khoahoc" class="training-section">
-            <div class="section-title" style="margin-bottom: 25px;">
-                <h3>Chi Tiết Chương Trình Đào Tạo</h3>
-                <p>Nhấp vào từng lớp học bên dưới để xem giáo trình chi tiết!</p>
+        <section class="course-teaser" aria-label="Chương trình đào tạo">
+            <div>
+                <span class="course-teaser-kicker">CHƯƠNG TRÌNH ĐÀO TẠO</span>
+                <h3>Chọn lộ trình phù hợp với bạn</h3>
+                <p>Từ những buổi học đầu tiên đến chương trình chuyên sâu định hướng thi đấu, Trung tâm Cầu lông Linh Đàm có các lớp học phù hợp với nhiều độ tuổi, trình độ và mục tiêu tập luyện.</p>
             </div>
+            <a href="courses.html" class="course-teaser-btn">Khám phá tất cả khóa học <i class="fa-solid fa-arrow-right"></i></a>
+        </section>
+        <style>
+            .course-teaser{display:flex;justify-content:space-between;align-items:center;gap:24px;margin:34px 0;padding:clamp(22px,4vw,38px);border:1px solid #e3ece3;border-radius:22px;background:linear-gradient(120deg,#f1f8f0,#fff 68%);box-shadow:0 12px 32px rgba(7,98,35,.06)}
+            .course-teaser-kicker{font-size:11px;font-weight:900;letter-spacing:1.8px;color:#9a7923}
+            .course-teaser h3{font-size:clamp(22px,3vw,30px);color:#076223;margin:8px 0}
+            .course-teaser p{max-width:700px;color:#647267;font-size:14px;line-height:1.8}
+            .course-teaser-btn{flex:none;display:inline-flex;align-items:center;gap:10px;padding:13px 19px;border-radius:30px;background:#076223;color:#fff;text-decoration:none;font-weight:800;font-size:13px;box-shadow:0 8px 20px rgba(7,98,35,.16);transition:.25s}
+            .course-teaser-btn:hover{transform:translateY(-3px);background:#16823a}
+            @media(max-width:700px){.course-teaser{align-items:flex-start;flex-direction:column}.course-teaser-btn{width:100%;justify-content:center}}
+        </style>
 
-            <!-- Các nút Tab -->
-            <div class="training-tabs">
-                <button class="tab-btn active" onclick="openTab(event, 'coban')"><i class="fa-solid fa-seedling"></i> Lớp Cơ Bản</button>
-                <button class="tab-btn" onclick="openTab(event, 'nangcao')"><i class="fa-solid fa-bolt"></i> Lớp Nâng Cao</button>
-                <button class="tab-btn" onclick="openTab(event, 'chuyensau')"><i class="fa-solid fa-trophy"></i> Lớp Chuyên Sâu</button>
-                <button class="tab-btn" onclick="openTab(event, 'canhan')"><i class="fa-solid fa-user-tie"></i> Lớp Cá Nhân Hóa</button>
-            </div>
-
-            <!-- Tab 1: Cơ Bản -->
-            <div id="coban" class="tab-content active">
-                <div class="tab-info">
-                    <h4>Lớp Cơ Bản</h4>
-                    <p>Dành cho người mới bắt đầu hoặc muốn xây dựng lại nền tảng kỹ thuật động tác chuẩn xác từ những bước di chuyển đầu tiên.</p>
-                    <div class="content-block">
-                        <ul>
-                            <li>Làm quen với cách cầm vợt chuẩn xác</li>
-                            <li>Học các động tác cơ bản: phát cầu, bỏ nhỏ, phông cầu</li>
-                            <li>Rèn luyện bộ pháp di chuyển cơ bản trên sân</li>
-                        </ul>
-                    </div>
-                    <div class="price-contact-box">
-                        <span>💬 Quan tâm học phí lớp Cơ Bản?</span>
-                        <a href="https://zalo.me/0981473028" target="_blank" class="btn-price-contact"><i class="fa-solid fa-phone"></i> Gọi Hotline / Zalo Tư Vấn</a>
-                    </div>
-                </div>
-                <div class="tab-img-container">
-                    <img src="coban.jpg.jpg" alt="Lớp Cơ Bản Cầu Lông">
-                </div>
-            </div>
-
-            <!-- Tab 2: Nâng Cao -->
-            <div id="nangcao" class="tab-content">
-                <div class="tab-info">
-                    <h4>Lớp Nâng Cao</h4>
-                    <p>Hoàn thiện toàn diện kỹ thuật và thể lực. Trang bị thêm các bài tập bổ trợ giúp tăng tốc độ phản xạ để học viên có nền tảng vững chắc thi đấu.</p>
-                    <div class="content-block">
-                        <ul>
-                            <li>Hoàn thiện các kỹ thuật khó và nâng cao tốc độ vung vợt</li>
-                            <li>Đẩy mạnh thể lực chuyên sâu cho cầu lông</li>
-                            <li>Bài tập bổ trợ tăng tốc độ phản xạ nhanh nhạy trên sân</li>
-                        </ul>
-                    </div>
-                    <div class="price-contact-box">
-                        <span>💬 Quan tâm học phí lớp Nâng Cao?</span>
-                        <a href="https://zalo.me/0981473028" target="_blank" class="btn-price-contact"><i class="fa-solid fa-phone"></i> Gọi Hotline / Zalo Tư Vấn</a>
-                    </div>
-                </div>
-                <div class="tab-img-container">
-                    <img src="nangcao.jpg.jpg" alt="Lớp Nâng Cao Cầu Lông">
-                </div>
-            </div>
-
-            <!-- Tab 3: Chuyên Sâu -->
-            <div id="chuyensau" class="tab-content">
-                <div class="tab-info">
-                    <h4>🏸 Lớp Cầu Lông Chuyên Sâu (HLV Trưởng Trực Tiếp Đứng Lớp)</h4>
-                    <p>Đào tạo bài bản từ thể lực, kỹ thuật đến tư duy chiến thuật; phát triển học viên theo lộ trình cá nhân và từng bước hướng tới môi trường thi đấu chuyên nghiệp.</p>
-                    
-                    <div class="content-block">
-                        <div class="sub-title"><i class="fa-solid fa-bullseye"></i> Mục Tiêu Đào Tạo</div>
-                        <p>Mục tiêu không chỉ là tham gia một giải đấu, mà là giúp học viên từng bước hình thành tư duy thi đấu, bản lĩnh trên sân và khả năng cạnh tranh ở những sân chơi có chất lượng cao hơn.</p>
-                    </div>
-
-                    <div class="content-block">
-                        <div class="sub-title"><i class="fa-solid fa-list-check"></i> I. Mô Hình Đào Tạo & Yêu Cầu Đầu Vào</div>
-                        <ul>
-                            <li><strong>Quy mô lớp học (05 – 06 học viên/lớp):</strong> Số lượng giới hạn nhằm đảm bảo HLV có thể theo sát từng học viên, phân tích kỹ thuật và điều chỉnh giáo án theo năng lực cá nhân.</li>
-                            <li><strong>Kiểm tra & phân loại đầu vào:</strong> Học viên được kiểm tra và đánh giá trình độ trước khi xếp lớp, đảm bảo sự tương đồng về năng lực và khả năng tiếp thu trong quá trình tập luyện.</li>
-                            <li><strong>Thời lượng đào tạo (15h30 – 17h30 | 120 phút/buổi):</strong>
-                                <br>• <em>60 phút – Thể lực chuyên môn:</em> sức bền, tốc độ, phản xạ, sức mạnh và khả năng di chuyển.
-                                <br>• <em>60 phút – Kỹ thuật & chiến thuật thực chiến:</em> hoàn thiện kỹ thuật, xử lý tình huống, xây dựng lối chơi và áp dụng vào thi đấu.
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="content-block">
-                        <div class="sub-title"><i class="fa-solid fa-chess"></i> II. Định Hướng Thi Đấu & Phát Triển Cá Nhân</div>
-                        <ul>
-                            <li><strong>Đào tạo theo mục tiêu thi đấu:</strong> Học viên được định hướng lối chơi và chiến thuật phù hợp với từng nội dung: <em>Đơn Nam | Đơn Nữ | Đôi Nam | Đôi Nữ | Đôi Nam – Nữ</em>. Giáo án được điều chỉnh dựa trên điểm mạnh, điểm yếu, thể lực và phong cách thi đấu của từng học viên.</li>
-                            <li><strong>Theo dõi tiến bộ:</strong> Phiếu theo dõi và đánh giá cá nhân; kiểm tra kỹ thuật, thể lực và khả năng thực chiến; đánh giá tiến bộ theo từng giai đoạn và điều chỉnh giáo án theo mục tiêu phát triển.</li>
-                        </ul>
-                    </div>
-
-                    <div class="content-block">
-                        <div class="sub-title"><i class="fa-solid fa-handshake-angle"></i> III. Đặc Quyền Đồng Hành Thi Đấu</div>
-                        <p>Học viên được Trung tâm định hướng giải đấu phù hợp và HLV trưởng trực tiếp đồng hành, hỗ trợ:</p>
-                        <ul>
-                            <li>Phân tích đối thủ & xây dựng chiến thuật.</li>
-                            <li>Điều chỉnh chiến thuật trong thi đấu.</li>
-                            <li>Đánh giá và rút kinh nghiệm sau trận đấu.</li>
-                        </ul>
-                    </div>
-
-                    <div class="price-contact-box">
-                        <span>💬 Quan tâm lịch tập & chi phí lớp Chuyên Sâu?</span>
-                        <a href="https://zalo.me/0981473028" target="_blank" class="btn-price-contact"><i class="fa-solid fa-phone"></i> Gọi Hotline / Zalo Tư Vấn</a>
-                    </div>
-                </div>
-
-                <div class="tab-img-container">
-                    <img src="chuyensau1.jpg" alt="Lớp Chuyên Sâu Cầu Lông 1">
-                    <div class="expert-gallery">
-                        <img src="chuyensau2.jpg" alt="Chuyên sâu 2">
-                        <img src="chuyensau3.jpg" alt="Chuyên sâu 3">
-                        <img src="chuyensau4.jpg" alt="Chuyên sâu 4">
-                        <img src="chuyensau5.jpg" alt="Chuyên sâu 5">
-                        <img src="chuyensau6.jpg" alt="Chuyên sâu chính">
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tab 4: Lớp Cá Nhân Hóa -->
-            <div id="canhan" class="tab-content">
-                <div class="tab-info">
-                    <h4>👤 Lớp Cá Nhân Hóa – HLV Trực Tiếp Kèm Riêng</h4>
-                    <p>Hình thức đào tạo linh hoạt, được thiết kế theo nhu cầu, trình độ và mục tiêu riêng của từng học viên hoặc nhóm học viên.</p>
-                    
-                    <div class="content-block">
-                        <div class="sub-title"><i class="fa-solid fa-star"></i> Đặc Điểm Nổi Bật</div>
-                        <ul>
-                            <li><strong>Đa dạng hình thức:</strong> Đào tạo 1-1, 1-2, 1-3, 1-4 hoặc các nhóm học theo nhu cầu riêng.</li>
-                            <li><strong>Cá nhân hóa giáo án:</strong> HLV trực tiếp đánh giá trình độ và xây dựng nội dung tập luyện phù hợp với thể lực, kỹ thuật và mục tiêu của học viên.</li>
-                            <li><strong>Linh hoạt theo nhu cầu:</strong> Phù hợp với cá nhân, nhóm bạn, gia đình, nhóm đồng nghiệp, công ty hoặc đơn vị có nhu cầu tổ chức tập luyện riêng.</li>
-                            <li><strong>HLV trực tiếp theo sát:</strong> Tập trung sửa kỹ thuật, nâng cao thể lực, hoàn thiện lối chơi hoặc phát triển chiến thuật theo mục tiêu cụ thể.</li>
-                            <li><strong>Chủ động thời gian:</strong> Có thể trao đổi và sắp xếp lịch học phù hợp với thời gian của cá nhân hoặc từng nhóm.</li>
-                        </ul>
-                    </div>
-
-                    <p><em>→ Hình thức phù hợp cho những học viên muốn được hướng dẫn sát sao hoặc các nhóm muốn có một chương trình tập luyện riêng, chủ động và hiệu quả.</em></p>
-
-                    <div class="price-contact-box">
-                        <span>💬 Quan tâm học phí lớp Cá Nhân Hóa?</span>
-                        <a href="https://zalo.me/0981473028" target="_blank" class="btn-price-contact"><i class="fa-solid fa-phone"></i> Gọi Hotline / Zalo Tư Vấn</a>
-                    </div>
-                </div>
-                <div class="tab-img-container">
-                    <img src="canhan.jpg.jpg" alt="Lớp Cá Nhân Hóa">
-                </div>
-            </div>
-        </div>
-
-        
         <section class="ld-2027-promo" aria-label="Giải cầu lông Linh Đàm - Ngọc Vân Badminton 2027">
             <div class="ld-promo-art" aria-hidden="true">
                 <div class="ld-court-lines"></div>
