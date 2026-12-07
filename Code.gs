@@ -109,7 +109,7 @@ function lookupByPhone_(phone) {
 }
 
 function nextRegistrationCode_(sh) {
-  const values = sh.getRange(2,1,Math.max(sh.getLastRow()-1,0),1).getDisplayValues();
+  const values = sh.getLastRow() > 1 ? sh.getRange(2,1,sh.getLastRow()-1,1).getDisplayValues() : [];
   let maxNumber = 0;
   values.forEach(row => {
     const match = String(row[0]||'').trim().match(/^LDNV27-(\\d+)$/i);
