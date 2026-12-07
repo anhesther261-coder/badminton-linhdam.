@@ -169,11 +169,54 @@ function adminUpdate_(p) {
       if(email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         try {
           const fee=Number(rows[i][14]||0);
-          MailApp.sendEmail({
-            to:email,
-            subject:'Xác nhận đăng ký thành công - Giải cầu lông Linh Đàm – Ngọc Vân 2027',
-            body:'Chào '+rows[i][2]+',\\n\\nBan tổ chức xác nhận đã nhận được lệ phí đăng ký của bạn. Hồ sơ tham gia giải đấu đã chính thức được xác nhận thành công.\\n\\nMã đăng ký: '+rows[i][0]+'\\nNội dung: '+rows[i][4]+'\\nLệ phí: '+fee.toLocaleString('vi-VN')+'đ\\nTrạng thái: Đăng ký thành công\\n\\nHẹn gặp bạn tại Giải cầu lông Linh Đàm – Ngọc Vân 2027!'
-          });
+          const participantName = String(rows[i][2] || '').trim();
+          const registrationCode = String(rows[i][0] || '').trim();
+          const eventName = String(rows[i][4] || '').trim();
+          const feeText = fee.toLocaleString('vi-VN') + ' VNĐ';
+          const subject = 'THƯ XÁC NHẬN ĐĂNG KÝ | Giải cầu lông Linh Đàm – Ngọc Vân 2027';
+          const plainBody =
+            'Kính gửi ' + participantName + ',\\n\\n' +
+            'Ban Tổ chức Giải cầu lông Linh Đàm – Ngọc Vân 2027 trân trọng thông báo: hồ sơ đăng ký của bạn đã được xác nhận thành công. Ban Tổ chức đã ghi nhận lệ phí tham dự.\\n\\n' +
+            'THÔNG TIN ĐĂNG KÝ\\n' +
+            '• Họ và tên: ' + participantName + '\\n' +
+            '• Mã đăng ký: ' + registrationCode + '\\n' +
+            '• Nội dung thi đấu: ' + eventName + '\\n' +
+            '• Lệ phí: ' + feeText + '\\n' +
+            '• Trạng thái: ĐĂNG KÝ THÀNH CÔNG\\n\\n' +
+            'Bạn vui lòng lưu lại email này để thuận tiện tra cứu khi cần. Nếu phát hiện thông tin chưa chính xác, vui lòng liên hệ Ban Tổ chức để được hỗ trợ.\\n\\n' +
+            'Ban Tổ chức cảm ơn bạn đã quan tâm và đăng ký tham dự. Rất mong được gặp bạn tại giải đấu!\\n\\n' +
+            'Trân trọng,\\n' +
+            'BAN TỔ CHỨC\\n' +
+            'Giải cầu lông Linh Đàm – Ngọc Vân 2027';
+          const htmlBody =
+            '<div style="margin:0;padding:28px 12px;background:#f3f6fa;font-family:Arial,Helvetica,sans-serif;color:#243247;">' +
+              '<div style="max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #e4eaf1;border-radius:12px;overflow:hidden;">' +
+                '<div style="padding:26px 30px;background:#123b68;color:#ffffff;">' +
+                  '<div style="font-size:12px;letter-spacing:1.5px;font-weight:700;color:#d8e8f8;">BAN TỔ CHỨC THÔNG BÁO</div>' +
+                  '<div style="font-size:22px;line-height:1.35;font-weight:700;margin-top:9px;">XÁC NHẬN ĐĂNG KÝ THÀNH CÔNG</div>' +
+                  '<div style="font-size:14px;line-height:1.5;margin-top:7px;color:#e7f0fa;">Giải cầu lông Linh Đàm – Ngọc Vân 2027</div>' +
+                '</div>' +
+                '<div style="padding:28px 30px;">' +
+                  '<p style="font-size:15px;line-height:1.7;margin:0 0 14px;">Kính gửi <strong>' + escapeHtml_(participantName) + '</strong>,</p>' +
+                  '<p style="font-size:15px;line-height:1.7;margin:0 0 20px;">Ban Tổ chức trân trọng xác nhận hồ sơ đăng ký của bạn đã hoàn tất. Lệ phí tham dự đã được ghi nhận và đăng ký của bạn hiện đã <strong style="color:#167447;">được xác nhận thành công</strong>.</p>' +
+                  '<div style="padding:18px 20px;background:#f5f8fc;border:1px solid #e5edf5;border-radius:9px;">' +
+                    '<div style="font-size:13px;font-weight:700;letter-spacing:.5px;color:#45617e;margin-bottom:12px;">THÔNG TIN ĐĂNG KÝ</div>' +
+                    '<table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px;line-height:1.6;">' +
+                      '<tr><td style="padding:7px 0;color:#64748b;width:42%;">Họ và tên</td><td style="padding:7px 0;font-weight:600;">' + escapeHtml_(participantName) + '</td></tr>' +
+                      '<tr><td style="padding:7px 0;color:#64748b;">Mã đăng ký</td><td style="padding:7px 0;font-weight:600;">' + escapeHtml_(registrationCode) + '</td></tr>' +
+                      '<tr><td style="padding:7px 0;color:#64748b;">Nội dung thi đấu</td><td style="padding:7px 0;font-weight:600;">' + escapeHtml_(eventName) + '</td></tr>' +
+                      '<tr><td style="padding:7px 0;color:#64748b;">Lệ phí</td><td style="padding:7px 0;font-weight:600;">' + feeText + '</td></tr>' +
+                      '<tr><td style="padding:7px 0;color:#64748b;">Trạng thái</td><td style="padding:7px 0;font-weight:700;color:#167447;">ĐĂNG KÝ THÀNH CÔNG</td></tr>' +
+                    '</table>' +
+                  '</div>' +
+                  '<p style="font-size:14px;line-height:1.7;margin:20px 0 10px;">Bạn vui lòng lưu lại email này để thuận tiện tra cứu khi cần. Nếu phát hiện thông tin chưa chính xác, vui lòng liên hệ Ban Tổ chức để được hỗ trợ.</p>' +
+                  '<p style="font-size:14px;line-height:1.7;margin:0 0 22px;">Cảm ơn bạn đã quan tâm và đăng ký tham dự. Ban Tổ chức rất mong được gặp bạn tại giải đấu!</p>' +
+                  '<p style="font-size:14px;line-height:1.7;margin:0;">Trân trọng,<br><strong>BAN TỔ CHỨC</strong><br>Giải cầu lông Linh Đàm – Ngọc Vân 2027</p>' +
+                '</div>' +
+                '<div style="padding:14px 30px;background:#f7f9fc;border-top:1px solid #e8edf3;font-size:11px;line-height:1.5;color:#8794a5;">Email được gửi tự động từ hệ thống đăng ký giải đấu. Vui lòng không trả lời trực tiếp email này nếu cần hỗ trợ.</div>' +
+              '</div>' +
+            '</div>';
+          MailApp.sendEmail({to:email,subject:subject,body:plainBody,htmlBody:htmlBody});
           sh.getRange(row,16).setValue(new Date());
           emailSent=true;
         } catch(mailErr) { emailMessage=' Đã cập nhật thanh toán nhưng gửi email chưa thành công: '+mailErr.message; }
