@@ -145,7 +145,7 @@ function jsonp(params,callback){
   script.src=API_URL+'?'+new URLSearchParams({...params,callback:name,_:Date.now()}).toString();
   script.onerror=()=>{cleanup();callback({ok:false,networkError:true});};
   document.body.appendChild(script);
-  setTimeout(()=>{if(!finished){cleanup();callback({ok:false,timeout:true});}},4500);
+  setTimeout(()=>{if(!finished){cleanup();callback({ok:false,timeout:true});}},3500);
 }
 
 let verifyAttempts=0,verifyTimer=null,submittedIdentity=null;
@@ -166,7 +166,7 @@ function verifySubmittedRegistration(){
     if(!registrationPending||registrationHandled)return;
     const found=d&&d.ok&&d.code&&normalizeLookupText(d.name)===normalizeLookupText(submittedIdentity.name)&&normalizeLookupText(d.event)===normalizeLookupText(submittedIdentity.event)&&normalizeLookupText(d.partner)===normalizeLookupText(submittedIdentity.partner);
     if(found){showRegistration({ok:true,code:d.code,name:d.name,status:d.status,payment:d.payment,fee:d.fee,date:d.date});return;}
-    if(verifyAttempts<10){verifyTimer=setTimeout(verifySubmittedRegistration,1800);return;}
+    if(verifyAttempts<6){verifyTimer=setTimeout(verifySubmittedRegistration,1800);return;}
     regResult.style.display='block';regResult.innerHTML='';
     const h=document.createElement('b');h.textContent='Chưa nhận được phản hồi xác nhận';
     const p=document.createElement('p');p.textContent='Yêu cầu gửi hồ sơ có thể vẫn đang được xử lý. Vui lòng không gửi lại ngay để tránh tạo hồ sơ ngoài ý muốn. Hãy chờ một chút rồi vào mục Tra cứu hồ sơ; nếu chưa có mã đăng ký, liên hệ Ban tổ chức để kiểm tra.';
@@ -186,7 +186,7 @@ function showRegistration(d){
   const p=document.createElement('p');
   p.textContent='Mã đăng ký: '+d.code+' • Lệ phí: '+Number(d.fee||0).toLocaleString('vi-VN')+'đ'+(d.date?' • Thời gian ghi nhận: '+new Date(d.date).toLocaleString('vi-VN'):'');
   const note=document.createElement('p');
-  note.textContent='Mỗi lần gửi biểu mẫu hợp lệ sẽ được cấp một mã đăng ký riêng, kể cả khi sử dụng cùng số điện thoại cho nhiều hồ sơ. Hệ thống đã ghi nhận thông tin và ảnh minh chứng. Hãy lưu lại mã đăng ký cùng số điện thoại để tra cứu hồ sơ. Trạng thái “Đã tiếp nhận” nghĩa là hệ thống đã nhận hồ sơ; Ban tổ chức sẽ kiểm tra thông tin và đối soát thanh toán trước khi chuyển sang “Đăng ký thành công”.';
+  note.textContent='Mỗi lần gửi biểu mẫu hợp lệ sẽ được cấp một mã đăng ký riêng, kể cả khi sử dụng cùng số điện thoại cho nhiều hồ sơ. Hãy lưu lại mã này và số điện thoại đã đăng ký. Để kiểm tra: (1) mở mục “Tra cứu hồ sơ”; (2) nhập mã đăng ký vừa được cấp; (3) nhập đúng số điện thoại đã dùng trong biểu mẫu. Tại đó, bạn có thể xem ngày giờ tiếp nhận, trạng thái xác nhận và tình trạng thanh toán. “Đã tiếp nhận” nghĩa là hệ thống đã nhận hồ sơ; chỉ khi Ban tổ chức kiểm tra xong, trạng thái mới chuyển thành “Đăng ký thành công”.';
   const status=document.createElement('p');
   status.style.cssText='margin-top:10px;font-weight:800;color:#9a6500';
   status.textContent='Trạng thái: '+(d.status||'Chờ BTC xác nhận thanh toán');
