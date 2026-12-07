@@ -25,6 +25,8 @@ function doGet(e) {
   let result;
   try {
     if (action === 'lookup') result = lookup_(p.code, p.phone);
+    else if (action === 'latestByPhone') result = latestByPhone_(p.phone);
+    else if (action === 'proofStatus') result = proofStatus_(p.code, p.phone);
     else if (action === 'adminList') { requireAdmin_(p.key); result = adminList_(); }
     else result = {ok:false,message:'Yêu cầu không hợp lệ.'};
   } catch(err) { result = {ok:false,message:err.message}; }
@@ -65,6 +67,32 @@ function register_(p) {
     }
     return {ok:true,code:code,status:'Chờ duyệt',payment:'Chưa thanh toán',name:name,fee:fee,emailSent:emailSent};
   } finally { lock.releaseLock(); }
+}
+
+function latestByPhone_(phone) {
+  phone = String(phone||'').replace(/[^0-9+]/g,'');
+  if (!phone) throw new Error('Thiếu số điện thoại.');
+  const rows = sheet_().getDataRange().getValues();
+  for (let i=rows.length-1;i>=1;i--) {
+    const r=rows[i];
+    if (String(r[3]).replace(/[^0-9+]/g,'')===phone) {
+      return {ok:true,code:r[0],fee:Number(r[14]||0),status:r[10],payment:r[9]};
+    }
+  }
+  return {ok:false,message:'Chưa tìm thấy hồ sơ vừa gửi.'};
+}
+
+function proofStatus_(code, phone) {
+  code = String(code||'').trim().toUpperCase();
+  phone = String(phone||'').replace(/[^0-9+]/g,'');
+  const rows = sheet_().getDataRange().getValues();
+  for (let i=1;i<rows.length;i++) {
+    const r=rows[i];
+    if (String(r[0]).toUpperCase()===code && String(r[3]).replace(/[^0-9+]/g,'')===phone) {
+      return {ok:!!r[12],action:'uploadProof',url:r[12]||'',message:r[12]?'Đã nhận ảnh thanh toán.':'Chưa tìm thấy ảnh thanh toán.'};
+    }
+  }
+  return {ok:false,action:'uploadProof',message:'Không tìm thấy hồ sơ phù hợp.'};
 }
 
 function lookup_(code, phone) {
