@@ -112,7 +112,7 @@ function nextRegistrationCode_(sh) {
   const values = sh.getLastRow() > 1 ? sh.getRange(2,1,sh.getLastRow()-1,1).getDisplayValues() : [];
   let maxNumber = 0;
   values.forEach(row => {
-    const match = String(row[0]||'').trim().match(/^LDNV27-(\\d+)$/i);
+    const match = String(row[0]||'').trim().match(/^LDNV27-(\d+)$/i);
     if (match) maxNumber = Math.max(maxNumber, Number(match[1]));
   });
   return 'LDNV27-' + String(maxNumber + 1).padStart(4,'0');
