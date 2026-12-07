@@ -53,8 +53,14 @@ function register_(p) {
     const last = sh.getLastRow();
     const seq = Math.max(1,last);
     const code = 'LDNV27-' + String(seq).padStart(4,'0');
-    sh.appendRow([code,new Date(),name,phone,event,p.Trinh_do||'',p.Dong_doi||'',p.Don_vi_cau_lac_bo||'',p.Ghi_chu||'','Chưa thanh toán','Chờ duyệt','','']);
-    return {ok:true,code:code,status:'Chờ duyệt',payment:'Chưa thanh toán',name:name};
+    const email = String(p.Email||'').trim();
+    const fee = event.indexOf('Đôi')===0 ? 400000 : 200000;
+    sh.appendRow([code,new Date(),name,phone,event,p.Trinh_do||'',p.Dong_doi||'',p.Don_vi_cau_lac_bo||'',p.Ghi_chu||'','Chưa thanh toán','Chờ duyệt','','',email,fee]);
+    let emailSent=false;
+    if(email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      try{MailApp.sendEmail(email,'Xác nhận đăng ký - Giải cầu lông Linh Đàm 2027','Chào '+name+',\n\nBan tổ chức đã tiếp nhận đăng ký của bạn.\nMã đăng ký: '+code+'\nNội dung: '+event+'\nLệ phí: '+fee.toLocaleString('vi-VN')+'đ\nTrạng thái: Chờ Ban tổ chức xác nhận.');emailSent=true;}catch(mailErr){}
+    }
+    return {ok:true,code:code,status:'Chờ duyệt',payment:'Chưa thanh toán',name:name,fee:fee,emailSent:emailSent};
   } finally { lock.releaseLock(); }
 }
 
