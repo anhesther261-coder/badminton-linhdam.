@@ -26,7 +26,8 @@ function doGet(e) {
   try {
     if (action === 'lookup') result = lookup_(p.code, p.phone);
     else if (action === 'verifyRegistration') result = verifyRegistration_(p.phone, p.name, p.event, p.partner);
-    else if (action === 'lookupByPhone') result = lookupByPhone_(p.phone);\n    else if (action === 'lookupByRequestToken') result = lookupByRequestToken_(p.token);
+    else if (action === 'lookupByPhone') result = lookupByPhone_(p.phone);
+    else if (action === 'lookupByRequestToken') result = lookupByRequestToken_(p.token);
     else if (action === 'latestByPhone') result = latestByPhone_(p.phone);
     else if (action === 'proofStatus') result = proofStatus_(p.code, p.phone);
     else if (action === 'adminList') { requireAdmin_(p.key); result = adminList_(); }
