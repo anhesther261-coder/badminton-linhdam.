@@ -36,12 +36,15 @@ function doGet(e) {
 
 function doPost(e) {
   const p = (e && e.parameter) || {};
+  const action = String(p.action || '').trim();
   let result;
   try {
-    if (p.action === 'register') result = register_(p);
-    else if (p.action === 'uploadProof') result = uploadProof_(p);
-    else if (p.action === 'adminUpdate') { requireAdmin_(p.key); result = adminUpdate_(p); }
-    else result = {ok:false,message:'Yêu cầu không hợp lệ.'};
+    // Một số lần gửi từ biểu mẫu có thể không truyền được trường action.
+    // Chỉ suy luận là đăng ký khi đồng thời có đủ dữ liệu nhận diện hồ sơ và ảnh minh chứng.
+    if (action === 'register' || (!action && p.Ho_va_ten && p.So_dien_thoai && p.fileData)) result = register_(p);
+    else if (action === 'uploadProof') result = uploadProof_(p);
+    else if (action === 'adminUpdate') { requireAdmin_(p.key); result = adminUpdate_(p); }
+    else result = {ok:false,message:'Yêu cầu không hợp lệ: hệ thống không nhận diện được thao tác gửi.'};
   } catch(err) { result = {ok:false,message:err.message}; }
   const safe = JSON.stringify({type:'LDNV_RESPONSE',payload:result}).replace(/</g,'\\u003c');
   const html = '<!doctype html><meta charset="utf-8"><script>(function(){var msg='+safe+';try{window.top.postMessage(msg,"*");}catch(e){}try{window.parent.postMessage(msg,"*");}catch(e){}setTimeout(function(){try{window.top.postMessage(msg,"*");}catch(e){}},500);})();</script>';
