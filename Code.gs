@@ -74,6 +74,17 @@ function register_(p) {
     if (bytes.length > 4*1024*1024) throw new Error('Ảnh minh chứng vượt quá dung lượng 4 MB.');
     if (bytes.length === 0) throw new Error('Ảnh minh chứng không hợp lệ.');
 
+    // Chặn gửi lặp cùng một hồ sơ, nhưng vẫn cho phép một SĐT đăng ký người/nội dung khác.
+    const duplicate = findDuplicateRegistration_(sh, phone, name, event, String(p.Dong_doi || '').trim());
+    if (duplicate) {
+      return {
+        ok:true, duplicate:true, code:duplicate.code,
+        status:duplicate.status, payment:duplicate.payment,
+        name:duplicate.name, fee:Number(duplicate.fee||0),
+        message:'Hệ thống đã ghi nhận hồ sơ này trước đó.'
+      };
+    }
+
     const props=PropertiesService.getScriptProperties();
     let folderId=props.getProperty('PROOF_FOLDER_ID'),folder;
     if(folderId) folder=DriveApp.getFolderById(folderId);
@@ -106,6 +117,30 @@ function lookupByPhone_(phone) {
   }
   if (!records.length) return {ok:false,message:'Không tìm thấy hồ sơ theo số điện thoại này. Vui lòng kiểm tra lại hoặc liên hệ Ban tổ chức.'};
   return {ok:true,records:records};
+}
+
+function normalizeDuplicateText_(value) {
+  return String(value||'').trim().toLowerCase()
+    .normalize('NFD').replace(/[\\u0300-\\u036f]/g,'')
+    .replace(/đ/g,'d').replace(/\\s+/g,' ');
+}
+
+function findDuplicateRegistration_(sh, phone, name, event, partner) {
+  const rows = sh.getDataRange().getValues();
+  const targetPhone = String(phone||'').replace(/[^0-9+]/g,'');
+  const targetName = normalizeDuplicateText_(name);
+  const targetEvent = normalizeDuplicateText_(event);
+  const targetPartner = normalizeDuplicateText_(partner);
+  for (let i=rows.length-1;i>=1;i--) {
+    const r=rows[i];
+    const rowPhone=String(r[3]||'').replace(/[^0-9+]/g,'');
+    if (rowPhone!==targetPhone) continue;
+    if (normalizeDuplicateText_(r[2])!==targetName) continue;
+    if (normalizeDuplicateText_(r[4])!==targetEvent) continue;
+    if (normalizeDuplicateText_(r[6])!==targetPartner) continue;
+    return {code:r[0],name:r[2],status:r[10],payment:r[9],fee:r[14]};
+  }
+  return null;
 }
 
 function nextRegistrationCode_(sh) {
