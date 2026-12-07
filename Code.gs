@@ -3,7 +3,7 @@
  * Web App: Execute as Me; access Anyone.
  */
 const SHEET_NAME = 'DangKy2027';
-const HEADERS = ['MaDangKy','ThoiGian','HoVaTen','SoDienThoai','NoiDung','TrinhDo','DongDoi','DonVi','GhiChu','ThanhToan','TrangThai','GhiChuBTC','AnhMinhChung','Email','LePhi','EmailXacNhanLuc','RequestToken'];
+const HEADERS = ['MaDangKy','ThoiGian','HoVaTen','SoDienThoai','NoiDung','TrinhDo','DongDoi','DonVi','GhiChu','ThanhToan','TrangThai','GhiChuBTC','AnhMinhChung','Email','LePhi','EmailXacNhanLuc'];
 const CODE_PREFIX = 'LDNV27-';
 const CODE_PATTERN = /^LDNV27-[A-Z0-9]{8}$/;
 
@@ -28,7 +28,6 @@ function doGet(e) {
     if (action === 'lookup') result = lookup_(p.code, p.phone);
     else if (action === 'verifyRegistration') result = verifyRegistration_(p.phone, p.name, p.event, p.partner);
     else if (action === 'lookupByPhone') result = lookupByPhone_(p.phone);
-    else if (action === 'lookupByRequestToken') result = lookupByRequestToken_(p.token);
     else if (action === 'latestByPhone') result = latestByPhone_(p.phone);
     else if (action === 'proofStatus') result = proofStatus_(p.code, p.phone);
     else if (action === 'adminList') { requireAdmin_(p.key); result = adminList_(); }
@@ -71,7 +70,7 @@ function readRecord_(row, map) {
     event:v('NoiDung'), level:v('TrinhDo'), partner:v('DongDoi'), club:v('DonVi'),
     note:v('GhiChuBTC'), payment:v('ThanhToan'), status:v('TrangThai'),
     proofUrl:v('AnhMinhChung'), email:v('Email'), fee:Number(v('LePhi')||0),
-    emailSentAt:v('EmailXacNhanLuc'), requestToken:v('RequestToken')
+    emailSentAt:v('EmailXacNhanLuc')
   };
 }
 function writeRecord_(sh, map, rowNumber, record) {
@@ -94,12 +93,6 @@ function register_(p) {
   let proofFile=null;
   try {
     const sh=sheet_(), map=headerMap_(sh);
-    const token=String(p.RequestToken||'').trim();
-    if(!token) throw new Error('Thiếu RequestToken. Vui lòng tải lại trang đăng ký và thử lại.');
-    // Idempotency: same browser request can never create a second registration.
-    const existing=findByToken_(sh,map,token);
-    if(existing) return publicRecord_(existing);
-
     const phone=String(p.So_dien_thoai||'').replace(/[^0-9+]/g,'');
     const name=String(p.Ho_va_ten||'').trim();
     const event=String(p.Noi_dung_thi_dau||'').trim();
@@ -131,7 +124,7 @@ function register_(p) {
       TrinhDo:p.Trinh_do||'',DongDoi:p.Dong_doi||'',DonVi:p.Don_vi_cau_lac_bo||'',
       GhiChu:p.Ghi_chu||'',ThanhToan:'Chờ đối soát',TrangThai:'Đã tiếp nhận',
       GhiChuBTC:'',AnhMinhChung:proofFile.getUrl(),Email:email,LePhi:fee,
-      EmailXacNhanLuc:'',RequestToken:token
+      EmailXacNhanLuc:''
     };
     writeRecord_(sh,map,rowNumber,record);
     SpreadsheetApp.flush();
@@ -140,16 +133,6 @@ function register_(p) {
     if(proofFile) { try { proofFile.setTrashed(true); } catch(cleanErr) {} }
     throw err;
   } finally { lock.releaseLock(); }
-}
-
-function findByToken_(sh,map,token) {
-  const last=sh.getLastRow(); if(last<2)return null;
-  const tokenCol=col_(map,'RequestToken');
-  const values=sh.getRange(2,tokenCol,last-1,1).getDisplayValues();
-  for(let i=values.length-1;i>=0;i--) if(String(values[i][0]||'').trim()===token) {
-    return readRecord_(sh.getRange(i+2,1,1,sh.getLastColumn()).getValues()[0],map);
-  }
-  return null;
 }
 
 function nextRegistrationCode_(sh,map) {
@@ -200,12 +183,6 @@ function lookupByPhone_(phone) {
       records.push({code:r.code,date:formatDate_(r.date),name:r.name,event:r.event,level:r.level,partner:r.partner,club:r.club,payment:r.payment,status:r.status,note:r.note,fee:r.fee});
   }
   return records.length?{ok:true,records}: {ok:false,message:'Không tìm thấy hồ sơ theo số điện thoại này. Vui lòng kiểm tra lại hoặc liên hệ Ban tổ chức.'};
-}
-function lookupByRequestToken_(token) {
-  token=String(token||'').trim();
-  if(!token) throw new Error('Thiếu mã yêu cầu gửi hồ sơ.');
-  const sh=sheet_(),map=headerMap_(sh),r=findByToken_(sh,map,token);
-  return r?publicRecord_(r):{ok:false,message:'Hồ sơ đang được ghi nhận.'};
 }
 function verifyRegistration_(phone,name,event,partner) {
   phone=String(phone||'').replace(/[^0-9+]/g,'');
