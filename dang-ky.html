@@ -147,6 +147,7 @@ function setRegistrationProgress(title,detail){
 function showRegistration(d){
   if(registrationHandled||!d||!d.ok||!d.code)return;
   registrationHandled=true;registrationPending=false;
+  if(verificationTimer)clearTimeout(verificationTimer);
   regForm.style.display='none';
   regResult.style.display='block';regResult.innerHTML='';
   const h=document.createElement('h2');
@@ -195,11 +196,12 @@ regForm.addEventListener('submit',e=>{
   if(file.size>12*1024*1024){alert('Ảnh vượt quá 12 MB. Vui lòng chọn ảnh nhỏ hơn.');return;}
   const button=regForm.querySelector('.submit');
   button.disabled=true;button.textContent='ĐANG XỬ LÝ…';
-  registrationPending=true;registrationHandled=false;registrationStartedAt=Date.now();verificationAttempts=0;registrationStartedAt=Date.now();verificationAttempts=0;
+  registrationPending=true;registrationHandled=false;registrationStartedAt=0;verificationAttempts=0;
   setRegistrationProgress('Bước 1/2: Đang xử lý ảnh minh chứng','Hệ thống đang tối ưu dung lượng ảnh. Vui lòng giữ nguyên trang này và không bấm gửi thêm lần nữa.');
   compressProofImage(file).then(dataUrl=>{
     document.getElementById('registrationProofData').value=dataUrl;
     setRegistrationProgress('Bước 2/2: Đang gửi và lưu hồ sơ','Ảnh đã được xử lý. Hệ thống đang gửi thông tin và minh chứng lên máy chủ; vui lòng giữ nguyên trang này.');
+    registrationStartedAt=Date.now();
     HTMLFormElement.prototype.submit.call(regForm);
     scheduleRegistrationFallback();
   }).catch(err=>{
