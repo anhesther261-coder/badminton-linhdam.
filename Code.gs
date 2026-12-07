@@ -75,16 +75,7 @@ function register_(p) {
     if (bytes.length > 4*1024*1024) throw new Error('Ảnh minh chứng vượt quá dung lượng 4 MB.');
     if (bytes.length === 0) throw new Error('Ảnh minh chứng không hợp lệ.');
 
-    // Chặn gửi lặp cùng một hồ sơ, nhưng vẫn cho phép một SĐT đăng ký người/nội dung khác.
-    const duplicate = findDuplicateRegistration_(sh, phone, name, event, String(p.Dong_doi || '').trim());
-    if (duplicate) {
-      return {
-        ok:true, duplicate:true, code:duplicate.code,
-        status:duplicate.status, payment:duplicate.payment,
-        name:duplicate.name, fee:Number(duplicate.fee||0),
-        message:'Hệ thống đã ghi nhận hồ sơ này trước đó.'
-      };
-    }
+    // Mỗi lần gửi hợp lệ tạo một hồ sơ và mã đăng ký riêng; không giới hạn số hồ sơ theo SĐT.
 
     const props=PropertiesService.getScriptProperties();
     let folderId=props.getProperty('PROOF_FOLDER_ID'),folder;
@@ -98,7 +89,7 @@ function register_(p) {
     sh.getRange(newRow,1).setNumberFormat('@');
     sh.getRange(newRow,4).setNumberFormat('@');
     sh.getRange(newRow,1,1,HEADERS.length).setValues([[code,new Date(),name,phone,event,p.Trinh_do||'',p.Dong_doi||'',p.Don_vi_cau_lac_bo||'',p.Ghi_chu||'','Chờ đối soát','Đã tiếp nhận','',proofFile.getUrl(),email,fee,'']]);
-    return {ok:true,code:code,status:'Đã tiếp nhận',payment:'Chờ đối soát',name:name,fee:fee,proofUrl:proofFile.getUrl()};
+    return {ok:true,code:code,status:'Đã tiếp nhận',payment:'Chờ đối soát',name:name,event:event,partner:String(p.Dong_doi||''),date:new Date().toISOString(),fee:fee,proofUrl:proofFile.getUrl()};
   } catch(err) {
     if (proofFile) { try { proofFile.setTrashed(true); } catch(cleanErr) {} }
     throw err;
@@ -184,7 +175,7 @@ function latestByPhone_(phone) {
   for (let i=rows.length-1;i>=1;i--) {
     const r=rows[i];
     if (String(r[3]).replace(/[^0-9+]/g,'')===phone) {
-      return {ok:true,code:r[0],fee:Number(r[14]||0),status:r[10],payment:r[9]};
+      return {ok:true,code:r[0],name:r[2],event:r[4],partner:r[6],date:r[1] instanceof Date?r[1].toISOString():r[1],fee:Number(r[14]||0),status:r[10],payment:r[9]};
     }
   }
   return {ok:false,message:'Chưa tìm thấy hồ sơ vừa gửi.'};
