@@ -9,6 +9,8 @@ function setup() {
   const id = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
   if (!id) throw new Error('Hãy đặt Script Property SPREADSHEET_ID trước khi chạy setup().');
   const ss = SpreadsheetApp.openById(id);
+  DriveApp.getRootFolder();
+  MailApp.getRemainingDailyQuota();
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) sh = ss.insertSheet(SHEET_NAME);
   if (sh.getLastRow() === 0) { sh.appendRow(HEADERS); sh.setFrozenRows(1); }
@@ -80,7 +82,7 @@ function lookup_(code, phone) {
 
 function adminList_() {
   const rows=sheet_().getDataRange().getDisplayValues();
-  return {ok:true,headers:HEADERS,rows:rows.slice(1).map(r=>({code:r[0],date:r[1],name:r[2],phone:r[3],event:r[4],payment:r[9],status:r[10],note:r[11]}))};
+  return {ok:true,headers:HEADERS,rows:rows.slice(1).map(r=>({code:r[0],date:r[1],name:r[2],phone:r[3],event:r[4],payment:r[9],status:r[10],note:r[11],proofUrl:r[12],email:r[13],fee:r[14]}))};
 }
 function adminUpdate_(p) {
   const sh=sheet_(), rows=sh.getDataRange().getValues(), code=String(p.code||'').trim().toUpperCase();
