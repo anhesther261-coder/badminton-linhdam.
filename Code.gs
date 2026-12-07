@@ -41,7 +41,8 @@ function doPost(e) {
     else result = {ok:false,message:'Yêu cầu không hợp lệ.'};
   } catch(err) { result = {ok:false,message:err.message}; }
   const safe = JSON.stringify({type:'LDNV_RESPONSE',payload:result}).replace(/</g,'\\u003c');
-  return HtmlService.createHtmlOutput('<!doctype html><meta charset="utf-8"><script>window.top.postMessage('+safe+',"*");</script>');
+  const html = '<!doctype html><meta charset="utf-8"><script>(function(){var msg='+safe+';try{window.top.postMessage(msg,"*");}catch(e){}try{window.parent.postMessage(msg,"*");}catch(e){}setTimeout(function(){try{window.top.postMessage(msg,"*");}catch(e){}},500);})();</script>';
+  return HtmlService.createHtmlOutput(html);
 }
 
 function register_(p) {
