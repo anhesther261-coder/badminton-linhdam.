@@ -33,6 +33,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <h2>Thông tin vận động viên</h2><p class="sub">Các mục có dấu * là thông tin cần điền.</p>
 <form id="registrationForm" action="https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec" method="POST" target="submitFrame">
 <input type="hidden" name="action" value="register">
+<input type="hidden" name="So_luong_vdv" id="participantCountInput" value="">
 <input type="hidden" name="_subject" value="Đăng ký Giải cầu lông Linh Đàm – Ngọc Vân Badminton 2027">
 <input type="hidden" name="Su_kien" value="Giải cầu lông Linh Đàm – Ngọc Vân Badminton 2027 | 17/01/2027 | Sân cầu lông Ngọc Vân">
 <div class="grid" id="registrationFields">
@@ -76,6 +77,7 @@ const eventSelect=document.getElementById('event');
 const feePreview=document.getElementById('feePreview');
 const groupSize=document.getElementById('groupSize');
 function updateGroupRoute(){
+  document.getElementById('participantCountInput').value=groupSize.value;
   const group=groupSize.value==='3';
   const unselected=groupSize.value==='';
   document.getElementById('registrationFields').style.display=group?'none':'grid';
