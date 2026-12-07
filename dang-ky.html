@@ -34,7 +34,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <div class="field"><label for="name">Họ và tên vận động viên <em>*</em></label><input id="name" name="Ho_va_ten" autocomplete="name" required placeholder="Nhập họ và tên"></div>
 <div class="field"><label for="phone">Số điện thoại / Zalo <em>*</em></label><input id="phone" name="So_dien_thoai" type="tel" autocomplete="tel" required placeholder="Nhập số điện thoại"></div>
 <div class="field"><label for="email">Email nhận xác nhận</label><input id="email" name="Email" type="email" autocomplete="email" placeholder="name@example.com"><span class="hint">Không bắt buộc; nhập email để nhận mã đăng ký và lệ phí.</span></div>
-<div class="field"><label for="event">Nội dung đăng ký <em>*</em></label><select id="event" name="Noi_dung_thi_dau" required><option value="">-- Chọn nội dung --</option><option>Đơn nam</option><option>Đơn nữ</option><option>Đôi nam</option><option>Đôi nữ</option><option>Đôi nam nữ</option></select></div>
+<div class="field"><label for="event">Nội dung đăng ký <em>*</em></label><select id="event" name="Noi_dung_thi_dau" required><option value="">-- Chọn nội dung --</option><option>Đơn nam</option><option>Đơn nữ</option><option>Đôi nam</option><option>Đôi nữ</option><option>Đôi nam nữ</option></select><span class="hint">Đơn: 200.000đ • Đôi: 400.000đ</span></div>
+<div class="field"><label for="feePreview">Lệ phí dự kiến</label><input id="feePreview" value="Chọn nội dung thi đấu" readonly></div>
 <div class="field"><label for="level">Trình độ / nhóm thi đấu</label><select id="level" name="Trinh_do"><option value="">-- Chọn nếu đã xác định --</option><option>Phong trào</option><option>Trung bình</option><option>Khá</option><option>Nâng cao</option><option>Chưa xác định / cần tư vấn</option></select></div>
 <div class="field"><label for="partner">Họ tên đồng đội (nếu đăng ký nội dung đôi)</label><input id="partner" name="Dong_doi" placeholder="Nhập tên đồng đội nếu đã có"></div>
 <div class="field"><label for="club">Đơn vị / câu lạc bộ</label><input id="club" name="Don_vi_cau_lac_bo" placeholder="Tên CLB hoặc đơn vị (nếu có)"></div>
@@ -57,7 +58,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <div style="display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:20px;align-items:center">
 <div style="min-height:220px;border:2px dashed #d7c66a;border-radius:16px;background:#fffdf2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center">
 <i class="fa-solid fa-qrcode" style="font-size:54px;color:#BD1010"></i><b style="margin-top:12px;color:#8f0909">KHU VỰC MÃ QR NGÂN HÀNG</b><small style="color:#777;margin-top:6px">Sẽ thay bằng ảnh QR chính thức</small>
-</div><div style="font-size:13px"><p><b>Ngân hàng:</b> Chờ cập nhật</p><p><b>Chủ tài khoản:</b> Chờ cập nhật</p><p><b>Số tài khoản:</b> Chờ cập nhật</p><p><b>Nội dung chuyển khoản:</b></p><code style="display:block;padding:12px;background:#fff8d7;border-radius:8px">LDNV27 - HO TEN - NOI DUNG</code><small style="color:#777">Chưa thực hiện chuyển khoản cho đến khi có thông báo lệ phí và tài khoản chính thức từ BTC.</small></div>
+</div><div style="font-size:13px"><p><b>Ngân hàng:</b> Chờ cập nhật</p><p><b>Chủ tài khoản:</b> Chờ cập nhật</p><p><b>Số tài khoản:</b> Chờ cập nhật</p><p><b>Nội dung chuyển khoản:</b></p><code id="transferContent" style="display:block;padding:12px;background:#fff8d7;border-radius:8px">Mã chuyển khoản sẽ hiển thị sau khi đăng ký</code><small style="color:#777">Chưa thực hiện chuyển khoản cho đến khi có thông báo lệ phí và tài khoản chính thức từ BTC.</small></div>
 </div></div>
 <p class="footnote">Sau khi gửi thành công, hệ thống sẽ cấp mã đăng ký để tra cứu. Hồ sơ chỉ được xác nhận khi Ban tổ chức duyệt.</p></section>
 <div class="back"><a href="giai-dau-2027.html"><i class="fa-solid fa-arrow-left"></i> Quay lại thông tin giải đấu</a></div>
@@ -66,6 +67,10 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 const API_URL='https://script.google.com/macros/s/AKfycbzRajIAsxARnh_LPG3DM6hxdPHzaGWpgheYaRgfGIugcsAw_9SGrznHTO1hcWy5W2sB/exec';
 const regForm=document.getElementById('registrationForm');
 const regResult=document.getElementById('regResult');
+const eventSelect=document.getElementById('event');
+const feePreview=document.getElementById('feePreview');
+function updateFee(){const v=eventSelect.value;feePreview.value=v?(v.startsWith('Đôi')?'400.000đ':'200.000đ'):'Chọn nội dung thi đấu';}
+eventSelect.addEventListener('change',updateFee);
 regForm.addEventListener('submit',()=>{
   regForm.querySelector('.submit').disabled=true;
   regResult.style.display='block';
@@ -91,6 +96,7 @@ window.addEventListener('message',e=>{
     const p=document.createElement('p');p.textContent='Mã đăng ký: '+d.code+' • Lệ phí: '+Number(d.fee||0).toLocaleString('vi-VN')+'đ';
     const note=document.createElement('p');note.textContent='Hồ sơ đã được ghi nhận. Trạng thái thanh toán: Chưa thanh toán; Ban tổ chức sẽ xác nhận sau khi đối chiếu.';
     regResult.append(h,p,note);
+    document.getElementById('transferContent').textContent=d.code;
     showProofForm(d.code,document.getElementById('phone').value);
     document.getElementById('paymentProof').scrollIntoView({behavior:'smooth',block:'center'});
   }else{
