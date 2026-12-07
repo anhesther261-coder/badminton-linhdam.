@@ -145,39 +145,34 @@ function jsonp(params,callback){
   script.src=API_URL+'?'+new URLSearchParams({...params,callback:name,_:Date.now()}).toString();
   script.onerror=()=>{cleanup();callback({ok:false,networkError:true});};
   document.body.appendChild(script);
-  setTimeout(()=>{if(!finished){cleanup();callback({ok:false,timeout:true});}},7000);
+  setTimeout(()=>{if(!finished){cleanup();callback({ok:false,timeout:true});}},4500);
 }
 
-let verifyAttempts=0;
-let verifyTimer=null;
-let submittedIdentity=null;
-function normalizeLookupText(value){
-  return String(value||'').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/đ/g,'d').replace(/\\s+/g,' ');
+let verifyAttempts=0,verifyTimer=null,submittedIdentity=null;
+function normalizeLookupText(value){return String(value||'').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/đ/g,'d').replace(/\\s+/g,' ');}
+function setRegistrationProgress(title,detail){
+  regResult.style.display='block';regResult.innerHTML='';
+  const wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:12px;align-items:flex-start;padding:8px 2px';
+  const spin=document.createElement('span');spin.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i>';spin.style.cssText='font-size:22px;color:#BD1010;margin-top:2px';
+  const body=document.createElement('div'),heading=document.createElement('b'),desc=document.createElement('p');
+  heading.textContent=title;heading.style.cssText='display:block;color:#26364b;font-size:15px';
+  desc.textContent=detail;desc.style.cssText='margin:6px 0 0;color:#64748b;font-size:13px;line-height:1.6';
+  body.append(heading,desc);wrap.append(spin,body);regResult.append(wrap);
 }
 function verifySubmittedRegistration(){
   if(!registrationPending||registrationHandled||!submittedIdentity)return;
   verifyAttempts++;
-  jsonp({action:'lookupByPhone',phone:submittedIdentity.phone},d=>{
+  jsonp({action:'latestByPhone',phone:submittedIdentity.phone},d=>{
     if(!registrationPending||registrationHandled)return;
-    const records=d&&d.ok&&Array.isArray(d.records)?d.records:[];
-    const found=records.find(r=>
-      normalizeLookupText(r.name)===normalizeLookupText(submittedIdentity.name)&&
-      normalizeLookupText(r.event)===normalizeLookupText(submittedIdentity.event)&&
-      normalizeLookupText(r.partner)===normalizeLookupText(submittedIdentity.partner)
-    );
-    if(found&&found.code){
-      showRegistration({ok:true,code:found.code,name:found.name,status:found.status,payment:found.payment,fee:found.fee,date:found.date});
-      return;
-    }
-    if(verifyAttempts<30){
-      verifyTimer=setTimeout(verifySubmittedRegistration,1500);
-      return;
-    }
-    regResult.textContent='Hệ thống đang xử lý hồ sơ. Bạn vui lòng không gửi lại biểu mẫu. Hãy thử Tra cứu hồ sơ sau ít phút bằng mã đăng ký (nếu đã nhận được) và số điện thoại, hoặc liên hệ Ban tổ chức để được hỗ trợ.';
-    const button=regForm.querySelector('.submit');
-    button.disabled=false;
-    button.innerHTML='<i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ';
-    registrationPending=false;
+    const found=d&&d.ok&&d.code&&normalizeLookupText(d.name)===normalizeLookupText(submittedIdentity.name)&&normalizeLookupText(d.event)===normalizeLookupText(submittedIdentity.event)&&normalizeLookupText(d.partner)===normalizeLookupText(submittedIdentity.partner);
+    if(found){showRegistration({ok:true,code:d.code,name:d.name,status:d.status,payment:d.payment,fee:d.fee,date:d.date});return;}
+    if(verifyAttempts<10){verifyTimer=setTimeout(verifySubmittedRegistration,1800);return;}
+    regResult.style.display='block';regResult.innerHTML='';
+    const h=document.createElement('b');h.textContent='Chưa nhận được phản hồi xác nhận';
+    const p=document.createElement('p');p.textContent='Yêu cầu gửi hồ sơ có thể vẫn đang được xử lý. Vui lòng không gửi lại ngay để tránh tạo hồ sơ ngoài ý muốn. Hãy chờ một chút rồi vào mục Tra cứu hồ sơ; nếu chưa có mã đăng ký, liên hệ Ban tổ chức để kiểm tra.';
+    p.style.cssText='font-size:13px;line-height:1.65;color:#64748b;margin:8px 0 12px';
+    const link=document.createElement('a');link.href='tra-cuu.html';link.textContent='Mở mục Tra cứu hồ sơ';link.style.cssText='display:inline-block;padding:10px 16px;background:#BD1010;color:#fff;border-radius:9px;text-decoration:none;font-weight:800';
+    regResult.append(h,p,link);regForm.querySelector('.submit').disabled=false;regForm.querySelector('.submit').innerHTML='<i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ';registrationPending=false;
   });
 }
 
@@ -187,13 +182,11 @@ function showRegistration(d){
   regForm.style.display='none';
   regResult.style.display='block';regResult.innerHTML='';
   const h=document.createElement('h2');
-  h.textContent=d.duplicate?'Hồ sơ này đã được đăng ký trước đó':'Đăng ký đã được tiếp nhận thành công!';
+  h.textContent='Đăng ký đã được tiếp nhận thành công!';
   const p=document.createElement('p');
   p.textContent='Mã đăng ký: '+d.code+' • Lệ phí: '+Number(d.fee||0).toLocaleString('vi-VN')+'đ'+(d.date?' • Thời gian ghi nhận: '+new Date(d.date).toLocaleString('vi-VN'):'');
   const note=document.createElement('p');
-  note.textContent=d.duplicate
-    ?'Hệ thống đã tìm thấy hồ sơ trùng khớp và xác nhận đơn này đã được tiếp nhận trước đó. Bạn không cần gửi lại biểu mẫu. Vui lòng lưu mã đăng ký và tra cứu trạng thái hồ sơ trước khi thực hiện thao tác tiếp theo.'
-    :'Hệ thống đã ghi nhận thông tin và ảnh minh chứng. Bạn hãy lưu lại mã đăng ký cùng số điện thoại đã dùng để tra cứu hồ sơ bất cứ lúc nào. Trạng thái “Đã tiếp nhận” nghĩa là hệ thống đã nhận hồ sơ; Ban tổ chức sẽ kiểm tra thông tin và đối soát thanh toán trước khi chuyển sang “Đăng ký thành công”.';
+  note.textContent='Mỗi lần gửi biểu mẫu hợp lệ sẽ được cấp một mã đăng ký riêng, kể cả khi sử dụng cùng số điện thoại cho nhiều hồ sơ. Hệ thống đã ghi nhận thông tin và ảnh minh chứng. Hãy lưu lại mã đăng ký cùng số điện thoại để tra cứu hồ sơ. Trạng thái “Đã tiếp nhận” nghĩa là hệ thống đã nhận hồ sơ; Ban tổ chức sẽ kiểm tra thông tin và đối soát thanh toán trước khi chuyển sang “Đăng ký thành công”.';
   const status=document.createElement('p');
   status.style.cssText='margin-top:10px;font-weight:800;color:#9a6500';
   status.textContent='Trạng thái: '+(d.status||'Chờ BTC xác nhận thanh toán');
@@ -203,7 +196,7 @@ function showRegistration(d){
   link.href='tra-cuu.html';link.textContent='Tra cứu hồ sơ';link.style.cssText='display:inline-block;padding:10px 16px;background:#BD1010;color:#fff;border-radius:9px;text-decoration:none;font-weight:800';
   lookup.appendChild(link);
   regResult.append(h,p,note,status,lookup);
-  if(!d.duplicate)document.getElementById('transferContent').textContent=d.code;
+  document.getElementById('transferContent').textContent=d.code;
 }
 
 regForm.addEventListener('submit',e=>{
@@ -223,20 +216,16 @@ regForm.addEventListener('submit',e=>{
   if(!file){document.getElementById('paymentProofFile').focus();return;}
   if(file.size>12*1024*1024){alert('Ảnh vượt quá 12 MB. Vui lòng chọn ảnh nhỏ hơn.');return;}
   const button=regForm.querySelector('.submit');
-  button.disabled=true;button.textContent='ĐANG GỬI ĐĂNG KÝ…';
-  regResult.style.display='block';regResult.textContent='Đang tải ảnh và gửi thông tin đăng ký…';
-  registrationPending=true;registrationHandled=false;
+  button.disabled=true;button.textContent='ĐANG XỬ LÝ…';
+  registrationPending=true;registrationHandled=false;clearTimeout(verifyTimer);
+  setRegistrationProgress('Bước 1/2: Đang xử lý ảnh minh chứng','Hệ thống đang tối ưu dung lượng ảnh. Vui lòng giữ nguyên trang này và không bấm gửi thêm lần nữa.');
   compressProofImage(file).then(dataUrl=>{
     document.getElementById('registrationProofData').value=dataUrl;
-    submittedIdentity={
-      phone:document.getElementById('phone').value,
-      name:document.getElementById('name').value,
-      event:eventSelect.value,
-      partner:document.getElementById('partner').value
-    };
+    submittedIdentity={phone:document.getElementById('phone').value,name:document.getElementById('name').value,event:eventSelect.value,partner:document.getElementById('partner').value};
     verifyAttempts=0;
+    setRegistrationProgress('Bước 2/2: Đang gửi và lưu hồ sơ','Ảnh đã được xử lý. Hệ thống đang gửi thông tin và minh chứng lên máy chủ; thời gian có thể thay đổi tùy dung lượng ảnh và kết nối.');
     HTMLFormElement.prototype.submit.call(regForm);
-    setTimeout(verifySubmittedRegistration,1200);
+    setTimeout(verifySubmittedRegistration,1800);
   }).catch(err=>{
     registrationPending=false;button.disabled=false;button.innerHTML='<i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ';
     regResult.textContent=err.message||'Không xử lý được ảnh. Vui lòng chọn lại ảnh minh chứng.';
