@@ -19,6 +19,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}label{font-size:12px;font-weight:800;color:#334b6b}label em{color:#c44949;font-style:normal}input,select,textarea{width:100%;border:1px solid #e3d9d3;background:rgba(255,255,255,.88);border-radius:12px;padding:13px 14px;font:inherit;font-size:13px;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s,background .2s}input:focus,select:focus,textarea:focus{border-color:#BD1010;background:#fff;box-shadow:0 0 0 4px rgba(189,16,16,.09)}textarea{min-height:100px;resize:vertical}.hint{font-size:11px;color:#7b8ba1}
 .consent{display:flex;align-items:flex-start;gap:10px;background:rgba(255,255,255,.72);border:1px solid #eee1d8;border-radius:12px;padding:13px;margin:20px 0;font-size:11px;color:#53657d}.consent input{width:16px;margin-top:2px;flex:none}
 .submit{width:100%;border:0;border-radius:12px;padding:15px;background:linear-gradient(100deg,#8f0909,#BD1010);color:#fff;font-size:14px;font-weight:900;letter-spacing:.4px;cursor:pointer;box-shadow:0 9px 20px rgba(143,9,9,.18);transition:transform .2s,box-shadow .2s}.submit:hover{background:linear-gradient(100deg,#760707,#a80d0d);transform:translateY(-1px);box-shadow:0 12px 24px rgba(143,9,9,.22)}.footnote{text-align:center;color:#73839a;font-size:11px;margin-top:16px}.back{text-align:center;margin-top:20px}.back a{color:var(--blue);font-size:12px;font-weight:800;text-decoration:none}
+.group-route{margin:18px 0;padding:18px;border:1px solid #f0dfb0;border-radius:16px;background:#fffaf0}.group-route label{display:block;margin-bottom:8px}.group-notice{display:none;margin-top:14px;padding:16px;border-radius:14px;background:#fff3e5;border:1px solid #f2d4b6;color:#663a18;font-size:13px}.zalo-panel{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;margin-top:20px;padding:20px;background:#fff;border:1px solid #e9e1d8;border-radius:18px}.zalo-visual{aspect-ratio:1;background:linear-gradient(145deg,#e9f4ff,#f8fbff);border:1px dashed #78a9d9;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;color:#1768b2}.zalo-visual i{font-size:42px}.zalo-visual b{font-size:12px;margin-top:8px}.zalo-visual small{font-size:9px;margin-top:5px;color:#55738f}.zalo-copy h2{color:#1768b2;font-size:18px;margin-bottom:5px}.zalo-copy p{font-size:12px;color:#667085;margin-bottom:12px}.zalo-link{display:inline-flex;padding:10px 15px;border-radius:25px;background:#1677d2;color:#fff;text-decoration:none;font-size:12px;font-weight:800}
+@media(max-width:680px){.zalo-panel{grid-template-columns:1fr}.zalo-visual{max-width:170px;margin:auto;width:100%}}
 @media(max-width:680px){header{align-items:flex-start;flex-direction:column}nav{gap:12px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.intro{padding:24px}}
 </style></head>
 <body>
@@ -26,12 +28,14 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <header><a class="brand" href="index.html"><img src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span>TRUNG TÂM CẦU LÔNG LINH ĐÀM</span></a><nav><a href="index.html">Trang chủ</a><a href="giai-dau-2027.html">Thông tin giải đấu</a><a href="dang-ky.html">Đăng ký</a><a href="tra-cuu.html">Tra cứu hồ sơ</a></nav></header>
 <main class="wrap">
 <section class="intro"><span>OFFICIAL REGISTRATION</span><h1>ĐĂNG KÝ THAM GIA<br>BADMINTON 2027</h1><p>Giải cầu lông Linh Đàm – Ngọc Vân, tranh Cúp Ngọc Vân. Điền thông tin bên dưới để Ban tổ chức tiếp nhận nguyện vọng tham gia.</p><div class="info"><span><i class="fa-regular fa-calendar"></i>17/01/2027</span><span><i class="fa-solid fa-location-dot"></i>Sân cầu lông Ngọc Vân</span></div></section>
-<section class="form-card"><h2>Thông tin vận động viên</h2><p class="sub">Các mục có dấu * là thông tin cần điền.</p>
+<section class="form-card"><h2>Thông tin đăng ký</h2><p class="sub">Chọn quy mô đăng ký trước. Cá nhân/đôi (1–2 người) có thể gửi trực tiếp trên website; nhóm từ 3 người sẽ được Ban tổ chức hỗ trợ riêng.</p>
+<div class="group-route"><label for="groupSize">Số lượng vận động viên đăng ký <em>*</em></label><select id="groupSize"><option value="1">01 vận động viên</option><option value="2">02 vận động viên (đăng ký đôi)</option><option value="3">Từ 03 vận động viên trở lên</option></select><div id="groupNotice" class="group-notice"><b>Đăng ký nhóm từ 3 người</b><p>Để Ban tổ chức sắp xếp nội dung, đồng đội và tiếp nhận danh sách chính xác, vui lòng nhắn trực tiếp qua Zalo. Không cần điền biểu mẫu cá nhân bên dưới.</p><a class="zalo-link" href="https://zalo.me/0981473028" target="_blank" rel="noopener"><i class="fa-solid fa-comment-dots"></i>&nbsp; Liên hệ Ban tổ chức qua Zalo</a></div></div>
+<h2>Thông tin vận động viên</h2><p class="sub">Các mục có dấu * là thông tin cần điền.</p>
 <form id="registrationForm" action="https://script.google.com/macros/s/AKfycbzRajIAsxARnh_LPG3DM6hxdPHzaGWpgheYaRgfGIugcsAw_9SGrznHTO1hcWy5W2sB/exec" method="POST" target="submitFrame">
 <input type="hidden" name="action" value="register">
 <input type="hidden" name="_subject" value="Đăng ký Giải cầu lông Linh Đàm – Ngọc Vân Badminton 2027">
 <input type="hidden" name="Su_kien" value="Giải cầu lông Linh Đàm – Ngọc Vân Badminton 2027 | 17/01/2027 | Sân cầu lông Ngọc Vân">
-<div class="grid">
+<div class="grid" id="registrationFields">
 <div class="field"><label for="name">Họ và tên vận động viên <em>*</em></label><input id="name" name="Ho_va_ten" autocomplete="name" required placeholder="Nhập họ và tên"></div>
 <div class="field"><label for="phone">Số điện thoại / Zalo <em>*</em></label><input id="phone" name="So_dien_thoai" type="tel" autocomplete="tel" required placeholder="Nhập số điện thoại"></div>
 <div class="field"><label for="email">Email nhận xác nhận</label><input id="email" name="Email" type="email" autocomplete="email" placeholder="name@example.com"><span class="hint">Không bắt buộc; nhập email để nhận mã đăng ký và lệ phí.</span></div>
@@ -43,15 +47,15 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <div class="field full"><label for="note">Thông tin bổ sung</label><textarea id="note" name="Ghi_chu" placeholder="Ghi chú hoặc câu hỏi gửi Ban tổ chức..."></textarea></div>
 </div>
 <label class="consent"><input type="checkbox" name="Xac_nhan_thong_tin" value="Đồng ý" required><span>Tôi xác nhận thông tin đã cung cấp là chính xác và đồng ý để Ban tổ chức liên hệ về việc đăng ký giải đấu.</span></label>
-<button class="submit" type="submit"><i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ</button>
+<div id="individualSubmit"><button class="submit" type="submit"><i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ</button></div>
 </form>
 <div id="regResult" class="form-card" style="display:none;margin-top:20px;border:1px solid #dce9dd;background:#f7fbf7"></div>
 <iframe name="submitFrame" id="submitFrame" title="Kết quả gửi biểu mẫu" style="display:none"></iframe>
-<div id="paymentProof" class="form-card" style="display:block;margin-top:20px;border:2px dashed #e7dba0">
-<h2 style="color:#BD1010">Gửi ảnh xác nhận thanh toán</h2><p class="sub">Mục tải ảnh luôn hiển thị. Sau khi đăng ký, mã hồ sơ và số điện thoại sẽ được tự điền; nếu chưa tự điền, mày có thể nhập thủ công theo thông tin đã đăng ký.</p>
+<div id="paymentProof" class="form-card" style="display:none;margin-top:20px;border:2px dashed #e7dba0">
+<h2 style="color:#BD1010">Gửi ảnh xác nhận thanh toán</h2><p class="sub">Mã hồ sơ chính là số điện thoại đã đăng ký. Thông tin sẽ được tự điền sau khi hồ sơ được tiếp nhận.</p>
 <form id="proofForm" method="POST" target="submitFrame" action="https://script.google.com/macros/s/AKfycbzRajIAsxARnh_LPG3DM6hxdPHzaGWpgheYaRgfGIugcsAw_9SGrznHTO1hcWy5W2sB/exec">
 <input type="hidden" name="action" value="uploadProof"><input type="hidden" name="code" id="proofCode"><input type="hidden" name="phone" id="proofPhone"><input type="hidden" name="fileData" id="proofData">
-<div class="grid" style="margin-bottom:14px"><div class="field"><label for="proofCodeEntry">Mã đăng ký <em>*</em></label><input id="proofCodeEntry" autocomplete="off" placeholder="Ví dụ: LDNV27-0001" required></div><div class="field"><label for="proofPhoneEntry">Số điện thoại đã đăng ký <em>*</em></label><input id="proofPhoneEntry" type="tel" autocomplete="tel" placeholder="Nhập số điện thoại" required></div></div>
+<div class="grid" style="margin-bottom:14px"><div class="field"><label for="proofCodeEntry">Mã hồ sơ (số điện thoại) <em>*</em></label><input id="proofCodeEntry" autocomplete="off" placeholder="Nhập số điện thoại đã đăng ký" required></div><div class="field"><label for="proofPhoneEntry">Số điện thoại đã đăng ký <em>*</em></label><input id="proofPhoneEntry" type="tel" autocomplete="tel" placeholder="Nhập số điện thoại" required></div></div>
 <div class="field"><label for="proofFile">Ảnh chụp giao dịch (JPG, PNG hoặc WEBP)</label><input id="proofFile" type="file" accept="image/jpeg,image/png,image/webp" required><span class="hint">Dung lượng tối đa 4 MB. Ảnh sẽ được lưu vào hồ sơ đăng ký.</span></div>
 <button class="submit" type="submit" style="margin-top:16px">GỬI ẢNH THANH TOÁN</button></form><p id="proofResult" class="hint" style="margin-top:12px"></p></div>
 
@@ -62,7 +66,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <i class="fa-solid fa-qrcode" style="font-size:54px;color:#BD1010"></i><b style="margin-top:12px;color:#8f0909">KHU VỰC MÃ QR NGÂN HÀNG</b><small style="color:#777;margin-top:6px">Sẽ thay bằng ảnh QR chính thức</small>
 </div><div style="font-size:13px"><p><b>Ngân hàng:</b> Chờ cập nhật</p><p><b>Chủ tài khoản:</b> Chờ cập nhật</p><p><b>Số tài khoản:</b> Chờ cập nhật</p><p><b>Nội dung chuyển khoản:</b></p><code id="transferContent" style="display:block;padding:12px;background:#fff8d7;border-radius:8px">Mã chuyển khoản sẽ hiển thị sau khi đăng ký</code><small style="color:#777">Chưa thực hiện chuyển khoản cho đến khi có thông báo lệ phí và tài khoản chính thức từ BTC.</small></div>
 </div></div>
-<p class="footnote">Sau khi gửi thành công, hệ thống sẽ cấp mã đăng ký để tra cứu. Hồ sơ chỉ được xác nhận khi Ban tổ chức duyệt.</p></section>
+<p class="footnote">Mã hồ sơ là số điện thoại đăng ký. Hồ sơ được xác nhận chính thức sau khi Ban tổ chức kiểm tra.</p></section>
+<section class="zalo-panel"><div class="zalo-visual"><i class="fa-brands fa-rocketchat"></i><b>NHÓM ZALO GIẢI ĐẤU</b><small>ẢNH / QR MỜI VÀO NHÓM SẼ ĐƯỢC CẬP NHẬT</small></div><div class="zalo-copy"><h2>Kết nối cộng đồng giải đấu</h2><p>Tham gia nhóm Zalo để nhận thông báo từ Ban tổ chức, lịch thi đấu, hướng dẫn check-in và các cập nhật quan trọng. Hiện Ban tổ chức chưa cung cấp mã QR/link mời nhóm chính thức.</p><a class="zalo-link" href="https://zalo.me/0981473028" target="_blank" rel="noopener"><i class="fa-solid fa-comment-dots"></i>&nbsp; Nhắn BTC để nhận link nhóm</a></div></section>
 <div class="back"><a href="giai-dau-2027.html"><i class="fa-solid fa-arrow-left"></i> Quay lại thông tin giải đấu</a></div>
 </main>
 <script>
@@ -71,6 +76,9 @@ const regForm=document.getElementById('registrationForm');
 const regResult=document.getElementById('regResult');
 const eventSelect=document.getElementById('event');
 const feePreview=document.getElementById('feePreview');
+const groupSize=document.getElementById('groupSize');
+function updateGroupRoute(){const group=groupSize.value==='3';document.getElementById('registrationFields').style.display=group?'none':'grid';document.getElementById('individualSubmit').style.display=group?'none':'block';document.getElementById('groupNotice').style.display=group?'block':'none';}
+groupSize.addEventListener('change',updateGroupRoute);updateGroupRoute();
 let registrationPending=false, registrationHandled=false, proofPending=false;
 function updateFee(){const v=eventSelect.value;feePreview.value=v?(v.startsWith('Đôi')?'400.000đ':'200.000đ'):'Chọn nội dung thi đấu';}
 eventSelect.addEventListener('change',updateFee);
