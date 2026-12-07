@@ -1005,7 +1005,7 @@ footer{margin-top:30px;padding:36px 20px 18px}
         <nav>
             <ul>
                 <li><a href="#tintuc">Học thử</a></li>
-                <li><a href="#coso">Hệ thống sân</a></li>
+                <li><a href="co-so.html">Hệ thống sân</a></li>
                 <li><a href="courses.html">Khóa học</a></li>
                 <li><a href="giai-dau-2027.html">Giải đấu 2027</a></li>
                 <li><a href="dang-ky.html" class="btn-cta">Đăng ký giải</a></li>
@@ -1101,49 +1101,22 @@ footer{margin-top:30px;padding:36px 20px 18px}
         </div>
         <!-- ================= KẾT THÚC MỤC TIN TỨC & SỰ KIỆN ================= -->
 
-        <div id="coso" class="section-title">
-            <h3>Hệ Thống Cơ Sở Tập Luyện</h3>
-            <p>Địa điểm tập luyện chuyên nghiệp tại Hà Nội</p>
-        </div>
-
-        <div class="grid-2">
-            <div class="card">
-                <h4><i class="fa-solid fa-location-dot" style="color: var(--accent-orange);"></i> Địa Điểm Sân Tập</h4>
-                <ul>
-                    <li>
-                        <i class="fa-solid fa-map-pin"></i>
-                        <div>
-                            <strong>Cơ sở 1:</strong> Sân cầu lông Đại Thanh (Đường Phan Trọng Tuệ / Giữa số 61 và 63 đối diện KĐT Đại Thanh, Hà Nội).<br>
-                            <a href="https://maps.app.goo.gl/JFTjGEadPPQGKvrE8" target="_blank" class="map-link"><i class="fa-solid fa-route"></i> Xem đường đi Google Maps</a>
-                        </div>
-                    </li>
-                    <li>
-                        <i class="fa-solid fa-map-pin"></i>
-                        <div>
-                            <strong>Cơ sở 2:</strong> Sân cầu lông Ngọc Vân (948 Quang Trung, Yên Nghĩa, Hà Đông, Hà Nội).<br>
-                            <a href="https://maps.app.goo.gl/zvnaJq1NNevaxzfL6" target="_blank" class="map-link"><i class="fa-solid fa-route"></i> Xem đường đi Google Maps</a>
-                        </div>
-                    </li>
-                    <li><i class="fa-solid fa-check" style="color: var(--accent-orange);"></i> <span>Sân thảm tiêu chuẩn, thoáng mát, ánh sáng chuẩn thi đấu.</span></li>
-                </ul>
+        <section class="facility-teaser" aria-label="Hệ thống sân tập">
+            <div>
+                <span class="course-teaser-kicker">ĐỊA ĐIỂM TẬP LUYỆN</span>
+                <h3>Hệ thống sân tập của TTCL Linh Đàm</h3>
+                <p>Khám phá các cơ sở tập luyện, xem địa chỉ và lựa chọn địa điểm phù hợp với lịch học của bạn.</p>
             </div>
-
-            <!-- Tổng quan khóa học -->
-            <div class="card">
-                <h4><i class="fa-solid fa-graduation-cap" style="color: var(--primary-green);"></i> Các Khóa Học Tại Trung Tâm</h4>
-                <ul>
-                    <li>🟠 <strong>Lớp Cơ Bản:</strong> Làm quen và học kỹ thuật cơ bản.</li>
-                    <li>🟠 <strong>Lớp Nâng Cao:</strong> Hoàn thiện kỹ thuật, thể lực và phản xạ.</li>
-                    <li>🟠 <strong>Lớp Chuyên Sâu:</strong> HLV trưởng trực tiếp đứng lớp, nâng cao chuyên môn và định hướng thi đấu.</li>
-                    <li>🟠 <strong>Lớp Cá Nhân Hóa:</strong> Xây dựng lộ trình theo nhu cầu, phù hợp với từng học viên (1-1 đến 1-4).</li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Ảnh bìa hiển thị ngay dưới Hệ thống cơ sở -->
-        <div class="facility-banner">
-            <img src="anhbia.jpg" alt="Ảnh Bìa Trung Tâm Cầu Lông Linh Đàm">
-        </div>
+            <a href="co-so.html" class="course-teaser-btn">Xem hệ thống sân <i class="fa-solid fa-arrow-right"></i></a>
+        </section>
+        <style>
+            .facility-teaser{display:flex;justify-content:space-between;align-items:center;gap:24px;margin:34px 0;padding:clamp(22px,4vw,38px);border:1px solid #e3ece3;border-radius:22px;background:linear-gradient(120deg,#f1f8f0,#fff 68%);box-shadow:0 12px 32px rgba(7,98,35,.06)}
+            .facility-teaser h3{font-size:clamp(22px,3vw,30px);color:#076223;margin:8px 0}
+            .facility-teaser p{max-width:700px;color:#647267;font-size:14px;line-height:1.8}
+            .facility-teaser a{flex:none;display:inline-flex;align-items:center;gap:10px;padding:13px 19px;border-radius:30px;background:#076223;color:#fff;text-decoration:none;font-weight:800;font-size:13px}
+            .facility-teaser a:hover{transform:translateY(-3px);background:#16823a}
+            @media(max-width:700px){.facility-teaser{align-items:flex-start;flex-direction:column}.facility-teaser a{width:100%;justify-content:center}}
+        </style>
 
         <section class="course-teaser" aria-label="Chương trình đào tạo">
             <div>
@@ -1235,6 +1208,7 @@ footer{margin-top:30px;padding:36px 20px 18px}
                         <option value="">-- Chọn cơ sở tập luyện --</option>
                         <option value="Cơ sở 1: Sân Đại Thanh (Phan Trọng Tuệ)">Cơ sở 1: Sân Đại Thanh (Phan Trọng Tuệ)</option>
                         <option value="Cơ sở 2: Sân Ngọc Vân (948 Quang Trung, Hà Đông)">Cơ sở 2: Sân Ngọc Vân (948 Quang Trung, Hà Đông)</option>
+                        <option value="Cơ sở 3: Sân cầu lông A&C (32 P. Đại Từ, Định Công, Hà Nội)">Cơ sở 3: Sân cầu lông A&amp;C (32 P. Đại Từ, Định Công, Hà Nội)</option>
                     </select>
                 </div>
                 <div>
