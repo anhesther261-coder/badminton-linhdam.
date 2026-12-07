@@ -66,7 +66,7 @@ function register_(p) {
     if (participantCount !== '1' && participantCount !== '2') throw new Error('Vui lòng chọn số lượng vận động viên là 01 hoặc 02 người.');
     if ((isDoubles && participantCount !== '2') || (!isDoubles && participantCount !== '1')) throw new Error('Số lượng vận động viên chưa khớp với nội dung thi đấu: nội dung đơn đăng ký 01 người, nội dung đôi đăng ký 02 người.');
     if (isDoubles && !String(p.Dong_doi || '').trim()) throw new Error('Vui lòng nhập họ tên đồng đội cho nội dung đôi.');
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error('Vui lòng nhập email hợp lệ để nhận xác nhận đăng ký.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Vui lòng nhập email hợp lệ để nhận xác nhận đăng ký.');
     const data = String(p.fileData||'');
     const m = data.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
     if (!m) throw new Error('Vui lòng tải ảnh minh chứng JPG, PNG hoặc WEBP trước khi gửi đăng ký.');
