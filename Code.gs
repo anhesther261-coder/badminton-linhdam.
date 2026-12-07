@@ -164,28 +164,32 @@ function nextRegistrationCode_(sh,map) {
 }
 
 function migrateLegacyRegistrationCodes_(sh) {
-  const map=headerMap_(sh),codeCol=col_(map,'MaDangKy'),last=sh.getLastRow();
-  if(last<2)return 0;
-  const values=sh.getRange(2,codeCol,last-1,1).getDisplayValues();
-  const used=new Set(values.map(r=>String(r[0]||'').trim().toUpperCase()).filter(Boolean));
-  let changed=0;
-  for(let i=0;i<values.length;i++) {
-    const old=String(values[i][0]||'').trim().toUpperCase();
-    if(!old) continue;
-    if(CODE_PATTERN.test(old)) continue;
-    let code='',tries=0;
-    do {
-      code=CODE_PREFIX+Math.random().toString(36).slice(2,10).toUpperCase().padEnd(8,'0').slice(0,8);
-      tries++;
-    } while(used.has(code)&&tries<100);
-    if(used.has(code)) throw new Error('Không thể cấp mã mới duy nhất cho hồ sơ dòng '+(i+2)+'.');
-    sh.getRange(i+2,codeCol).setNumberFormat('@').setValue(code);
-    used.delete(old); used.add(code); changed++;
-  }
-  if(changed) SpreadsheetApp.flush();
-  return changed;
+  const lock=LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const map=headerMap_(sh),codeCol=col_(map,'MaDangKy'),last=sh.getLastRow();
+    if(last<2)return 0;
+    const values=sh.getRange(2,codeCol,last-1,1).getDisplayValues();
+    const reserved=new Set(values.map(r=>String(r[0]||'').trim().toUpperCase()).filter(Boolean));
+    const seen=new Set();
+    let changed=0;
+    for(let i=0;i<values.length;i++) {
+      const old=String(values[i][0]||'').trim().toUpperCase();
+      if(!old) continue;
+      if(CODE_PATTERN.test(old)&&!seen.has(old)) { seen.add(old); continue; }
+      let code='',tries=0;
+      do {
+        code=CODE_PREFIX+Math.random().toString(36).slice(2,10).toUpperCase().padEnd(8,'0').slice(0,8);
+        tries++;
+      } while((reserved.has(code)||seen.has(code))&&tries<100);
+      if(reserved.has(code)||seen.has(code)) throw new Error('Không thể cấp mã mới duy nhất cho hồ sơ dòng '+(i+2)+'.');
+      sh.getRange(i+2,codeCol).setNumberFormat('@').setValue(code);
+      reserved.add(code); seen.add(code); changed++;
+    }
+    if(changed) SpreadsheetApp.flush();
+    return changed;
+  } finally { lock.releaseLock(); }
 }
-
 function lookupByPhone_(phone) {
   phone=String(phone||'').replace(/[^0-9+]/g,'');
   if(!phone) throw new Error('Vui lòng nhập số điện thoại đã đăng ký.');
