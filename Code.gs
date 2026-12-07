@@ -182,6 +182,27 @@ function nextRegistrationCode_(sh) {
   return 'LDNV27-' + String(maxNumber + 1).padStart(4,'0');
 }
 
+// Chuyển các hồ sơ cũ từng dùng số điện thoại làm MaDangKy sang mã LDNV27-xxxx.
+// Chỉ đổi những dòng mà MaDangKy trùng chính xác với SoDienThoai; không đụng tới hồ sơ đã có mã chuẩn.
+function migrateLegacyRegistrationCodes_(sh) {
+  const lastRow=sh.getLastRow();
+  if(lastRow<2)return;
+  const rows=sh.getRange(2,1,lastRow-1,4).getDisplayValues();
+  let changed=false;
+  for(let i=0;i<rows.length;i++){
+    const oldCode=String(rows[i][0]||'').trim();
+    const phone=String(rows[i][3]||'').replace(/[^0-9+]/g,'');
+    if(!oldCode || !phone || oldCode.replace(/[^0-9+]/g,'')!==phone)continue;
+    const normalized=oldCode.toUpperCase();
+    if(/^LDNV27-\d+$/.test(normalized))continue;
+    const newCode=nextRegistrationCode_(sh);
+    sh.getRange(i+2,1).setNumberFormat('@').setValue(newCode);
+    rows[i][0]=newCode;
+    changed=true;
+  }
+  if(changed)SpreadsheetApp.flush();
+}
+
 function latestByPhone_(phone) {
   phone = String(phone||'').replace(/[^0-9+]/g,'');
   if (!phone) throw new Error('Thiếu số điện thoại.');
@@ -251,7 +272,7 @@ function adminUpdate_(p) {
           const subject = 'THƯ XÁC NHẬN ĐĂNG KÝ | Giải cầu lông Linh Đàm – Ngọc Vân 2027';
           const plainBody =
             'Kính gửi ' + participantName + ',\\n\\n' +
-            'Ban Tổ chức Giải cầu lông Linh Đàm – Ngọc Vân 2027 trân trọng thông báo: hồ sơ đăng ký của bạn đã được xác nhận thành công. Ban Tổ chức đã ghi nhận lệ phí tham dự.\\n\\n' +
+            'Ban Tổ chức Giải cầu lông Linh Đàm – Ngọc Vân 2027 trân trọng thông báo: hồ sơ đăng ký của bạn đã được kiểm tra và xác nhận. Hướng dẫn chuyển khoản lệ phí được gửi kèm trong email này.\\n\\n' +
             'THÔNG TIN ĐĂNG KÝ\\n' +
             '• Họ và tên: ' + participantName + '\\n' +
             '• Mã đăng ký: ' + registrationCode + '\\n' +
@@ -273,7 +294,7 @@ function adminUpdate_(p) {
                 '</div>' +
                 '<div style="padding:28px 30px;">' +
                   '<p style="font-size:15px;line-height:1.7;margin:0 0 14px;">Kính gửi <strong>' + escapeHtml_(participantName) + '</strong>,</p>' +
-                  '<p style="font-size:15px;line-height:1.7;margin:0 0 20px;">Ban Tổ chức trân trọng xác nhận hồ sơ đăng ký của bạn đã hoàn tất. Lệ phí tham dự đã được ghi nhận và đăng ký của bạn hiện đã <strong style="color:#167447;">được xác nhận thành công</strong>.</p>' +
+                  '<p style="font-size:15px;line-height:1.7;margin:0 0 20px;">Ban Tổ chức đã kiểm tra và xác nhận hồ sơ đăng ký của bạn. Vui lòng thực hiện chuyển khoản lệ phí theo hướng dẫn tài khoản/QR do Ban Tổ chức cung cấp. Nếu email chưa hiển thị thông tin chuyển khoản, vui lòng liên hệ Ban Tổ chức để được hỗ trợ.</p>' +
                   '<div style="padding:18px 20px;background:#f5f8fc;border:1px solid #e5edf5;border-radius:9px;">' +
                     '<div style="font-size:13px;font-weight:700;letter-spacing:.5px;color:#45617e;margin-bottom:12px;">THÔNG TIN ĐĂNG KÝ</div>' +
                     '<table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px;line-height:1.6;">' +
@@ -281,7 +302,7 @@ function adminUpdate_(p) {
                       '<tr><td style="padding:7px 0;color:#64748b;">Mã đăng ký</td><td style="padding:7px 0;font-weight:600;">' + escapeHtml_(registrationCode) + '</td></tr>' +
                       '<tr><td style="padding:7px 0;color:#64748b;">Nội dung thi đấu</td><td style="padding:7px 0;font-weight:600;">' + escapeHtml_(eventName) + '</td></tr>' +
                       '<tr><td style="padding:7px 0;color:#64748b;">Lệ phí</td><td style="padding:7px 0;font-weight:600;">' + feeText + '</td></tr>' +
-                      '<tr><td style="padding:7px 0;color:#64748b;">Trạng thái</td><td style="padding:7px 0;font-weight:700;color:#167447;">ĐĂNG KÝ THÀNH CÔNG</td></tr>' +
+                      '<tr><td style="padding:7px 0;color:#64748b;">Trạng thái</td><td style="padding:7px 0;font-weight:700;color:#167447;">ĐÃ ĐƯỢC BAN TỔ CHỨC XÁC NHẬN</td></tr>' +
                     '</table>' +
                   '</div>' +
                   '<p style="font-size:14px;line-height:1.7;margin:20px 0 10px;">Bạn vui lòng lưu lại email này để thuận tiện tra cứu khi cần. Nếu phát hiện thông tin chưa chính xác, vui lòng liên hệ Ban Tổ chức để được hỗ trợ.</p>' +
@@ -336,6 +357,7 @@ function sheet_() {
   const sh=SpreadsheetApp.openById(id).getSheetByName(SHEET_NAME);
   if(!sh) throw new Error('Chưa có sheet. Hãy chạy setup().');
   ensureHeaders_(sh);
+  migrateLegacyRegistrationCodes_(sh);
   return sh;
 }
 function requireAdmin_(key) {
