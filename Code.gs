@@ -3,7 +3,7 @@
  * Set Script Properties: SPREADSHEET_ID and ADMIN_KEY.
  */
 const SHEET_NAME = 'DangKy2027';
-const HEADERS = ['MaDangKy','ThoiGian','HoVaTen','SoDienThoai','NoiDung','TrinhDo','DongDoi','DonVi','GhiChu','ThanhToan','TrangThai','GhiChuBTC','AnhMinhChung'];
+const HEADERS = ['MaDangKy','ThoiGian','HoVaTen','SoDienThoai','NoiDung','TrinhDo','DongDoi','DonVi','GhiChu','ThanhToan','TrangThai','GhiChuBTC','AnhMinhChung','Email','LePhi'];
 
 function setup() {
   const id = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
@@ -86,7 +86,35 @@ function adminUpdate_(p) {
   }
   throw new Error('Không tìm thấy mã hồ sơ.');
 }
-function sheet_() {
+
+function ensureHeaders_(sh) {
+  const existing=sh.getRange(1,1,1,Math.max(sh.getLastColumn(),1)).getDisplayValues()[0];
+  HEADERS.forEach(h=>{if(existing.indexOf(h)===-1){const col=sh.getLastColumn()+1;sh.getRange(1,col).setValue(h);existing.push(h);}});
+}
+
+function uploadProof_(p) {
+  const code=String(p.code||'').trim().toUpperCase();
+  const phone=String(p.phone||'').replace(/[^0-9+]/g,'');
+  const data=String(p.fileData||'');
+  if(!code||!phone||!data) throw new Error('Thiếu mã đăng ký, số điện thoại hoặc ảnh thanh toán.');
+  const sh=sheet_(), rows=sh.getDataRange().getValues();
+  let rowNumber=0;
+  for(let i=1;i<rows.length;i++){if(String(rows[i][0]).toUpperCase()===code&&String(rows[i][3]).replace(/[^0-9+]/g,'')===phone){rowNumber=i+1;break;}}
+  if(!rowNumber) throw new Error('Không tìm thấy hồ sơ phù hợp để gắn ảnh thanh toán.');
+  const m=data.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+  if(!m) throw new Error('Định dạng ảnh không hợp lệ. Chỉ nhận JPG, PNG hoặc WEBP.');
+  const bytes=Utilities.base64Decode(m[2]);
+  if(bytes.length>4*1024*1024) throw new Error('Ảnh vượt quá dung lượng 4 MB.');
+  const props=PropertiesService.getScriptProperties();
+  let folderId=props.getProperty('PROOF_FOLDER_ID'), folder;
+  if(folderId) folder=DriveApp.getFolderById(folderId);
+  else {folder=DriveApp.createFolder('Minh chung thanh toan - Giai Linh Dam Ngoc Van 2027');props.setProperty('PROOF_FOLDER_ID',folder.getId());}
+  const ext=m[1]==='image/png'?'png':(m[1]==='image/webp'?'webp':'jpg');
+  const file=folder.createFile(Utilities.newBlob(bytes,m[1],code+'-'+Date.now()+'.'+ext));
+  sh.getRange(rowNumber,13).setValue(file.getUrl());
+  return {ok:true,action:'uploadProof',url:file.getUrl()};
+}
+\nfunction sheet_() {
   const id=PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
   if(!id) throw new Error('Chưa cấu hình SPREADSHEET_ID.');
   const sh=SpreadsheetApp.openById(id).getSheetByName(SHEET_NAME);
