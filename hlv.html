@@ -212,7 +212,7 @@ function monthDatesForClass(cls,month){
 function shortDay(iso){const d=new Date(iso+'T12:00:00');return ['CN','T2','T3','T4','T5','T6','T7'][d.getDay()]}
 function renderAdminAttendance(){
  const host=$('adminAttendance'),month=$('adminMonth').value||'2026-11',filter=$('adminClassFilter').value||'all';
- const selected=adminClasses.filter(c=>filter==='all'||c.id===filter);
+ const selected=adminClasses.filter(c=>(filter==='all'||c.id===filter)&&monthDatesForClass(c,month).length>0&&(c.active||adminRows.some(r=>r.class_id===c.id)));
  if(!selected.length){host.innerHTML='<p class="muted small">Không có lớp trong danh mục.</p>';return}
  host.innerHTML=selected.map(cls=>{
   const dates=monthDatesForClass(cls,month);
