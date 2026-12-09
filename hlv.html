@@ -15,7 +15,23 @@ input,select{width:100%;padding:12px 13px;border:1px solid #dce6dd;border-radius
 button{border:0;border-radius:11px;padding:12px 17px;background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;font-weight:850;cursor:pointer;box-shadow:0 5px 13px #075d3220;transition:transform .15s,box-shadow .15s}button:hover{transform:translateY(-1px);box-shadow:0 8px 18px #075d3226}button:disabled{opacity:.52;cursor:not-allowed;transform:none;box-shadow:none}.secondary{background:#edf5ef;color:var(--g);box-shadow:none}.danger{background:#fff0ed;color:#9b2d20;box-shadow:none}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.hidden{display:none!important}
 .notice{padding:13px 15px;border-radius:12px;background:#fff7df;color:#76591b;margin:13px 0;font-size:13px;border:1px solid #f1e4b9}.success{background:#eaf7ec;color:#185b2b;border-color:#d4ead8}.error{background:#fff0ed;color:#9b2d20;border-color:#f1d4ce}
-.class{border:1px solid var(--line);border-radius:15px;padding:17px;margin:12px 0;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:linear-gradient(115deg,#fff,#fbfdfb)}.class strong{display:block;font-size:16px;margin-bottom:5px}.tag{font-size:10px;font-weight:900;letter-spacing:.04em;padding:6px 10px;border-radius:99px;background:#eaf7ec;color:var(--g);display:inline-block;margin-top:8px}.planned{background:#fff4d7;color:#805d0c}.small{font-size:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{padding:17px 18px;background:linear-gradient(145deg,#f6faf6,#edf5ef);border:1px solid #e5eee6;border-radius:15px}.stat b{display:block;font-size:27px;color:var(--g);margin-top:4px;letter-spacing:-.03em}
+.class{border:1px solid var(--line);border-radius:15px;padding:17px;margin:12px 0;background:linear-gradient(115deg,#fff,#fbfdfb)}
+.class strong{display:block;font-size:16px;margin-bottom:5px}
+.class-picker{max-width:100%;margin:12px 0 18px}
+.session-strip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x proximity}
+.session-cell{flex:0 0 148px;min-width:148px;border:1px solid var(--line);border-radius:13px;padding:12px;background:#fbfdfb;scroll-snap-align:start}
+.session-cell.done{background:#edf8ef;border-color:#b8d9bf}
+.session-cell .day{font-size:12px;font-weight:850;color:var(--g);margin-bottom:8px}
+.session-cell .state{font-size:11px;color:var(--muted);margin-top:7px}
+.session-cell button{width:100%;padding:9px 7px;font-size:11px;margin-top:8px}
+.lesson-session{flex:0 0 150px;min-width:150px;border:1px solid var(--line);border-radius:13px;padding:11px;background:#fff}
+.lesson-session.done{background:#edf8ef;border-color:#b8d9bf}
+.lesson-session input[type=date]{padding:7px;font-size:11px;margin-top:8px}
+.lesson-session label{display:flex;align-items:center;gap:7px;margin:0;font-size:12px}
+.lesson-session input[type=checkbox]{width:17px;height:17px;accent-color:var(--g)}
+.lesson-session button{width:100%;padding:8px;font-size:11px;margin-top:8px}
+.horizontal-scroll{overflow-x:auto;padding-bottom:5px}
+@media(max-width:650px){.session-cell{flex-basis:135px;min-width:135px}.lesson-session{flex-basis:140px;min-width:140px}}.class strong{display:block;font-size:16px;margin-bottom:5px}.tag{font-size:10px;font-weight:900;letter-spacing:.04em;padding:6px 10px;border-radius:99px;background:#eaf7ec;color:var(--g);display:inline-block;margin-top:8px}.planned{background:#fff4d7;color:#805d0c}.small{font-size:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{padding:17px 18px;background:linear-gradient(145deg,#f6faf6,#edf5ef);border:1px solid #e5eee6;border-radius:15px}.stat b{display:block;font-size:27px;color:var(--g);margin-top:4px;letter-spacing:-.03em}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:12px 11px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:#f8faf8}.scroll{overflow:auto;border-radius:12px}
 #app>.panel:first-child{background:linear-gradient(115deg,#fff 0%,#f4faf5 100%);border-color:#dfece1}#welcome{color:var(--g)}#roleText{margin:4px 0 0}
 #loginForm button{margin-top:16px;width:100%;padding:14px}#loginMsg{margin-top:14px}
@@ -38,7 +54,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <section id="app" class="hidden">
 <div class="panel topline"><div><h1 id="welcome">Xin chào</h1><p class="muted" id="roleText">Cổng quản lý lịch dạy</p></div><button id="logout" class="secondary">Đăng xuất</button></div>
 <div id="coachView" class="hidden">
-<div class="panel"><div class="topline"><div><h2>Lịch dạy của tôi</h2><p class="muted small">Chỉ hiển thị các lớp ADMIN đã phân công cho tài khoản này.</p></div><input id="monthPick" type="month" style="max-width:190px"></div><div id="coachClasses"></div></div>
+<div class="panel"><div class="topline"><div><h2>Lịch dạy của tôi</h2><p class="muted small">Chỉ hiển thị các lớp ADMIN đã phân công cho tài khoản này.</p></div><input id="monthPick" type="month" style="max-width:190px"></div><label for="coachClassSelect">Chọn lớp đang phụ trách</label><select id="coachClassSelect" class="class-picker"></select><div id="coachClasses"></div></div>
 <div class="panel"><h2>Tổng hợp công dạy</h2><div class="stats"><div class="stat"><span class="muted small">Số ca đã xác nhận</span><b id="monthCount">0</b></div><div class="stat"><span class="muted small">Tháng đang xem</span><b id="monthLabel">—</b></div></div><div id="coachHistory" class="scroll"></div></div>
 <div class="panel"><h2>Lớp kèm riêng – theo dõi 10 buổi</h2><p class="muted small">HLV có thể cập nhật ngày học và trạng thái từng buổi. Chỉ buổi đã dạy mới được tính vào tổng.</p><div id="privateLessonCoach"></div></div>
 </div>
@@ -71,7 +87,29 @@ $('changeConfig').onclick=()=>{localStorage.removeItem(cfgKey);location.reload()
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginMsg').classList.add('hidden');const {error}=await sb.auth.signInWithPassword({email:$('username').value.trim().toLowerCase()+'@accounts.linhdam.invalid',password:$('password').value});if(error){msg($('loginMsg'),error.message,'error');return}await loadProfile()};
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
 async function loadProfile(){const {data:{user:u}}=await sb.auth.getUser();user=u;if(!user)return;const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error||!p||!p.active){msg($('loginMsg'),error?.message||'Tài khoản chưa được kích hoạt.','error');await sb.auth.signOut();return}profile=p;$('config').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent='Xin chào, '+p.full_name;$('roleText').textContent=p.role==='admin'?'Quản trị viên toàn hệ thống':'Tài khoản huấn luyện viên';if(p.role==='admin'){ $('adminView').classList.remove('hidden');await loadAdmin()}else{$('coachView').classList.remove('hidden');$('monthPick').value=localDate(new Date()).slice(0,7);await loadCoach();await loadPrivateLessons()}}
-async function loadCoach(){const month=monthValue();$('monthLabel').textContent=month;const {data:as,error}=await sb.from('coach_assignments').select('class_id, classes(*)').eq('coach_id',user.id);if(error){$('coachClasses').textContent=error.message;return}const classes=(as||[]).map(a=>a.classes).filter(c=>c&&c.active);const {data:att}=await sb.from('attendance').select('*,classes(title,venue,start_time,end_time)').eq('coach_id',user.id).gte('session_date',month+'-01').lte('session_date',lastDayOfMonth(month)).order('session_date');const confirmed=new Set((att||[]).map(a=>a.class_id+'|'+a.session_date));$('monthCount').textContent=(att||[]).length;$('coachHistory').innerHTML=(att||[]).length?'<table><thead><tr><th>Ngày</th><th>Lớp</th><th>Giờ</th><th>Trạng thái</th></tr></thead><tbody>'+(att||[]).map(a=>'<tr><td>'+fmtDate(a.session_date)+'</td><td>'+a.classes.title+' · '+a.classes.venue+'</td><td>'+classTime(a.classes)+'</td><td>Đã xác nhận</td></tr>').join('')+'</tbody></table>':'<p class="muted small">Chưa có ca nào được xác nhận trong tháng.</p>';let html='';classes.forEach(c=>{const planned=c.status==='planned';datesFor(c,month).forEach(date=>{const done=confirmed.has(c.id+'|'+date);html+='<div class="class"><div><strong>'+c.title+'</strong><div class="muted small">'+c.venue+' · '+fmtDate(date)+' · '+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+'</div><span class="tag '+(planned?'planned':'')+'">'+(planned?'DỰ KIẾN':done?'ĐÃ XÁC NHẬN':'CHÍNH THỨC')+'</span></div><button '+(planned||done?'disabled':'')+' data-class="'+c.id+'" data-date="'+date+'">'+(planned?'Chưa mở':done?'Đã xác nhận':'XÁC NHẬN DẠY')+'</button></div>'})});$('coachClasses').innerHTML=html||'<p class="muted">Chưa có lịch được ADMIN phân công cho bạn trong tháng này.</p>';$('coachClasses').querySelectorAll('button[data-class]').forEach(b=>b.onclick=()=>confirmClass(b.dataset.class,b.dataset.date,b))}
+async function loadCoach(){
+ const month=monthValue();$('monthLabel').textContent=month;
+ const {data:as,error}=await sb.from('coach_assignments').select('class_id, classes(*)').eq('coach_id',user.id);
+ if(error){$('coachClasses').textContent=error.message;return}
+ const classes=(as||[]).map(a=>a.classes).filter(c=>c&&c.active&&c.status!=='planned');
+ const {data:att}=await sb.from('attendance').select('*,classes(title,venue,start_time,end_time)').eq('coach_id',user.id).gte('session_date',month+'-01').lte('session_date',lastDayOfMonth(month)).order('session_date');
+ const confirmed=new Set((att||[]).map(a=>a.class_id+'|'+a.session_date));
+ $('monthCount').textContent=(att||[]).length;
+ $('coachHistory').innerHTML=(att||[]).length?'<table><thead><tr><th>Ngày</th><th>Lớp</th><th>Giờ</th><th>Trạng thái</th></tr></thead><tbody>'+(att||[]).map(a=>'<tr><td>'+fmtDate(a.session_date)+'</td><td>'+a.classes.title+' · '+a.classes.venue+'</td><td>'+classTime(a.classes)+'</td><td>Đã xác nhận</td></tr>').join('')+'</tbody></table>':'<p class="muted small">Chưa có ca nào được xác nhận trong tháng.</p>';
+ const picker=$('coachClassSelect');
+ picker.innerHTML=classes.map(c=>'<option value="'+c.id+'">'+c.title+' · '+c.venue+' · '+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+'</option>').join('');
+ if(!classes.length){picker.innerHTML='<option value="">Chưa có lớp được phân công</option>';$('coachClasses').innerHTML='<p class="muted">ADMIN chưa phân công lớp chính thức cho bạn.</p>';return}
+ const render=()=>{
+  const c=classes.find(x=>x.id===picker.value)||classes[0];
+  const dates=datesFor(c,month);
+  $('coachClasses').innerHTML='<div class="topline"><div><strong>'+c.title+'</strong><div class="muted small">'+c.venue+' · '+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+' · '+dates.length+' buổi trong tháng</div></div><span class="tag">LỚP ĐANG HOẠT ĐỘNG</span></div><div class="session-strip">'+dates.map(date=>{
+   const done=confirmed.has(c.id+'|'+date);
+   return '<div class="session-cell '+(done?'done':'')+'"><div class="day">'+fmtDate(date)+'</div><div class="small">'+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+'</div><div class="state">'+(done?'✓ Đã xác nhận':'Chưa xác nhận')+'</div><button '+(done?'disabled':'')+' data-class="'+c.id+'" data-date="'+date+'">'+(done?'Đã tích ✓':'TÍCH XÁC NHẬN')+'</button></div>'
+  }).join('')+'</div>';
+  $('coachClasses').querySelectorAll('button[data-class]').forEach(btn=>btn.onclick=()=>confirmClass(btn.dataset.class,btn.dataset.date,btn));
+ };
+ picker.onchange=render;render();
+}
 async function confirmClass(classId,date,button){if(!confirm('Xác nhận bạn đã dạy ca ngày '+fmtDate(date)+'?'))return;button.disabled=true;const {error}=await sb.from('attendance').insert({class_id:classId,coach_id:user.id,session_date:date});if(error){alert(error.code==='23505'?'Ca này đã được xác nhận trước đó.':error.message);button.disabled=false;return}await loadCoach()}
 
 async function loadPrivateLessons(){
@@ -85,8 +123,9 @@ async function loadPrivateLessons(){
  host.innerHTML=lessons.map(l=>{
   const ss=(sessions||[]).filter(s=>s.lesson_id===l.id);
   const done=ss.filter(s=>s.status==='completed').length;
-  return '<div class="class" style="display:block"><div class="topline"><div><strong>'+l.student_name+'</strong><div class="muted small">'+(l.schedule_note||'')+' · '+(l.venue||'Chưa ghi sân')+'</div></div><span class="tag">'+done+'/'+l.session_target+' BUỔI</span></div><div class="scroll"><table><thead><tr><th>Buổi</th><th>Ngày học</th><th>Trạng thái</th><th></th></tr></thead><tbody>'+ss.map(s=>'<tr><td>B'+s.session_no+'</td><td><input type="date" data-date="'+s.id+'" value="'+(s.session_date||'')+'" style="min-width:145px;padding:7px"></td><td><select data-status="'+s.id+'" style="min-width:125px;padding:7px"><option value="pending" '+(s.status==='pending'?'selected':'')+'>Chưa học</option><option value="completed" '+(s.status==='completed'?'selected':'')+'>Đã dạy</option><option value="cancelled" '+(s.status==='cancelled'?'selected':'')+'>Hủy buổi</option></select></td><td><button class="secondary" data-save-session="'+s.id+'">Lưu</button></td></tr>').join('')+'</tbody></table></div></div>'
+  return '<div class="class"><div class="topline"><div><strong>'+l.student_name+'</strong><div class="muted small">'+(l.schedule_note||'')+' · '+(l.venue||'Chưa ghi sân')+'</div></div><span class="tag">'+done+'/'+l.session_target+' BUỔI ĐÃ HỌC</span></div><p class="muted small">Tích vào ô “Đã dạy”, kiểm tra ngày học rồi lưu từng buổi. Kéo ngang để xem đủ 10 buổi.</p><div class="horizontal-scroll"><div class="session-strip">'+ss.map(s=>'<div class="lesson-session '+(s.status==='completed'?'done':'')+'"><div class="day">BUỔI '+s.session_no+'</div><label><input type="checkbox" data-done="'+s.id+'" '+(s.status==='completed'?'checked':'')+'> Đã dạy</label><input type="date" data-date="'+s.id+'" value="'+(s.session_date||'')+'"><select data-status="'+s.id+'" style="font-size:11px;padding:7px;margin-top:7px"><option value="pending" '+(s.status==='pending'?'selected':'')+'>Chưa học</option><option value="completed" '+(s.status==='completed'?'selected':'')+'>Đã dạy</option><option value="cancelled" '+(s.status==='cancelled'?'selected':'')+'>Hủy buổi</option></select><button class="secondary" data-save-session="'+s.id+'">Lưu buổi</button></div>').join('')+'</div></div></div>'
  }).join('');
+ host.querySelectorAll('[data-done]').forEach(chk=>chk.onchange=()=>{const sel=host.querySelector('[data-status="'+chk.dataset.done+'"]');sel.value=chk.checked?'completed':'pending'});
  host.querySelectorAll('[data-save-session]').forEach(btn=>btn.onclick=async()=>{
   const id=btn.dataset.saveSession;
   const date=host.querySelector('[data-date="'+id+'"]').value||null;
