@@ -65,7 +65,7 @@ async function loadPrivateLessons(){
  if(error){host.innerHTML='<p class="notice error">'+error.message+'</p>';return}
  if(!lessons?.length){host.innerHTML='<p class="muted small">Chưa có lớp kèm riêng được phân công.</p>';return}
  const ids=lessons.map(x=>x.id);
- const {data:sessions,sError}=await sb.from('private_lesson_sessions').select('*').in('lesson_id',ids).order('session_no');
+ const {data:sessions,error:sError}=await sb.from('private_lesson_sessions').select('*').in('lesson_id',ids).order('session_no');
  if(sError){host.innerHTML='<p class="notice error">'+sError.message+'</p>';return}
  host.innerHTML=lessons.map(l=>{
   const ss=(sessions||[]).filter(s=>s.lesson_id===l.id);
