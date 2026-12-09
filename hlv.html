@@ -111,9 +111,9 @@ button{letter-spacing:.005em}
 <button id="exportCsv" class="secondary" style="margin-top:12px">Xuất bảng chấm công CSV</button>
 </div>
 <div class="panel admin-work-panel">
-<div class="topline"><div><h2>Bảng lương HLV</h2><p class="muted small">Tự tính theo số buổi đã xác nhận × mức công/buổi.</p></div><span class="tag">Tháng 11/2026</span></div>
+<div class="topline"><div><h2>Bảng lương HLV</h2><p class="muted small">Tự tính theo số buổi đã xác nhận × mức công/buổi.</p></div><span class="tag" id="payrollMonthLabel">—</span></div>
 <div id="payrollSummary" class="stats"></div>
-<div class="admin-filter-row"><label>Xuất bảng lương theo HLV<select id="payrollCoachFilter"><option value="all">Tất cả HLV</option></select></label></div>
+<div class="admin-filter-row"><label>Lọc HLV<select id="payrollCoachFilter"><option value="all">Tất cả HLV</option></select></label></div>
 <div id="payrollTable" class="scroll"></div>
 <button id="exportPayroll" class="secondary" style="margin-top:12px">Xuất bảng lương CSV</button>
 <p class="muted small" style="margin-top:10px">Mức công hiện áp dụng: Hiếu 300.000đ · Hùng 250.000đ · Bách 200.000đ · Nghĩa 200.000đ · Lâm 350.000đ/buổi. Chưa bao gồm lớp kèm riêng.</p>
@@ -210,9 +210,12 @@ function monthDatesForClass(cls,month){
  return days
 }
 function shortDay(iso){const d=new Date(iso+'T12:00:00');return ['CN','T2','T3','T4','T5','T6','T7'][d.getDay()]}
+function classGroupName(c){const venue=(c.venue||'').toLowerCase();if(venue.includes('đại thanh'))return 'Cơ sở hiện tại · Sân cầu lông Đại Thanh';if(venue.includes('918'))return 'Cơ sở cũ · Sân 918 Kim Giang';return c.active?'Lớp đang hoạt động · Địa điểm khác':'Lớp dự kiến / địa điểm khác'}
+function sortClassesForAdmin(list){return [...list].sort((a,b)=>{const rank=c=>{const g=classGroupName(c);return g.includes('Cơ sở hiện tại')?0:g.includes('Cơ sở cũ')?1:g.includes('đang hoạt động')?2:3};return rank(a)-rank(b)||(a.title||'').localeCompare(b.title||'')||(a.start_time||'').localeCompare(b.start_time||'')})}
+function groupedClassOptions(list,includeStatus=true){const groups=new Map();sortClassesForAdmin(list).forEach(c=>{const key=classGroupName(c);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(c)});return [...groups].map(([name,items])=>'<optgroup label="'+name+'">'+items.map(c=>'<option value="'+c.id+'">'+c.title+' · '+(c.start_time?fmtTime(c.start_time)+'–'+fmtTime(c.end_time):c.venue)+(includeStatus?' · '+(c.status==='planned'?'Dự kiến':(!c.active?'Lịch sử':'Đang hoạt động')):'')+'</option>').join('')+'</optgroup>').join('')}
 function renderAdminAttendance(){
  const host=$('adminAttendance'),month=$('adminMonth').value||'2026-11',filter=$('adminClassFilter').value||'all';
- const selected=adminClasses.filter(c=>(filter==='all'||c.id===filter)&&monthDatesForClass(c,month).length>0&&(c.active||adminRows.some(r=>r.class_id===c.id)));
+ const selected=sortClassesForAdmin(adminClasses.filter(c=>(filter==='all'||c.id===filter)&&monthDatesForClass(c,month).length>0&&(c.active||adminRows.some(r=>r.class_id===c.id))));
  if(!selected.length){host.innerHTML='<p class="muted small">Không có lớp trong danh mục.</p>';return}
  host.innerHTML=selected.map(cls=>{
   const dates=monthDatesForClass(cls,month);
@@ -229,7 +232,8 @@ function getPayrollRows(){
  return adminCoaches.map(coach=>{const sessions=adminRows.filter(a=>a.coach_id===coach.id);const rate=COACH_PAY_RATES[coach.full_name]||0;return {coach,rate,count:sessions.length,total:sessions.length*rate,sessions}})
 }
 function renderPayroll(){
- const rows=getPayrollRows(),filter=$('payrollCoachFilter').value||'all',visible=rows.filter(r=>filter==='all'||r.coach.id===filter);
+ const rows=getPayrollRows(),filter=$('payrollCoachFilter').value||'all',visible=rows.filter(r=>filter==='all'||r.coach.id===filter),month=$('adminMonth').value||'2026-11';
+ $('payrollMonthLabel').textContent='Tháng '+month.slice(5,7)+'/'+month.slice(0,4);
  $('payrollSummary').innerHTML='<div class="stat"><span class="muted small">Tổng số buổi</span><b>'+visible.reduce((s,r)=>s+r.count,0)+'</b></div><div class="stat"><span class="muted small">Tổng tiền công</span><b>'+moneyVnd(visible.reduce((s,r)=>s+r.total,0))+'</b></div><div class="stat"><span class="muted small">Số HLV</span><b>'+visible.length+'</b></div>';
  $('payrollTable').innerHTML='<table><thead><tr><th>STT</th><th>Họ tên HLV</th><th>Chức vụ</th><th>Buổi</th><th>Mức công/buổi</th><th>Thành tiền</th></tr></thead><tbody>'+visible.map((r,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+r.coach.full_name+'</strong></td><td>'+(COACH_TITLES[r.coach.full_name]||'HLV')+'</td><td>'+r.count+'</td><td>'+moneyVnd(r.rate)+'</td><td><strong>'+moneyVnd(r.total)+'</strong></td></tr>').join('')+'</tbody></table>';
 }
@@ -245,9 +249,9 @@ async function loadAdmin(){
  adminRows=attendance||[];
  $('coachCount').textContent=adminCoaches.length;$('classCount').textContent=(classes||[]).filter(c=>c.active).length;$('adminCount').textContent=adminRows.length;
  $('assignCoach').innerHTML=adminCoaches.map(c=>'<option value="'+c.id+'">'+c.full_name+'</option>').join('');
- $('assignClass').innerHTML=(classes||[]).map(c=>'<option value="'+c.id+'">'+c.title+' · '+c.venue+' ('+(c.status==='planned'?'Dự kiến':(!c.active?'Lịch sử':'Chính thức'))+')</option>').join('');
+ $('assignClass').innerHTML=groupedClassOptions(classes||[]);
  const oldClass=$('adminClassFilter').value;
- $('adminClassFilter').innerHTML='<option value="all">Tất cả lớp</option>'+adminClasses.map(c=>'<option value="'+c.id+'">'+c.title+' · '+c.venue+'</option>').join('');
+ $('adminClassFilter').innerHTML='<option value="all">Tất cả lớp trong tháng</option>'+groupedClassOptions(adminClasses,false);
  if(adminClasses.some(c=>c.id===oldClass))$('adminClassFilter').value=oldClass;
  const oldCoach=$('payrollCoachFilter').value;
  $('payrollCoachFilter').innerHTML='<option value="all">Tất cả HLV</option>'+adminCoaches.map(c=>'<option value="'+c.id+'">'+c.full_name+'</option>').join('');
