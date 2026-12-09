@@ -245,11 +245,12 @@ async function loadAdmin(){
   sb.from('attendance').select('*,profiles(full_name),classes(id,title,venue,start_time,end_time,weekdays,starts_on,ends_on,notes)').gte('session_date',month+'-01').lte('session_date',lastDayOfMonth(month)).order('session_date')
  ]);
  if(coachErr||classErr||attErr){$('adminAttendance').innerHTML='<p class="notice error">'+(coachErr||classErr||attErr).message+'</p>';return}
- adminCoaches=coaches||[];adminClasses=(classes||[]).filter(c=>(c.weekdays||[]).length>0);
- adminRows=attendance||[];
+ adminCoaches=coaches||[];adminRows=attendance||[];
+ const classesWithHistory=new Set(adminRows.map(a=>a.class_id));
+ adminClasses=(classes||[]).filter(c=>(c.weekdays||[]).length>0&&(c.active||classesWithHistory.has(c.id)));
  $('coachCount').textContent=adminCoaches.length;$('classCount').textContent=(classes||[]).filter(c=>c.active).length;$('adminCount').textContent=adminRows.length;
  $('assignCoach').innerHTML=adminCoaches.map(c=>'<option value="'+c.id+'">'+c.full_name+'</option>').join('');
- $('assignClass').innerHTML=groupedClassOptions(classes||[]);
+ $('assignClass').innerHTML=groupedClassOptions(adminClasses);
  const oldClass=$('adminClassFilter').value;
  $('adminClassFilter').innerHTML='<option value="all">Tất cả lớp trong tháng</option>'+groupedClassOptions(adminClasses,false);
  if(adminClasses.some(c=>c.id===oldClass))$('adminClassFilter').value=oldClass;
