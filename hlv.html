@@ -36,8 +36,45 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 #app>.panel:first-child{background:linear-gradient(115deg,#fff 0%,#f4faf5 100%);border-color:#dfece1}#welcome{color:var(--g)}#roleText{margin:4px 0 0}
 #loginForm button{margin-top:16px;width:100%;padding:14px}#loginMsg{margin-top:14px}
 @media(max-width:650px){header{padding:18px 16px;min-height:90px}.brand-mark{width:46px;height:46px}.brand-copy strong{font-size:13px}.brand-copy small{font-size:8px}header>a:last-child{font-size:11px;padding:9px 11px}.wrap{margin:20px auto 40px;padding:0 13px}.class{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.panel{padding:19px;border-radius:16px}h1{font-size:23px}}
+
+/* LINH DAM PORTAL VISUAL REFRESH */
+:root{--g:#075d32;--g2:#0b7a43;--lime:#b9d83c;--gold:#e9bd4b;--ink:#172b22;--muted:#6b7b71;--line:#e5ece6;--bg:#f3f7f3;--white:#fff}
+body{background:linear-gradient(180deg,#edf5ee 0,#f7f9f6 420px,#f3f7f3 100%);font-family:'Be Vietnam Pro',Inter,Arial,sans-serif}
+header{min-height:88px;padding:14px max(20px,calc((100% - 1180px)/2));background:rgba(255,255,255,.97);color:var(--g);box-shadow:0 5px 22px #153b2110;border-bottom:1px solid #e6eee7}
+header:after{display:none}
+.brand{color:var(--g);gap:13px;letter-spacing:0}
+.brand-logo{width:58px;height:58px;object-fit:contain;border-radius:15px;background:#fff;padding:3px;filter:drop-shadow(0 3px 6px #143c2018)}
+.brand-copy strong{font-size:16px;color:#075d32;letter-spacing:.015em}
+.brand-copy small{font-size:9px;color:#e47a27;letter-spacing:.2em}
+header>a:last-child{color:#075d32;border:1px solid #d5e5d8;background:#f5faf5}
+.portal-hero{padding:22px 20px 0}
+.portal-hero-inner{max-width:1120px;margin:auto;min-height:235px;border-radius:24px;overflow:hidden;display:grid;grid-template-columns:1fr 1.05fr;background:linear-gradient(115deg,#064b2b 0%,#08713d 58%,#0a5d35 100%);box-shadow:0 18px 42px #164b271c}
+.hero-copy{padding:32px 36px;color:white;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:1}
+.hero-kicker{font-size:10px;font-weight:900;letter-spacing:.2em;color:#d9eea0;margin-bottom:12px}
+.hero-copy h1{font-size:clamp(24px,3vw,35px);line-height:1.17;max-width:440px;margin:0 0 10px;color:white;letter-spacing:-.035em}
+.hero-copy p{font-size:13px;line-height:1.7;color:#e2f0e5;max-width:430px;margin:0}
+.hero-points{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.hero-points span{font-size:10px;font-weight:800;color:#fff;background:#ffffff18;border:1px solid #ffffff35;border-radius:30px;padding:7px 10px}
+.hero-gallery{padding:15px;display:grid;grid-template-columns:1.4fr .8fr;gap:10px;min-height:235px}
+.hero-gallery img{width:100%;height:100%;min-height:0;object-fit:cover;border-radius:15px;display:block}
+.hero-main-photo{max-height:260px}
+.hero-side-photos{display:grid;grid-template-rows:1fr 1fr;gap:10px;min-height:0}
+.hero-side-photos img{min-height:95px;max-height:125px}
+.wrap{max-width:1160px;margin:24px auto 60px}
+.panel{border:1px solid #e3ece4;border-radius:19px;box-shadow:0 10px 30px #173c1c0a;padding:24px}
+.panel h2{font-size:18px;letter-spacing:-.02em}
+#app>.panel:first-child{border:1px solid #dceade;box-shadow:0 12px 32px #173c1c0a}
+#app>.panel:first-child h1{font-size:24px}
+.stat{background:linear-gradient(145deg,#f7fbf7,#edf6ef);border-color:#e0ebe1}
+.class{border-radius:16px;border-color:#e1ebe2;box-shadow:0 4px 14px #123b1806}
+.class-picker{max-width:100%}
+.session-cell{border-radius:14px}
+button{letter-spacing:.005em}
+@media(max-width:760px){.portal-hero{padding:14px 13px 0}.portal-hero-inner{grid-template-columns:1fr;border-radius:19px}.hero-copy{padding:24px 22px 17px}.hero-gallery{min-height:175px;padding:0 13px 13px;grid-template-columns:1.3fr .8fr}.hero-main-photo{max-height:175px}.hero-side-photos img{max-height:82px}.brand-logo{width:48px;height:48px}.brand-copy strong{font-size:12px}.brand-copy small{font-size:8px}.wrap{margin:17px auto 40px}}
+
 </style></head><body>
-<header><a class="brand" href="index.html"><span class="brand-mark"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M9 28 27 10M8 25l7 7M11 22l7 7M14 19l7 7M17 16l7 7" stroke="#d8ed9a" stroke-width="2.2" stroke-linecap="round"/><path d="m25 8 7 7-4 4-7-7z" fill="#f5c65b" stroke="#fff" stroke-width="1.2"/><path d="M7 33c7 2 15 0 21-6" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg></span><span class="brand-copy"><strong>TRUNG TÂM CẦU LÔNG LINH ĐÀM</strong><small>COACH & ADMIN PORTAL</small></span></a><a href="index.html">← Về trang chủ</a></header>
+<header><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span class="brand-copy"><strong>TRUNG TÂM CẦU LÔNG LINH ĐÀM</strong><small>COACH & ADMIN PORTAL</small></span></a><a href="index.html">← Về trang chủ</a></header>
+<section class="portal-hero"><div class="portal-hero-inner"><div class="hero-copy"><span class="hero-kicker">LINH ĐAM BADMINTON CENTER</span><h1>Đồng hành trên từng buổi tập.</h1><p>Cổng quản lý lịch dạy, xác nhận công và theo dõi học viên dành cho đội ngũ huấn luyện viên.</p><div class="hero-points"><span>✓ Lịch dạy rõ ràng</span><span>✓ Xác nhận công nhanh</span><span>✓ Theo dõi học viên</span></div></div><div class="hero-gallery"><img class="hero-main-photo" src="giai1.jpg" alt="Hoạt động tập luyện tại Trung tâm Cầu lông Linh Đàm"><div class="hero-side-photos"><img src="giai3.jpg" alt="Học viên tại trung tâm"><img src="chuyensau5.jpg" alt="Hoạt động cầu lông của trung tâm"></div></div></div></section>
 <main class="wrap">
 <section id="config" class="panel narrow">
 <h1>Kết nối hệ thống HLV</h1><p class="muted">Nhập URL và khóa anon/public của dự án Supabase. Thông tin này chỉ lưu trên trình duyệt đang dùng.</p>
