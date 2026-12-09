@@ -88,6 +88,7 @@ $('changeConfig').onclick=()=>{localStorage.removeItem(cfgKey);location.reload()
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginMsg').classList.add('hidden');const {error}=await sb.auth.signInWithPassword({email:$('username').value.trim().toLowerCase()+'@accounts.linhdam.invalid',password:$('password').value});if(error){msg($('loginMsg'),error.message,'error');return}await loadProfile()};
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
 async function loadProfile(){const {data:{user:u}}=await sb.auth.getUser();user=u;if(!user)return;const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error||!p||!p.active){msg($('loginMsg'),error?.message||'Tài khoản chưa được kích hoạt.','error');await sb.auth.signOut();return}profile=p;$('config').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent='Xin chào, '+p.full_name;$('roleText').textContent=p.role==='admin'?'Quản trị viên toàn hệ thống':'Tài khoản huấn luyện viên';if(p.role==='admin'){ $('adminView').classList.remove('hidden');await loadAdmin()}else{$('coachView').classList.remove('hidden');$('monthPick').value=localDate(new Date()).slice(0,7);await loadCoach();await loadPrivateLessons()}}
+let coachClassesCache=[];
 async function loadCoach(){
  const month=monthValue();$('monthLabel').textContent=month;
  const {data:as,error}=await sb.from('coach_assignments').select('class_id, classes(*)').eq('coach_id',user.id);
@@ -103,7 +104,7 @@ async function loadCoach(){
  const render=()=>{
   const c=classes.find(x=>x.id===picker.value)||classes[0];
   const dates=datesFor(c,month);
-  $('coachClasses').innerHTML='<div class="topline"><div><strong>'+c.title+'</strong><div class="muted small">'+c.venue+' · '+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+' · '+dates.length+' buổi trong tháng</div></div><span class="tag '+(c.status===\'planned\'?'planned':'')+'">'+(c.status===\'planned\'?'DỰ KIẾN – CHƯA TÍNH CÔNG':(!c.active?'LỚP LỊCH SỬ':'LỚP CHÍNH THỨC'))+'</span></div><div class="session-strip">'+dates.map(date=>{
+  $('coachClasses').innerHTML='<div class="topline"><div><strong>'+c.title+'</strong><div class="muted small">'+c.venue+' · '+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+' · '+dates.length+' buổi trong tháng</div></div><span class="tag '+(c.status==='planned'?'planned':'')+'">'+(c.status==='planned'?'DỰ KIẾN – CHƯA TÍNH CÔNG':(!c.active?'LỚP LỊCH SỬ':'LỚP CHÍNH THỨC'))+'</span></div><div class="session-strip">'+dates.map(date=>{
    const done=confirmed.has(c.id+'|'+date);
    return '<div class="session-cell '+(done?'done':'')+'"><div class="day">'+fmtDate(date)+'</div><div class="small">'+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+'</div><div class="state">'+(c.status==='planned'?'Lịch dự kiến':(done?'✓ Đã xác nhận':'Chưa xác nhận'))+'</div><button '+(done||c.status==='planned'?'disabled':'')+' data-class="'+c.id+'" data-date="'+date+'">'+(c.status==='planned'?'Chưa mở công':(done?'Đã tích ✓':'TÍCH XÁC NHẬN'))+'</button></div>'
   }).join('')+'</div>';
