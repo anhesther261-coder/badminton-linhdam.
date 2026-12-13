@@ -139,6 +139,7 @@ function fmtDate(s){return new Date(s+'T00:00:00').toLocaleDateString('vi-VN',{w
 function fmtTime(t){return t?String(t).slice(0,5):'—'}function classTime(c){return c.notes&&c.notes.startsWith('HISTORICAL_IMPORT')?'Lịch sử · không lưu giờ':fmtTime(c.start_time)+'–'+fmtTime(c.end_time)}
 function venueForDate(c,date){if(c?.notes?.includes('MỘT LỚP XUYÊN SUỐT'))return date<'2026-09-01'?'Sân 918 Kim Giang':'Sân Đại Thanh';return c?.venue||'Chưa rõ sân'}
 function venueForMonth(c,month){return venueForDate(c,(month||'2026-11')+'-01')}
+function classTitleForMonth(c,month){if(c?.notes?.includes('MỘT LỚP XUYÊN SUỐT'))return 'Lớp cầu lông thứ 7/CN – '+venueForMonth(c,month);return c?.title||''}
 function initClient(){let c=JSON.parse(localStorage.getItem(cfgKey)||'null');if(!c){c={url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY};localStorage.setItem(cfgKey,JSON.stringify(c))}$('sbUrl').value=c.url;$('sbKey').value=c.key;sb=window.supabase.createClient(c.url,c.key);$('config').classList.add('hidden');$('login').classList.remove('hidden');sb.auth.getSession().then(({data})=>{if(data.session)loadProfile()})}
 $('saveConfig').onclick=()=>{const url=$('sbUrl').value.trim(),key=$('sbKey').value.trim();if(!url.startsWith('https://')||!key){alert('Vui lòng nhập đúng Project URL và anon/public key.');return}localStorage.setItem(cfgKey,JSON.stringify({url,key}));initClient()};
 $('changeConfig').onclick=()=>{localStorage.removeItem(cfgKey);location.reload()};
@@ -156,7 +157,7 @@ async function loadCoach(){
  $('monthCount').textContent=(att||[]).length;
  $('coachHistory').innerHTML=(att||[]).length?'<table><thead><tr><th>Ngày</th><th>Lớp</th><th>Giờ</th><th>Trạng thái</th></tr></thead><tbody>'+(att||[]).map(a=>'<tr><td>'+fmtDate(a.session_date)+'</td><td>'+a.classes.title+' · '+venueForDate(a.classes,a.session_date)+'</td><td>'+classTime(a.classes)+'</td><td>Đã xác nhận</td></tr>').join('')+'</tbody></table>':'<p class="muted small">Chưa có ca nào được xác nhận trong tháng.</p>';
  const picker=$('coachClassSelect');
- picker.innerHTML=classes.map(c=>'<option value="'+c.id+'">'+c.title+' · '+venueForMonth(c,month)+' · '+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+(c.status==='planned'?' · DỰ KIẾN':(!c.active?' · LỊCH SỬ':''))+'</option>').join('');
+ picker.innerHTML=classes.map(c=>'<option value="'+c.id+'">'+classTitleForMonth(c,month)+' · '+venueForMonth(c,month)+' · '+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+(c.status==='planned'?' · DỰ KIẾN':(!c.active?' · LỊCH SỬ':''))+'</option>').join('');
  if(!classes.length){picker.innerHTML='<option value="">Chưa có lớp được phân công</option>';$('coachClasses').innerHTML='<p class="muted">ADMIN chưa phân công lớp nhóm cho bạn.</p>';return}
  const render=()=>{
   const c=classes.find(x=>x.id===picker.value)||classes[0];
@@ -217,12 +218,12 @@ function monthDatesForClass(cls,month){
  return days
 }
 function shortDay(iso){const d=new Date(iso+'T12:00:00');return ['CN','T2','T3','T4','T5','T6','T7'][d.getDay()]}
-function classGroupName(c){const venue=(c.venue||'').toLowerCase();if(venue.includes('đại thanh'))return 'Cơ sở hiện tại · Sân cầu lông Đại Thanh';if(venue.includes('918'))return 'Cơ sở cũ · Sân 918 Kim Giang';return c.active?'Lớp đang hoạt động · Địa điểm khác':'Lớp dự kiến / địa điểm khác'}
-function sortClassesForAdmin(list){return [...list].sort((a,b)=>{const rank=c=>{const g=classGroupName(c);return g.includes('Cơ sở hiện tại')?0:g.includes('Cơ sở cũ')?1:g.includes('đang hoạt động')?2:3};return rank(a)-rank(b)||(a.title||'').localeCompare(b.title||'')||(a.start_time||'').localeCompare(b.start_time||'')})}
-function groupedClassOptions(list,includeStatus=true){const groups=new Map();sortClassesForAdmin(list).forEach(c=>{const key=classGroupName(c);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(c)});return [...groups].map(([name,items])=>'<optgroup label="'+name+'">'+items.map(c=>'<option value="'+c.id+'">'+c.title+' · '+(c.start_time?fmtTime(c.start_time)+'–'+fmtTime(c.end_time):c.venue)+(includeStatus?' · '+(c.status==='planned'?'Dự kiến':(!c.active?'Lịch sử':'Đang hoạt động')):'')+'</option>').join('')+'</optgroup>').join('')}
+function classGroupName(c,month){if(c.status==='planned')return 'Các cơ sở dự kiến triển khai';if(c.notes?.includes('MỘT LỚP XUYÊN SUỐT'))return (month||'2026-11')<'2026-09'?'Cơ sở cũ · Sân 918 Kim Giang':'Cơ sở hiện tại · Sân Đại Thanh';const venue=(c.venue||'').toLowerCase();if(venue.includes('918'))return 'Cơ sở cũ · Sân 918 Kim Giang';if(venue.includes('đại thanh'))return 'Cơ sở hiện tại · Sân cầu lông Đại Thanh';return c.active?'Cơ sở đang hoạt động · '+(c.venue||'Chưa rõ sân'):'Cơ sở cũ · '+(c.venue||'Chưa rõ sân')}
+function sortClassesForAdmin(list,month){return [...list].sort((a,b)=>{const rank=c=>{const g=classGroupName(c,month);return g.includes('Cơ sở hiện tại')?0:g.includes('Cơ sở cũ')?1:2};return rank(a)-rank(b)||(a.title||'').localeCompare(b.title||'')||(a.start_time||'').localeCompare(b.start_time||'')})}
+function groupedClassOptions(list,includeStatus=true,month){const groups=new Map();sortClassesForAdmin(list,month).forEach(c=>{const key=classGroupName(c,month);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(c)});return [...groups].map(([name,items])=>'<optgroup label="'+name+'">'+items.map(c=>'<option value="'+c.id+'">'+classTitleForMonth(c,month)+' · '+(c.venue||'')+' · '+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+(includeStatus?' · '+(c.status==='planned'?'Dự kiến':(!c.active?'Lịch sử':'Đang hoạt động')):'')+'</option>').join('')+'</optgroup>').join('')}
 function renderAdminAttendance(){
  const host=$('adminAttendance'),month=$('adminMonth').value||'2026-11',filter=$('adminClassFilter').value||'all';
- const selected=sortClassesForAdmin(adminClasses.filter(c=>(filter==='all'||c.id===filter)&&monthDatesForClass(c,month).length>0));
+ const selected=sortClassesForAdmin(adminClasses.filter(c=>(filter==='all'||c.id===filter)&&monthDatesForClass(c,month).length>0),month);
  if(!selected.length){host.innerHTML='<p class="muted small">Không có lớp trong danh mục.</p>';return}
  host.innerHTML=selected.map(cls=>{
   const dates=monthDatesForClass(cls,month);
@@ -257,9 +258,9 @@ async function loadAdmin(){
  adminClasses=(classes||[]).filter(c=>(c.weekdays||[]).length>0);
  $('coachCount').textContent=adminCoaches.length;$('classCount').textContent=(classes||[]).filter(c=>c.active).length;$('adminCount').textContent=adminRows.length;
  $('assignCoach').innerHTML=adminCoaches.map(c=>'<option value="'+c.id+'">'+c.full_name+'</option>').join('');
- $('assignClass').innerHTML=groupedClassOptions(adminClasses);
+ $('assignClass').innerHTML=groupedClassOptions(adminClasses,true,month);
  const oldClass=$('adminClassFilter').value;
- $('adminClassFilter').innerHTML='<option value="all">Tất cả lớp trong tháng</option>'+groupedClassOptions(adminClasses,false);
+ $('adminClassFilter').innerHTML='<option value="all">Tất cả lớp trong tháng</option>'+groupedClassOptions(adminClasses,false,month);
  if(adminClasses.some(c=>c.id===oldClass))$('adminClassFilter').value=oldClass;
  const oldCoach=$('payrollCoachFilter').value;
  $('payrollCoachFilter').innerHTML='<option value="all">Tất cả HLV</option>'+adminCoaches.map(c=>'<option value="'+c.id+'">'+c.full_name+'</option>').join('');
