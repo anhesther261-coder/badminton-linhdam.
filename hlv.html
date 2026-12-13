@@ -1,5 +1,8 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <title>Hệ thống quản lý đào tạo | Trung tâm Cầu lông Linh Đàm</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -72,7 +75,37 @@ header>a:last-child{color:#075d32;border:1px solid #d5e5d8;background:#f5faf5}
 button{letter-spacing:.005em}
 @media(max-width:760px){.portal-hero{padding:14px 13px 0}.portal-hero-inner{grid-template-columns:1fr;border-radius:19px}.hero-copy{padding:24px 22px 17px}.hero-gallery{min-height:175px;padding:0 13px 13px;grid-template-columns:1.3fr .8fr}.hero-main-photo{max-height:175px}.hero-side-photos img{max-height:82px}.brand-logo{width:48px;height:48px}.brand-copy strong{font-size:12px}.brand-copy small{font-size:8px}.wrap{margin:17px auto 40px}}
 
-.admin-work-panel h2{margin-bottom:5px}.admin-filter-row{display:flex;gap:12px;align-items:end;margin:14px 0}.admin-filter-row label{width:min(100%,340px);margin:0}.admin-class-table{margin:16px 0 22px;border:1px solid var(--line);border-radius:15px;overflow:hidden}.admin-class-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;background:#f3f8f3;color:var(--g)}.admin-class-heading strong,.admin-class-heading small{display:block}.admin-class-heading small{font-size:11px;color:var(--muted);margin-top:4px}.admin-class-heading>span{font-size:11px;color:var(--muted);white-space:nowrap}.matrix-table{min-width:max-content}.matrix-table th{text-align:center;white-space:nowrap;padding:9px 11px}.matrix-table th:nth-child(2),.matrix-table td:nth-child(2){text-align:left;min-width:145px}.matrix-table th:nth-child(3),.matrix-table td:nth-child(3){min-width:95px}.matrix-table th small{display:block;font-size:10px;color:#849188;margin-top:3px}.matrix-table td{text-align:center;padding:10px 11px;white-space:nowrap}.matrix-table td:nth-child(2){text-align:left}.matrix-table .num{color:var(--muted);font-size:11px}.matrix-table .att-mark{font-weight:900;color:#08713d;background:#edf8ef}.matrix-table .att-empty{color:#c2cbc4}.matrix-table .att-total{font-weight:900;color:var(--g);background:#f3f8f3}.admin-work-panel .stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}.admin-work-panel .stat b{font-size:clamp(16px,2vw,23px)}.admin-work-panel .scroll{overflow-x:auto}@media(max-width:650px){.admin-work-panel .stats{grid-template-columns:1fr 1fr}.admin-class-heading{align-items:flex-start;flex-direction:column}}</style></head><body>
+.admin-work-panel h2{margin-bottom:5px}.admin-filter-row{display:flex;gap:12px;align-items:end;margin:14px 0}.admin-filter-row label{width:min(100%,340px);margin:0}.admin-class-table{margin:16px 0 22px;border:1px solid var(--line);border-radius:15px;overflow:hidden}.admin-class-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;background:#f3f8f3;color:var(--g)}.admin-class-heading strong,.admin-class-heading small{display:block}.admin-class-heading small{font-size:11px;color:var(--muted);margin-top:4px}.admin-class-heading>span{font-size:11px;color:var(--muted);white-space:nowrap}.matrix-table{min-width:max-content}.matrix-table th{text-align:center;white-space:nowrap;padding:9px 11px}.matrix-table th:nth-child(2),.matrix-table td:nth-child(2){text-align:left;min-width:145px}.matrix-table th:nth-child(3),.matrix-table td:nth-child(3){min-width:95px}.matrix-table th small{display:block;font-size:10px;color:#849188;margin-top:3px}.matrix-table td{text-align:center;padding:10px 11px;white-space:nowrap}.matrix-table td:nth-child(2){text-align:left}.matrix-table .num{color:var(--muted);font-size:11px}.matrix-table .att-mark{font-weight:900;color:#08713d;background:#edf8ef}.matrix-table .att-empty{color:#c2cbc4}.matrix-table .att-total{font-weight:900;color:var(--g);background:#f3f8f3}.admin-work-panel .stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}.admin-work-panel .stat b{font-size:clamp(16px,2vw,23px)}.admin-work-panel .scroll{overflow-x:auto}@media(max-width:650px){.admin-work-panel .stats{grid-template-columns:1fr 1fr}.admin-class-heading{align-items:flex-start;flex-direction:column}}
+/* TYPOGRAPHY + UI CONSISTENCY */
+:root{font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+html,body,button,input,select,textarea{font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif!important;font-kerning:normal}
+body{font-size:14px;line-height:1.6;letter-spacing:0}
+button,input,select,textarea{font-size:14px;line-height:1.45;font-weight:600;letter-spacing:0}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;font-weight:700;white-space:normal}
+#logout{font-size:13px;font-weight:700;line-height:1.35;min-height:40px;padding:10px 16px;letter-spacing:0;white-space:nowrap}
+h1,h2,h3,h4,strong,b,th,label{font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif!important;font-synthesis:none}
+h1{font-weight:800;line-height:1.3;letter-spacing:-.025em}
+h2{font-weight:800;line-height:1.4}
+h3{font-weight:800;line-height:1.45}
+label{font-size:12px;font-weight:700;line-height:1.5}
+.brand-copy strong{font-weight:900;line-height:1.35}
+.brand-copy small{font-weight:700;line-height:1.4}
+.panel{box-shadow:0 12px 32px rgba(20,65,34,.065);transition:box-shadow .2s,border-color .2s}
+.panel h2{margin-bottom:13px}
+input,select{min-height:44px;border-radius:12px;border-color:#dce8de}
+input:focus,select:focus{border-color:#6eaa7e;box-shadow:0 0 0 4px rgba(11,122,67,.09)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(11,122,67,.22);outline-offset:2px}
+.muted{line-height:1.65}
+.small{line-height:1.6}
+.tag{font-weight:800;line-height:1.35}
+.stat{box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.class{transition:transform .18s,border-color .18s,box-shadow .18s}
+.class:hover{transform:translateY(-1px);border-color:#cbdccc;box-shadow:0 8px 20px rgba(20,65,34,.07)}
+table{font-variant-numeric:tabular-nums}
+th{font-weight:800;line-height:1.45}
+td{line-height:1.55}
+@media(max-width:650px){body{font-size:13px}.panel{padding:18px}button{min-height:42px}#logout{padding:9px 13px}}
+</style></head><body>
 <header><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span class="brand-copy"><strong>TRUNG TÂM CẦU LÔNG LINH ĐÀM</strong><small>LINH DAM BADMINTON CENTER</small></span></a><a href="index.html">← Về trang chủ</a></header>
 <section class="portal-hero"><div class="portal-hero-inner"><div class="hero-copy"><span class="hero-kicker">TRUNG TÂM CẦU LÔNG LINH ĐÀM · LINH DAM BADMINTON CENTER</span><h1>Hệ thống quản lý đào tạo</h1><p>Quản lý lịch giảng dạy của đội ngũ huấn luyện viên.</p></div><div class="hero-gallery"><img class="hero-main-photo" src="giai1.jpg" alt="Hoạt động tập luyện tại Trung tâm Cầu lông Linh Đàm"><div class="hero-side-photos"><img src="giai3.jpg" alt="Học viên tại trung tâm"><img src="chuyensau5.jpg" alt="Hoạt động cầu lông của trung tâm"></div></div></div></section>
 <main class="wrap">
