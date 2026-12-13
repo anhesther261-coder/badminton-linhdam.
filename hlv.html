@@ -3,7 +3,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<title>Hệ thống quản lý đào tạo | Trung tâm Cầu lông Linh Đàm</title>
+<title>Cổng HLV Linh Đàm</title>
+<link rel="manifest" href="/manifest-hlv.webmanifest">
+<meta name="theme-color" content="#075d32">
+<meta name="application-name" content="Cổng HLV Linh Đàm">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cổng HLV">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" sizes="180x180" href="/logo.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--g:#075d32;--g2:#0b7a43;--lime:#b9d83c;--gold:#e9bd4b;--ink:#172b22;--muted:#6b7b71;--line:#e5ece6;--bg:#f3f7f3;--white:#fff}
@@ -291,8 +299,19 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 #coachView .coach-accountbar{margin-bottom:15px}
 @media(max-width:650px){.coach-accountbar{align-items:flex-start;flex-direction:column;padding:13px}.coach-avatar-actions{width:100%}.coach-avatar-actions button{flex:1}.coach-account-identity small{font-size:8px;letter-spacing:.07em}}
 
+
+.pwa-install-btn{border:0!important;border-radius:999px!important;background:#e9bd4b!important;color:#173b26!important;padding:10px 14px!important;font-size:12px!important;font-weight:900!important;cursor:pointer}
+#pwaSplash{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;text-align:center;padding:28px;background:linear-gradient(145deg,rgba(4,55,29,.84),rgba(3,71,37,.68)),url('/giai1.jpg') center/cover no-repeat;color:#fff;opacity:1;transition:opacity .35s ease}
+#pwaSplash.visible{display:flex}
+#pwaSplash.hide{opacity:0;pointer-events:none}
+.pwa-splash-card{max-width:340px}
+.pwa-splash-card img{width:112px;height:112px;object-fit:contain;background:#fff;border-radius:26px;padding:8px;box-shadow:0 16px 45px #001b0d55}
+.pwa-splash-card h2{color:#fff;font-size:22px;margin:20px 0 7px}
+.pwa-splash-card p{font-size:12px;letter-spacing:.13em;color:#d9efdf;font-weight:700}
+@media(max-width:640px){header{flex-wrap:wrap}.pwa-install-btn{order:2}header>a:last-child{order:3}}
 </style></head><body>
-<header><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span class="brand-copy"><strong>TRUNG TÂM CẦU LÔNG LINH ĐÀM</strong><small>LINH DAM BADMINTON CENTER</small></span></a><a href="index.html">← Về trang chủ</a></header>
+<div id="pwaSplash" aria-hidden="true"><div class="pwa-splash-card"><img src="/logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><h2>TRUNG TÂM CẦU LÔNG LINH ĐÀM</h2><p>CỔNG HLV · ĐIỂM DANH & QUẢN LÝ LỊCH DẠY</p></div></div>
+<header><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span class="brand-copy"><strong>TRUNG TÂM CẦU LÔNG LINH ĐÀM</strong><small>LINH DAM BADMINTON CENTER</small></span></a><button type="button" id="pwaInstallBtn" class="pwa-install-btn" hidden>＋ Cài ứng dụng</button><a href="index.html">← Về trang chủ</a></header>
 <section class="portal-hero"><div class="portal-hero-inner"><div class="hero-copy"><span class="hero-kicker">TRUNG TÂM CẦU LÔNG LINH ĐÀM · LINH DAM BADMINTON CENTER</span><h1>Hệ thống quản lý đào tạo</h1><p>Quản lý lịch giảng dạy của đội ngũ huấn luyện viên.</p></div><div class="hero-gallery"><img class="hero-main-photo" src="giai1.jpg" alt="Hoạt động tập luyện tại Trung tâm Cầu lông Linh Đàm"><div class="hero-side-photos"><img src="giai3.jpg" alt="Học viên tại trung tâm"><img src="chuyensau5.jpg" alt="Hoạt động cầu lông của trung tâm"></div></div></div></section>
 <main class="wrap">
 <section id="config" class="panel narrow">
@@ -809,4 +828,42 @@ $('exportCsv').onclick=()=>{const rows=[['HLV','Ngày','Thứ','Lớp','Sân','G
 $('exportPayroll').onclick=()=>{const rows=getPayrollRows().filter(r=>$('payrollCoachFilter').value==='all'||r.coach.id===$('payrollCoachFilter').value);const data=[['Tháng','HLV','Chức vụ','Số buổi','Mức công/buổi','Tổng tiền'],...rows.map(r=>[$('adminMonth').value,r.coach.full_name,COACH_TITLES[r.coach.full_name]||'HLV',r.count,r.rate,r.total])];const suffix=rows.length===1?rows[0].coach.full_name.replaceAll(' ','-'):'toan-trung-tam';downloadCsv(data,'bang-luong-'+$('adminMonth').value+'-'+suffix+'.csv')};
 $('adminView').querySelectorAll('[data-admin-tab]').forEach(btn=>btn.addEventListener('click',()=>setAdminTab(btn.dataset.adminTab)));
 initClient();
+</script>
+<script>
+(function(){
+ const installButton=document.getElementById('pwaInstallBtn');
+ let installPrompt=null;
+ window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();installPrompt=event;if(installButton)installButton.hidden=false;
+ });
+ if(installButton){
+  installButton.hidden=false;
+  installButton.addEventListener('click',async()=>{
+   if(installPrompt){
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt=null;
+    installButton.hidden=true;
+    return;
+   }
+   const ua=navigator.userAgent;
+   if(/iphone|ipad|ipod/i.test(ua)){
+    alert('Để cài Cổng HLV: nhấn nút Chia sẻ ở Safari → chọn “Thêm vào MH chính” → nhấn “Thêm”.');
+   }else{
+    alert('Mở menu trình duyệt (⋮ hoặc Chia sẻ) → chọn “Thêm vào màn hình chính” hoặc “Cài đặt ứng dụng”.');
+   }
+  });
+ }
+ if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(err=>console.warn('PWA service worker:',err)));
+ }
+ const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ if(standalone){
+  const splash=document.getElementById('pwaSplash');
+  splash.classList.add('visible');
+  const hide=()=>setTimeout(()=>{splash.classList.add('hide');setTimeout(()=>splash.remove(),400)},650);
+  if(document.readyState==='complete')hide();else window.addEventListener('load',hide,{once:true});
+  setTimeout(()=>{if(document.getElementById('pwaSplash')){splash.classList.add('hide');setTimeout(()=>splash.remove(),400)}},5000);
+ }
+})();
 </script></body></html>
