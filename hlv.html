@@ -360,12 +360,17 @@ async function loadPrivateRoster(){
  });
  const coachFilter=$('privateRosterCoachFilter');
  const oldValue=coachFilter.value;
- const coachMap=new Map(privateRosterCache.map(l=>[l.coach_id,l.profiles?.full_name||'Chưa phân công']));
- coachFilter.innerHTML='<option value="all">Tất cả HLV</option>'+Array.from(coachMap,([id,name])=>'<option value="'+id+'">'+name+'</option>').join('');
- if(coachMap.has(oldValue))coachFilter.value=oldValue;
+ const coachNames=['Thầy Bách','Thầy Hiếu','Thầy Hùng','Thầy Lâm','Thầy Nghĩa'];
+ const coachOptions=coachNames.map(name=>({name,profile:adminCoaches.find(c=>c.full_name===name)}));
+ const lessonCoachNames=[...new Set(privateRosterCache.map(l=>l.profiles?.full_name).filter(Boolean))];
+ lessonCoachNames.forEach(name=>{if(!coachOptions.some(c=>c.name===name))coachOptions.push({name,profile:adminCoaches.find(c=>c.full_name===name)})});
+ coachFilter.innerHTML='<option value="all">Tất cả HLV</option>'+coachOptions.map(c=>'<option value="'+c.name+'">'+c.name+'</option>').join('');
+ const previousCoach=adminCoaches.find(c=>c.id===oldValue);
+ if(previousCoach&&coachOptions.some(c=>c.name===previousCoach.full_name))coachFilter.value=previousCoach.full_name;
+ else if(coachOptions.some(c=>c.name===oldValue))coachFilter.value=oldValue;
  const render=()=>{
   const selected=coachFilter.value;
-  const rows=privateRosterCache.filter(l=>selected==='all'||l.coach_id===selected);
+  const rows=privateRosterCache.filter(l=>selected==='all'||l.profiles?.full_name===selected);
   $('privateActiveCount').textContent=rows.filter(x=>!x.finished).length;
   $('privateCompletedCount').textContent=rows.filter(x=>x.finished).length;
   $('privateTotalCount').textContent=rows.length;
@@ -374,7 +379,7 @@ async function loadPrivateRoster(){
    const headers=sessions.map(s=>'<th>'+ (s.session_date?Number(s.session_date.slice(8))+'/'+Number(s.session_date.slice(5,7)):'Buổi '+s.session_no) +'</th>').join('');
    const marks=sessions.map(s=>'<td class="'+(s.status==='completed'?'private-mark':'private-empty')+'">'+(s.status==='completed'?'x':'&nbsp;')+'</td>').join('');
    return '<section class="private-progress-card"><div class="private-progress-heading"><div><strong>'+l.student_name+'</strong><div class="muted small">'+(l.schedule_note||'Chưa có lịch')+' · '+(l.venue||'Chưa ghi sân')+' · '+(l.profiles?.full_name||'Chưa phân công')+'</div></div>'+privateProgressMarkup(l.completed,l.session_target)+'</div><div class="scroll"><table class="private-progress-table"><thead><tr><th>HỌC VIÊN</th>'+headers+'</tr></thead><tbody><tr><th>'+l.student_name+'</th>'+marks+'</tr></tbody></table></div></section>';
-  }).join(''):'<p class="muted small">HLV này chưa có học viên kèm riêng được ghi nhận.</p>';
+  }).join(''):'<div class="private-progress-card"><strong>'+selected+'</strong><p class="muted small" style="margin:8px 0 0">Chưa ghi nhận lớp 1-1 cho HLV này.</p></div>';
  };
  coachFilter.onchange=render;render();
 }
