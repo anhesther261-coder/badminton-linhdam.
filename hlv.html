@@ -157,6 +157,7 @@ td{line-height:1.55}
 .roster-add-form input{flex:1 1 150px;min-width:130px;margin:0}
 .roster-add-form button{white-space:nowrap}
 .pay-input{width:92px;min-width:76px;padding:6px!important;font-size:11px!important}
+.roster-status-select{width:54px;min-width:54px;min-height:34px;padding:5px 4px;border-radius:8px;text-align:center;font-size:12px;font-weight:900;background:#fff}.roster-status-select.is-present{background:#e1f3e6;border-color:#8bc99a;color:#126b30}.roster-status-select.is-trial{background:#fff1bf;border-color:#e6bd45;color:#805d0c}.roster-status-select.is-absent{background:#fff0ed;border-color:#e7b5ad;color:#a33b2e}.matrix-table .att-trial{background:#fff1bf;color:#805d0c;font-weight:900}.matrix-table .att-absent{background:#fff0ed;color:#a33b2e;font-weight:900}
 .tiny-save{display:block;padding:5px 8px!important;font-size:10px!important;margin-top:4px}
 </style></head><body>
 <header><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span class="brand-copy"><strong>TRUNG TÂM CẦU LÔNG LINH ĐÀM</strong><small>LINH DAM BADMINTON CENTER</small></span></a><a href="index.html">← Về trang chủ</a></header>
@@ -287,10 +288,11 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
   const cells=dates.map((date,j)=>{
    const m=markMap.get(en.id+'|'+(j+1)),isTrial=date===trialDate;
    const cls=isTrial?'trial-cell ':'';
-   if(isAdmin)return '<td class="'+cls+(m?'att-mark':'att-empty')+'" title="'+(m?'Điểm danh bởi '+profileName(m.recorded_by):'Chưa ghi nhận')+'">'+(m?'X':'—')+(m?'<small style="display:block;font-size:9px;color:#607568">'+escapeMessageHtml(profileName(m.recorded_by).replace('Thầy ',''))+'</small>':'')+(isTrial?'<small class="trial-note">HỌC THỬ</small>':'')+'</td>';
-   return '<td class="'+cls+'"><label class="attendance-check '+(m?'checked':'')+'"><input type="checkbox" data-roster-en="'+en.id+'" data-roster-student="'+en.student_id+'" data-roster-session="'+(j+1)+'" data-roster-date="'+date+'" '+(m?'checked':'')+' aria-label="Đánh dấu đã học buổi '+(j+1)+'"><span>X</span></label>'+(isTrial?'<small class="trial-note">HỌC THỬ</small>':'')+(m?'<small title="Ghi nhận bởi '+profileName(m.recorded_by)+'" class="recorder-name">'+escapeMessageHtml(profileName(m.recorded_by).replace('Thầy ',''))+'</small>':'')+'</td>';
+   const statusLabel=m?(m.attendance_code==='TRIAL'?'Thử':m.attendance_code==='N'?'N':'X'):'—';
+   if(isAdmin)return '<td class="'+cls+(m?(m.attendance_code==='N'?'att-absent':m.attendance_code==='TRIAL'?'att-trial':'att-mark'):'att-empty')+'" title="'+(m?'Cập nhật bởi '+profileName(m.recorded_by):'Chưa ghi nhận')+'">'+statusLabel+(m?'<small style="display:block;font-size:9px;color:#607568">'+escapeMessageHtml(profileName(m.recorded_by).replace('Thầy ',''))+'</small>':'')+'</td>';
+   return '<td class="'+cls+'"><select class="roster-status-select '+(m?(m.attendance_code==='N'?'is-absent':m.attendance_code==='TRIAL'?'is-trial':'is-present'):'')+'" data-roster-en="'+en.id+'" data-roster-student="'+en.student_id+'" data-roster-session="'+(j+1)+'" data-roster-date="'+date+'" aria-label="Điểm danh buổi '+(j+1)+'"><option value="">—</option>'+(isTrial?'<option value="TRIAL" '+(m?.attendance_code==='TRIAL'?'selected':'')+'>Thử</option><option value="X" '+(m?.attendance_code==='X'?'selected':'')+'>X</option>':'<option value="X" '+(m?.attendance_code==='X'?'selected':'')+'>X</option><option value="N" '+(m?.attendance_code==='N'?'selected':'')+'>N</option>')+'</select>'+(isTrial?'<small class="trial-note">BUỔI ĐẦU</small>':'')+(m?'<small title="Ghi nhận bởi '+profileName(m.recorded_by)+'" class="recorder-name">'+escapeMessageHtml(profileName(m.recorded_by).replace('Thầy ',''))+'</small>':'')+'</td>';
   }).join('');
-  const usedPackage=(marks||[]).filter(m=>m.enrollment_id===en.id&&m.attendance_code==='X'&&m.session_date!==trialDate).length;
+  const usedPackage=(marks||[]).filter(m=>m.enrollment_id===en.id&&m.attendance_code==='X').length;
   const remainingPackage=en.package_sessions==null?'—':Math.max(0,Number(en.package_sessions)-usedPackage);
   const financial=isAdmin?'<td><input type="number" min="1" step="1" data-pay-field="package_sessions" data-enrollment="'+en.id+'" value="'+(en.package_sessions??'')+'" placeholder="—" class="pay-input"></td><td>'+usedPackage+'</td><td>'+remainingPackage+'</td><td><input type="number" min="0" step="1000" data-pay-field="package_price" data-enrollment="'+en.id+'" value="'+(Number(en.package_price)||0)+'" class="pay-input"></td><td><input type="number" min="0" step="1000" data-pay-field="paid_amount" data-enrollment="'+en.id+'" value="'+(Number(en.paid_amount)||0)+'" class="pay-input"></td><td class="balance-cell">'+Math.max(0,(Number(en.package_price)||0)-(Number(en.paid_amount)||0)).toLocaleString('vi-VN')+'đ<button class="tiny-save" data-save-payment="'+en.id+'">Lưu</button></td>':'';
   return '<tr><td class="num">'+(i+1)+'</td><td style="text-align:left;min-width:170px"><strong>'+escapeMessageHtml(student.full_name||'')+'</strong></td><td>'+escapeMessageHtml(phone)+'</td>'+cells+financial+'</tr>';
@@ -316,14 +318,14 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
   await loadGroupRoster(classId,hostId,readOnly);
  };
  if(!readOnly){
-  host.querySelectorAll('[data-roster-en]').forEach(chk=>chk.onchange=async()=>{
-   const enrollmentId=chk.dataset.rosterEn,studentId=chk.dataset.rosterStudent,sessionNo=Number(chk.dataset.rosterSession),date=chk.dataset.rosterDate;
-   chk.disabled=true;
+  host.querySelectorAll('select[data-roster-en]').forEach(sel=>sel.onchange=async()=>{
+   const enrollmentId=sel.dataset.rosterEn,studentId=sel.dataset.rosterStudent,sessionNo=Number(sel.dataset.rosterSession),date=sel.dataset.rosterDate,code=sel.value;
+   sel.disabled=true;
    const existing=markMap.get(enrollmentId+'|'+sessionNo);
-   const result=chk.checked
-    ?await sb.from('student_attendance').upsert({enrollment_id:enrollmentId,student_id:studentId,class_id:classId,session_no:sessionNo,session_date:date,attendance_code:'X',paid_separately:false,amount:0,recorded_by:user.id},{onConflict:'enrollment_id,session_no'})
+   const result=code
+    ?await sb.from('student_attendance').upsert({enrollment_id:enrollmentId,student_id:studentId,class_id:classId,session_no:sessionNo,session_date:date,attendance_code:code,paid_separately:false,amount:0,recorded_by:user.id},{onConflict:'enrollment_id,session_no'})
     :await sb.from('student_attendance').delete().eq('id',existing?.id||'00000000-0000-0000-0000-000000000000');
-   if(result.error){alert('Không lưu được điểm danh: '+result.error.message);chk.checked=!chk.checked;chk.disabled=false;return}
+   if(result.error){alert('Không lưu được điểm danh: '+result.error.message);sel.disabled=false;return}
    await loadGroupRoster(classId,hostId,false);
   });
  }
