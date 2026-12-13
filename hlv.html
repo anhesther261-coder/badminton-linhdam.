@@ -134,6 +134,8 @@ td{line-height:1.55}
 </div>
 <div id="adminView" class="hidden">
 <div class="panel"><h2>Tổng quan toàn trung tâm</h2><div class="stats"><div class="stat"><span class="muted small">HLV đang hoạt động</span><b id="coachCount">0</b></div><div class="stat"><span class="muted small">Lớp đang hoạt động</span><b id="classCount">0</b></div><div class="stat"><span class="muted small">Ca đã xác nhận trong tháng</span><b id="adminCount">0</b></div></div></div>
+<div class="panel"><div class="topline"><div><h2>THEO DÕI HỌC VIÊN 1-1 TOÀN TRUNG TÂM</h2><p class="muted small">Danh sách tổng hợp của tất cả HLV · theo dõi số buổi đã học, số buổi còn lại và tình trạng từng khóa.</p></div><div class="row" style="align-items:end;gap:10px"><label style="min-width:190px;margin:0">Lọc theo HLV<select id="privateRosterCoachFilter"><option value="all">Tất cả HLV</option></select></label><button id="refreshPrivateRoster" class="secondary">Làm mới</button></div></div><div class="stats" style="margin-bottom:15px"><div class="stat"><span class="muted small">Đang học</span><b id="privateActiveCount">0</b></div><div class="stat"><span class="muted small">Học xong rồi</span><b id="privateCompletedCount">0</b></div><div class="stat"><span class="muted small">Tổng học viên</span><b id="privateTotalCount">0</b></div></div><div id="privateRoster" class="scroll"><p class="muted small">Đang tải danh mục...</p></div></div>
+
 <div class="panel"><h2>Danh sách lớp</h2><p class="muted small">Danh mục được sắp xếp theo cơ sở; lớp cuối tuần tại 918 và Đại Thanh là cùng một lớp kế thừa, dùng chung mã lớp.</p><div id="classDirectory"></div></div>
 <div class="panel"><h2>Thêm lịch lớp</h2><form id="classForm">
 <div class="row"><div><label>Tên lớp</label><input id="classTitle" required placeholder="Lớp cơ bản / Kèm riêng..."></div><div><label>Sân</label><input id="venue" required placeholder="Sân 32 Đại Từ"></div></div>
@@ -141,7 +143,6 @@ td{line-height:1.55}
 <div class="row"><div><label>Giờ bắt đầu</label><input id="startTime" type="time" required></div><div><label>Giờ kết thúc</label><input id="endTime" type="time" required></div></div>
 <label>Ghi chú</label><input id="notes" placeholder="Thông tin bổ sung (nếu có)"><button style="margin-top:14px">Lưu lịch lớp</button></form><div id="adminMsg" class="notice hidden"></div></div>
 <div class="panel"><div class="topline"><h2>Phân công HLV</h2><button id="refreshAdmin" class="secondary">Làm mới dữ liệu</button></div><p class="muted small">Chọn lớp và HLV để lịch xuất hiện trong tài khoản cá nhân.</p><form id="assignForm" class="row"><select id="assignClass" required></select><select id="assignCoach" required></select><button>Phân công</button></form><div id="assignments"></div></div>
-<div class="panel"><div class="topline"><div><h2>Danh mục học viên kèm riêng</h2><p class="muted small">Theo dõi từng học viên, HLV phụ trách và tiến độ gói buổi học.</p></div><button id="refreshPrivateRoster" class="secondary">Làm mới</button></div><div class="stats" style="margin-bottom:15px"><div class="stat"><span class="muted small">Đang học</span><b id="privateActiveCount">0</b></div><div class="stat"><span class="muted small">Học xong rồi</span><b id="privateCompletedCount">0</b></div><div class="stat"><span class="muted small">Tổng học viên</span><b id="privateTotalCount">0</b></div></div><div id="privateRoster" class="scroll"><p class="muted small">Đang tải danh mục...</p></div></div>
 <div class="panel admin-work-panel">
 <div class="topline"><div><h2>Bảng chấm công theo tháng</h2><p class="muted small">Theo dõi từng HLV theo ngày học cố định của từng lớp. Chỉ buổi đã được xác nhận mới tính công.</p></div><label style="min-width:170px;margin:0">Tháng xem<input id="adminMonth" type="month" style="margin-top:6px"></label></div>
 <div class="admin-filter-row"><label>Lọc lớp<select id="adminClassFilter"><option value="all">Tất cả lớp</option></select></label></div>
@@ -307,7 +308,36 @@ async function loadAdmin(){
  $('assignments').innerHTML=(ass||[]).map(a=>'<p class="small">• '+a.coach.full_name+' — '+a.classes.title+' ('+a.classes.venue+' · '+fmtTime(a.classes.start_time)+'–'+fmtTime(a.classes.end_time)+')</p>').join('')||'<p class="muted small">Chưa có phân công.</p>';
  await loadPrivateRoster()
 }
-async function loadPrivateRoster(){const host=$('privateRoster');const {data:lessons,error}=await sb.from('private_lessons').select('id,student_name,coach_id,venue,schedule_note,session_target,status,profiles(full_name)').order('created_at');if(error){host.innerHTML='<p class="notice error">'+error.message+'</p>';return}const ids=(lessons||[]).map(x=>x.id);let sessions=[];if(ids.length){const r=await sb.from('private_lesson_sessions').select('lesson_id,status').in('lesson_id',ids);if(r.error){host.innerHTML='<p class="notice error">'+r.error.message+'</p>';return}sessions=r.data||[]}const rows=(lessons||[]).map(l=>{const completed=sessions.filter(s=>s.lesson_id===l.id&&s.status==='completed').length;return {...l,completed,finished:l.status==='completed'}});$('privateActiveCount').textContent=rows.filter(x=>!x.finished).length;$('privateCompletedCount').textContent=rows.filter(x=>x.finished).length;$('privateTotalCount').textContent=rows.length;host.innerHTML=rows.length?'<table><thead><tr><th>Học viên</th><th>HLV phụ trách</th><th>Lịch học</th><th>Sân</th><th>Tiến độ</th><th>Trạng thái</th></tr></thead><tbody>'+rows.map(l=>'<tr><td><strong>'+l.student_name+'</strong></td><td>'+(l.profiles?.full_name||'Chưa phân công')+'</td><td>'+(l.schedule_note||'—')+'</td><td>'+(l.venue||'—')+'</td><td>'+l.completed+'/'+l.session_target+' buổi</td><td><span class="tag '+(l.finished?'':'planned')+'">'+(l.status==='completed'?'ĐÃ XONG KHÓA':l.status==='planned'?'CHƯA BẮT ĐẦU':'ĐANG HỌC')+'</span></td></tr>').join('')+'</tbody></table>':'<p class="muted small">Chưa có học viên kèm riêng.</p>'}
+let privateRosterCache=[];
+async function loadPrivateRoster(){
+ const host=$('privateRoster');
+ host.innerHTML='<p class="muted small">Đang tải danh sách học viên 1-1 toàn trung tâm...</p>';
+ const {data:lessons,error}=await sb.from('private_lessons').select('id,student_name,coach_id,venue,schedule_note,session_target,status,profiles(full_name)').order('created_at');
+ if(error){host.innerHTML='<p class="notice error">'+error.message+'</p>';return}
+ const ids=(lessons||[]).map(x=>x.id);
+ let sessions=[];
+ if(ids.length){const r=await sb.from('private_lesson_sessions').select('lesson_id,status,session_no,session_date').in('lesson_id',ids).order('session_no');if(r.error){host.innerHTML='<p class="notice error">'+r.error.message+'</p>';return}sessions=r.data||[]}
+ privateRosterCache=(lessons||[]).map(l=>{
+  const own=sessions.filter(s=>s.lesson_id===l.id);
+  const completed=own.filter(s=>s.status==='completed').length;
+  const target=Number(l.session_target||0);
+  return {...l,completed,remaining:Math.max(0,target-completed),finished:l.status==='completed',sessions:own};
+ });
+ const coachFilter=$('privateRosterCoachFilter');
+ const oldValue=coachFilter.value;
+ const coachMap=new Map(privateRosterCache.map(l=>[l.coach_id,l.profiles?.full_name||'Chưa phân công']));
+ coachFilter.innerHTML='<option value="all">Tất cả HLV</option>'+Array.from(coachMap,([id,name])=>'<option value="'+id+'">'+name+'</option>').join('');
+ if(coachMap.has(oldValue))coachFilter.value=oldValue;
+ const render=()=>{
+  const selected=coachFilter.value;
+  const rows=privateRosterCache.filter(l=>selected==='all'||l.coach_id===selected);
+  $('privateActiveCount').textContent=rows.filter(x=>!x.finished).length;
+  $('privateCompletedCount').textContent=rows.filter(x=>x.finished).length;
+  $('privateTotalCount').textContent=rows.length;
+  host.innerHTML=rows.length?'<table><thead><tr><th>Học viên</th><th>HLV phụ trách</th><th>Lịch học</th><th>Sân</th><th>Đã học / Tổng</th><th>Còn lại</th><th>Trạng thái</th></tr></thead><tbody>'+rows.map(l=>'<tr><td><strong>'+l.student_name+'</strong></td><td>'+(l.profiles?.full_name||'Chưa phân công')+'</td><td>'+(l.schedule_note||'—')+'</td><td>'+(l.venue||'—')+'</td><td><strong>'+l.completed+'/'+l.session_target+'</strong></td><td>'+l.remaining+' buổi</td><td><span class="tag '+(l.finished?'':'planned')+'">'+(l.status==='completed'?'ĐÃ XONG KHÓA':l.status==='planned'?'CHƯA BẮT ĐẦU':'ĐANG HỌC')+'</span></td></tr>').join('')+'</tbody></table>':'<p class="muted small">HLV này chưa có học viên kèm riêng được ghi nhận.</p>';
+ };
+ coachFilter.onchange=render;render();
+}
 $('refreshPrivateRoster').onclick=loadPrivateRoster;
 $('refreshAdmin').onclick=loadAdmin;$('adminMonth').value='2026-11';$('adminMonth').onchange=loadAdmin;$('adminClassFilter').onchange=renderAdminAttendance;$('payrollCoachFilter').onchange=renderPayroll;
 $('classForm').onsubmit=async e=>{e.preventDefault();const weekdays=Array.from($('weekdays').selectedOptions).map(o=>Number(o.value));const payload={title:$('classTitle').value.trim(),venue:$('venue').value.trim(),weekdays,start_time:$('startTime').value,end_time:$('endTime').value,starts_on:$('startsOn').value,status:$('classStatus').value,notes:$('notes').value.trim()};const {error}=await sb.from('classes').insert(payload);if(error){msg($('adminMsg'),error.message,'error');return}msg($('adminMsg'),'Đã lưu lịch lớp.','success');e.target.reset();await loadAdmin()};
