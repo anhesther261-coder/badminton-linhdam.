@@ -383,7 +383,7 @@ function lastDayOfMonth(month){const [y,m]=month.split('-').map(Number);return l
 function msg(el,text,type='notice'){el.textContent=text;el.className='notice '+type;el.classList.remove('hidden')}
 function localDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function monthValue(){return $('monthPick').value||localDate(new Date()).slice(0,7)}
-function datesFor(c,month){const [y,m]=month.split('-').map(Number);const first=new Date(y,m-1,1),last=new Date(y,m,0),out=[];for(let d=new Date(first);d<=last;d.setDate(d.getDate()+1)){if(c.weekdays.includes(d.getDay())&&localDate(d)>=c.starts_on&&(!c.ends_on||localDate(d)<=c.ends_on))out.push(localDate(d))}return out}
+function datesFor(c,month){if(c.id===MONTHLY_8_CLASS_ID)return monthlyEightSessions(c,month).map(x=>x.date);const [y,m]=month.split('-').map(Number);const first=new Date(y,m-1,1),last=new Date(y,m,0),out=[];for(let d=new Date(first);d<=last;d.setDate(d.getDate()+1)){if(c.weekdays.includes(d.getDay())&&localDate(d)>=c.starts_on&&(!c.ends_on||localDate(d)<=c.ends_on))out.push(localDate(d))}return out}
 function fmtDate(s){return new Date(s+'T00:00:00').toLocaleDateString('vi-VN',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}
 function fmtTime(t){return t?String(t).slice(0,5):'—'}function classTime(c){return c.notes&&c.notes.startsWith('HISTORICAL_IMPORT')?'Lịch sử · không lưu giờ':fmtTime(c.start_time)+'–'+fmtTime(c.end_time)}
 function venueForDate(c,date){if(c?.notes?.includes('MỘT LỚP XUYÊN SUỐT'))return date<'2026-09-01'?'Sân 918 Kim Giang':'Sân Đại Thanh';return c?.venue||'Chưa rõ sân'}
