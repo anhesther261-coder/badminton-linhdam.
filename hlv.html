@@ -3,13 +3,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<title>COACH-TTCL LINH ĐÀM</title>
+<title>Coach - Linh Đàm</title>
 <link rel="manifest" href="/manifest-hlv.webmanifest">
 <meta name="theme-color" content="#ffffff">
-<meta name="application-name" content="COACH-TTCL LINH ĐÀM">
+<meta name="application-name" content="Coach - Linh Đàm">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="COACH-TTCL LINH ĐÀM">
+<meta name="apple-mobile-web-app-title" content="Coach - Linh Đàm">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" sizes="180x180" href="/logo.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -301,23 +301,26 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 
 
 .pwa-install-btn{border:0!important;border-radius:999px!important;background:#e9bd4b!important;color:#173b26!important;padding:10px 14px!important;font-size:12px!important;font-weight:900!important;cursor:pointer}
-#pwaSplash{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;text-align:center;padding:26px;background:radial-gradient(circle at 50% 35%,#ffffff 0%,#f8fcf8 58%,#edf5ef 100%);color:#075d32;opacity:1;transition:opacity .55s ease}
-#pwaSplash.visible{display:flex;animation:splashIn .55s ease both}
-#pwaSplash.hide{opacity:0;pointer-events:none}
-@keyframes splashIn{from{opacity:0;transform:scale(1.015)}to{opacity:1;transform:scale(1)}}
-.pwa-splash-card{width:min(100%,370px);padding:34px 28px 30px;border:1px solid #e3eee5;border-radius:30px;background:rgba(255,255,255,.96);box-shadow:0 24px 70px rgba(13,76,37,.12)}
-.pwa-splash-brand{display:flex;align-items:center;justify-content:center;gap:7px;color:#75917c;font-size:10px;font-weight:900;letter-spacing:.19em;margin-bottom:18px}
-.pwa-splash-card img{width:190px;height:190px;object-fit:contain;background:#fff;border-radius:22px;padding:2px}
-.pwa-splash-card h2{color:#075d32;font-size:22px;letter-spacing:.025em;line-height:1.35;margin:17px 0 8px;font-weight:900}
-.pwa-splash-card p{font-size:11px;letter-spacing:.12em;color:#718477;font-weight:800;margin:0}
-.pwa-splash-rule{width:48px;height:4px;border-radius:9px;background:linear-gradient(90deg,#83bd43,#e7bf36,#ed6b35);margin:22px auto 0}
-.pwa-splash-loading{display:flex;justify-content:center;gap:6px;margin-top:19px}
+#pwaSplash{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:hidden;background:#063b2d url('/giai1.jpg') center center/cover no-repeat;color:#fff;opacity:1}
+#pwaSplash:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,35,28,.48),rgba(0,26,20,.64))}
+#pwaSplash.visible{display:flex;animation:splashReveal .55s ease both}
+#pwaSplash.hide{animation:splashSwipe .85s cubic-bezier(.76,0,.24,1) forwards;pointer-events:none}
+@keyframes splashReveal{from{opacity:0}to{opacity:1}}
+@keyframes splashSwipe{0%{transform:translateX(0);clip-path:inset(0 0 0 0);opacity:1}100%{transform:translateX(-105%);clip-path:inset(0 0 0 0);opacity:1}}
+.pwa-splash-card{position:relative;z-index:1;width:min(100%,380px);padding:34px 28px 30px;border:1px solid rgba(255,255,255,.48);border-radius:30px;background:rgba(255,255,255,.94);box-shadow:0 25px 80px rgba(0,0,0,.28);backdrop-filter:blur(12px);color:#075d32}
+.pwa-splash-brand{display:flex;align-items:center;justify-content:center;color:#718477;font-size:10px;font-weight:900;letter-spacing:.17em;margin-bottom:18px}
+.pwa-splash-logo-wrap{width:204px;height:204px;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;border-radius:28px;background:#fff;box-shadow:0 12px 34px rgba(0,0,0,.10);overflow:hidden}
+.pwa-splash-card img{width:100%;height:100%;object-fit:contain;padding:7px}
+.pwa-splash-card h2{color:#075d32;font-size:25px;letter-spacing:.015em;line-height:1.25;margin:10px 0 9px;font-weight:950}
+.pwa-splash-card p{font-size:11px;letter-spacing:.12em;color:#647b6b;font-weight:850;margin:0}
+.pwa-splash-rule{width:58px;height:4px;border-radius:9px;background:linear-gradient(90deg,#83bd43,#e7bf36,#ed6b35);margin:22px auto 0}
+.pwa-splash-loading{display:flex;justify-content:center;gap:6px;margin-top:18px}
 .pwa-splash-loading i{width:6px;height:6px;border-radius:50%;background:#0b7540;animation:splashPulse .9s infinite alternate}
 .pwa-splash-loading i:nth-child(2){animation-delay:.2s}.pwa-splash-loading i:nth-child(3){animation-delay:.4s}
 @keyframes splashPulse{to{opacity:.25;transform:translateY(-3px)}}
 @media(max-width:640px){header{flex-wrap:wrap}.pwa-install-btn{order:2}header>a:last-child{order:3}}
 </style></head><body>
-<div id="pwaSplash" aria-hidden="true"><div class="pwa-splash-card"><div class="pwa-splash-brand">LINH DAM BADMINTON CENTER</div><img src="/logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><h2>COACH-TTCL LINH ĐÀM</h2><p>ĐIỂM DANH · QUẢN LÝ LỊCH DẠY</p><div class="pwa-splash-rule"></div><div class="pwa-splash-loading" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
+<div id="pwaSplash" aria-hidden="true"><div class="pwa-splash-card"><div class="pwa-splash-brand">LINH DAM BADMINTON CENTER</div><div class="pwa-splash-logo-wrap"><img src="/logo.png" alt="Logo chính thức Trung tâm Cầu lông Linh Đàm"></div><h2>Coach - Linh Đàm</h2><p>ĐIỂM DANH · QUẢN LÝ LỊCH DẠY</p><div class="pwa-splash-rule"></div><div class="pwa-splash-loading" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
 <header><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span class="brand-copy"><strong>TRUNG TÂM CẦU LÔNG LINH ĐÀM</strong><small>LINH DAM BADMINTON CENTER</small></span></a><button type="button" id="pwaInstallBtn" class="pwa-install-btn" hidden>＋ Cài ứng dụng</button><a href="index.html">← Về trang chủ</a></header>
 <section class="portal-hero"><div class="portal-hero-inner"><div class="hero-copy"><span class="hero-kicker">TRUNG TÂM CẦU LÔNG LINH ĐÀM · LINH DAM BADMINTON CENTER</span><h1>Hệ thống quản lý đào tạo</h1><p>Quản lý lịch giảng dạy của đội ngũ huấn luyện viên.</p></div><div class="hero-gallery"><img class="hero-main-photo" src="giai1.jpg" alt="Hoạt động tập luyện tại Trung tâm Cầu lông Linh Đàm"><div class="hero-side-photos"><img src="giai3.jpg" alt="Học viên tại trung tâm"><img src="chuyensau5.jpg" alt="Hoạt động cầu lông của trung tâm"></div></div></div></section>
 <main class="wrap">
@@ -868,9 +871,9 @@ initClient();
  if(standalone){
   const splash=document.getElementById('pwaSplash');
   splash.classList.add('visible');
-  const hide=()=>setTimeout(()=>{splash.classList.add('hide');setTimeout(()=>splash.remove(),600)},1800);
+  const hide=()=>setTimeout(()=>{splash.classList.add('hide');setTimeout(()=>splash.remove(),600)},2600);
   if(document.readyState==='complete')hide();else window.addEventListener('load',hide,{once:true});
-  setTimeout(()=>{if(document.getElementById('pwaSplash')){splash.classList.add('hide');setTimeout(()=>splash.remove(),600)}},6500);
+  setTimeout(()=>{if(document.getElementById('pwaSplash')){splash.classList.add('hide');setTimeout(()=>splash.remove(),600)}},7000);
  }
 })();
 </script></body></html>
