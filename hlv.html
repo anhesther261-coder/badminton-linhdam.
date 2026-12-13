@@ -106,6 +106,23 @@ th{font-weight:800;line-height:1.45}
 td{line-height:1.55}
 @media(max-width:650px){body{font-size:13px}.panel{padding:18px}button{min-height:42px}#logout{padding:9px 13px}}
 
+
+/* SHARED 1-1 COURSE PROGRESS RING */
+.private-progress-summary{display:flex;align-items:center;gap:13px;margin:13px 0 8px}
+.private-progress-ring{--progress:0%;width:76px;height:76px;flex:0 0 76px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#0b7a43 var(--progress),#e7eee8 0);position:relative}
+.private-progress-ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff}
+.private-progress-ring-inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.private-progress-ring-inner strong{font-size:18px;color:#075d32;font-weight:900}
+.private-progress-ring-inner small{font-size:7px;letter-spacing:.04em;color:#718075;font-weight:800;margin-top:3px}
+.private-progress-stats{display:flex;flex-direction:column;gap:3px}
+.private-progress-stats>strong{font-size:14px;color:#173c27}
+.private-progress-stats>span{font-size:13px;color:#53665a}
+.private-progress-stats>small{font-size:10px;color:#829087}
+.private-progress-heading .private-progress-summary{margin:0;flex:0 0 auto}
+.private-progress-heading .private-progress-ring{width:68px;height:68px;flex-basis:68px}
+.private-progress-heading .private-progress-ring-inner strong{font-size:16px}
+@media(max-width:650px){.private-progress-heading{align-items:flex-start;flex-direction:column}.private-progress-heading .private-progress-summary{align-self:flex-start}}
+
 /* PRIVATE LESSON ATTENDANCE MATRIX */
 .private-progress-card{border:1px solid #e1ebe2;border-radius:15px;background:#fff;margin:13px 0;overflow:hidden}
 .private-progress-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;background:#f5faf5}
@@ -238,6 +255,10 @@ async function loadPrivateLessons(){
  filter.value=privateLessonsCache.some(l=>l.id===previous)?previous:'all';
  renderPrivateLessonRoster();
 }
+function privateProgressMarkup(done,total){
+ const target=Math.max(0,Number(total)||0),completed=Math.min(target,Math.max(0,Number(done)||0)),remaining=Math.max(0,target-completed),pct=target?Math.round(completed/target*100):0;
+ return '<div class="private-progress-summary"><div class="private-progress-ring" style="--progress:'+pct+'%"><div class="private-progress-ring-inner"><strong>'+pct+'%</strong><small>HOÀN THÀNH</small></div></div><div class="private-progress-stats"><strong>'+completed+' / '+target+' buổi</strong><span>Còn <b>'+remaining+'</b> buổi</span><small>'+ (remaining===0&&target>0?'Đã hoàn thành số buổi của khóa':'Tiến độ cập nhật theo các buổi đã xác nhận') +'</small></div></div>';
+}
 function privateStatusLabel(status){return status==='completed'?'Đã xong khóa':status==='planned'?'Chưa bắt đầu':'Đang học'}
 function renderPrivateLessonRoster(){
  const host=$('privateLessonCoach'),filter=$('privateLessonFilter').value;
@@ -246,7 +267,8 @@ function renderPrivateLessonRoster(){
   const ss=privateSessionsCache.filter(s=>s.lesson_id===l.id);
   const done=ss.filter(s=>s.status==='completed').length;
   const isOpen=privateExpandedId===l.id;
-  return '<div class="class"><div class="topline"><div><strong>'+l.student_name+'</strong><div class="muted small">'+(l.schedule_note||'Chưa có lịch')+' · '+(l.venue||'Chưa ghi sân')+'</div><span class="tag">'+done+'/'+l.session_target+' BUỔI ĐÃ HỌC</span></div><span class="tag '+(l.status==='completed'?'':'planned')+'">'+privateStatusLabel(l.status).toUpperCase()+'</span></div><div class="row" style="align-items:end;margin-top:12px"><div><label>Trạng thái khóa học</label><select data-lesson-status="'+l.id+'"><option value="active" '+(l.status==='active'?'selected':'')+'>Đang học</option><option value="completed" '+(l.status==='completed'?'selected':'')+'>Đã xong khóa</option><option value="planned" '+(l.status==='planned'?'selected':'')+'>Chưa bắt đầu</option></select></div><div><label>Ghi chú của HLV</label><input data-lesson-note="'+l.id+'" value="'+String(l.notes||'').replaceAll('&','&amp;').replaceAll('"','&quot;')+'" placeholder="VD: Học viên nghỉ, kết thúc khóa sớm..."></div><div style="flex:0 0 auto"><button class="secondary" data-save-lesson="'+l.id+'">Lưu trạng thái</button></div></div><div class="topline" style="margin-top:12px"><span class="muted small">Có thể đánh dấu “Đã xong khóa” dù chưa học đủ số buổi.</span><button class="secondary" data-open-sessions="'+l.id+'">'+(isOpen?'Đóng bảng buổi học':'Mở bảng buổi học')+'</button></div>'+(isOpen?'<p class="muted small">Cập nhật ngày và trạng thái từng buổi ở bên dưới.</p><div class="horizontal-scroll"><div class="session-strip">'+ss.map(s=>'<div class="lesson-session '+(s.status==='completed'?'done':'')+'"><div class="day">BUỔI '+s.session_no+'</div><label><input type="checkbox" data-done="'+s.id+'" '+(s.status==='completed'?'checked':'')+'> Đã dạy</label><input type="date" data-date="'+s.id+'" value="'+(s.session_date||'')+'"><select data-status="'+s.id+'" style="font-size:11px;padding:7px;margin-top:7px"><option value="pending" '+(s.status==='pending'?'selected':'')+'>Chưa học</option><option value="completed" '+(s.status==='completed'?'selected':'')+'>Đã dạy</option><option value="cancelled" '+(s.status==='cancelled'?'selected':'')+'>Hủy buổi</option></select><button class="secondary" data-save-session="'+s.id+'">Lưu buổi</button></div>').join('')+'</div></div>':'')+'</div>';
+  const target=Number(l.session_target||0),remaining=Math.max(0,target-done);
+  return '<div class="class"><div class="topline"><div><strong>'+l.student_name+'</strong><div class="muted small">'+(l.schedule_note||'Chưa có lịch')+' · '+(l.venue||'Chưa ghi sân')+'</div></div><span class="tag '+(l.status==='completed'?'':'planned')+'">'+privateStatusLabel(l.status).toUpperCase()+'</span></div>'+privateProgressMarkup(done,target)+'<div class="muted small" style="margin-top:5px">Còn '+remaining+' buổi cần hoàn thành</div><div class="row" style="align-items:end;margin-top:12px"><div><label>Trạng thái khóa học</label><select data-lesson-status="'+l.id+'"><option value="active" '+(l.status==='active'?'selected':'')+'>Đang học</option><option value="completed" '+(l.status==='completed'?'selected':'')+'>Đã xong khóa</option><option value="planned" '+(l.status==='planned'?'selected':'')+'>Chưa bắt đầu</option></select></div><div><label>Ghi chú của HLV</label><input data-lesson-note="'+l.id+'" value="'+String(l.notes||'').replaceAll('&','&amp;').replaceAll('"','&quot;')+'" placeholder="VD: Học viên nghỉ, kết thúc khóa sớm..."></div><div style="flex:0 0 auto"><button class="secondary" data-save-lesson="'+l.id+'">Lưu trạng thái</button></div></div><div class="topline" style="margin-top:12px"><span class="muted small">Có thể đánh dấu “Đã xong khóa” dù chưa học đủ số buổi.</span><button class="secondary" data-open-sessions="'+l.id+'">'+(isOpen?'Đóng bảng buổi học':'Mở bảng buổi học')+'</button></div>'+(isOpen?'<p class="muted small">Cập nhật ngày và trạng thái từng buổi ở bên dưới.</p><div class="horizontal-scroll"><div class="session-strip">'+ss.map(s=>'<div class="lesson-session '+(s.status==='completed'?'done':'')+'"><div class="day">BUỔI '+s.session_no+'</div><label><input type="checkbox" data-done="'+s.id+'" '+(s.status==='completed'?'checked':'')+'> Đã dạy</label><input type="date" data-date="'+s.id+'" value="'+(s.session_date||'')+'"><select data-status="'+s.id+'" style="font-size:11px;padding:7px;margin-top:7px"><option value="pending" '+(s.status==='pending'?'selected':'')+'>Chưa học</option><option value="completed" '+(s.status==='completed'?'selected':'')+'>Đã dạy</option><option value="cancelled" '+(s.status==='cancelled'?'selected':'')+'>Hủy buổi</option></select><button class="secondary" data-save-session="'+s.id+'">Lưu buổi</button></div>').join('')+'</div></div>':'')+'</div>';
  }).join('');
  host.querySelectorAll('[data-open-sessions]').forEach(btn=>btn.onclick=()=>{privateExpandedId=privateExpandedId===btn.dataset.openSessions?null:btn.dataset.openSessions;renderPrivateLessonRoster()});
  host.querySelectorAll('[data-save-lesson]').forEach(btn=>btn.onclick=async()=>{const id=btn.dataset.saveLesson,status=host.querySelector('[data-lesson-status="'+id+'"]').value,notes=host.querySelector('[data-lesson-note="'+id+'"]').value.trim();btn.disabled=true;const {error}=await sb.from('private_lessons').update({status,notes}).eq('id',id).eq('coach_id',user.id);if(error){alert(error.message);btn.disabled=false;return}await loadPrivateLessons()});
@@ -351,7 +373,7 @@ async function loadPrivateRoster(){
    const sessions=[...l.sessions].sort((a,b)=>a.session_no-b.session_no);
    const headers=sessions.map(s=>'<th>'+ (s.session_date?Number(s.session_date.slice(8))+'/'+Number(s.session_date.slice(5,7)):'Buổi '+s.session_no) +'</th>').join('');
    const marks=sessions.map(s=>'<td class="'+(s.status==='completed'?'private-mark':'private-empty')+'">'+(s.status==='completed'?'x':'&nbsp;')+'</td>').join('');
-   return '<section class="private-progress-card"><div class="private-progress-heading"><div><strong>'+l.student_name+'</strong><div class="muted small">'+(l.schedule_note||'Chưa có lịch')+' · '+(l.venue||'Chưa ghi sân')+' · '+(l.profiles?.full_name||'Chưa phân công')+'</div></div><span class="tag">'+l.completed+'/'+l.session_target+' BUỔI</span></div><div class="scroll"><table class="private-progress-table"><thead><tr><th>HỌC VIÊN</th>'+headers+'</tr></thead><tbody><tr><th>'+l.student_name+'</th>'+marks+'</tr></tbody></table></div></section>';
+   return '<section class="private-progress-card"><div class="private-progress-heading"><div><strong>'+l.student_name+'</strong><div class="muted small">'+(l.schedule_note||'Chưa có lịch')+' · '+(l.venue||'Chưa ghi sân')+' · '+(l.profiles?.full_name||'Chưa phân công')+'</div></div>'+privateProgressMarkup(l.completed,l.session_target)+'</div><div class="scroll"><table class="private-progress-table"><thead><tr><th>HỌC VIÊN</th>'+headers+'</tr></thead><tbody><tr><th>'+l.student_name+'</th>'+marks+'</tr></tbody></table></div></section>';
   }).join(''):'<p class="muted small">HLV này chưa có học viên kèm riêng được ghi nhận.</p>';
  };
  coachFilter.onchange=render;render();
