@@ -124,7 +124,7 @@ td{line-height:1.55}
 @media(max-width:650px){.private-progress-heading{align-items:flex-start;flex-direction:column}.private-progress-heading .private-progress-summary{align-self:flex-start}}
 
 /* PRIVATE LESSON ATTENDANCE MATRIX */
-.private-progress-card{border:1px solid #e1ebe2;border-radius:15px;background:#fff;margin:13px 0;overflow:hidden}
+.coach-message-card{border:1px solid #e2eadf;border-radius:16px;background:linear-gradient(135deg,#f8fbf7,#eef6ef);padding:18px 20px;margin-bottom:18px}.coach-message-card h2{margin:0 0 7px}.coach-message-card .message-body{white-space:pre-wrap;font-size:14px;line-height:1.8;color:#294b35}.coach-message-card .message-meta{font-size:10px;color:#7c8b80;margin-top:9px}.admin-message-row{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:#fbfdfb}.admin-message-row strong{color:var(--g)}.admin-message-row textarea{width:100%;min-height:88px;resize:vertical;padding:11px 12px;border:1px solid #dce6dd;border-radius:11px;font:inherit;line-height:1.6}.admin-message-row .row{margin-top:8px;justify-content:space-between}.private-progress-card{border:1px solid #e1ebe2;border-radius:15px;background:#fff;margin:13px 0;overflow:hidden}
 .private-progress-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;background:#f5faf5}
 .private-progress-heading strong{font-size:14px;color:var(--g)}
 .private-progress-heading .muted{margin-top:3px}
@@ -159,14 +159,14 @@ td{line-height:1.55}
 <div class="panel topline"><div><h1 id="welcome">Xin chào</h1><p class="muted" id="roleText">Cổng quản lý lịch dạy</p></div><button id="logout" class="secondary">Đăng xuất</button></div>
 <div id="coachView" class="hidden">
 <div class="panel"><div class="topline"><div><h2>Lịch dạy của tôi</h2><p class="muted small">Chỉ hiển thị các lớp ADMIN đã phân công cho tài khoản này.</p></div><input id="monthPick" type="month" style="max-width:190px"></div><label for="coachClassSelect">Chọn lớp đang phụ trách</label><select id="coachClassSelect" class="class-picker"></select><div id="coachClasses"></div></div>
-<div class="panel"><h2>Tổng hợp công dạy</h2><div class="stats"><div class="stat"><span class="muted small">Số ca đã xác nhận</span><b id="monthCount">0</b></div><div class="stat"><span class="muted small">Tháng đang xem</span><b id="monthLabel">—</b></div></div><div id="coachHistory" class="scroll"></div></div>
+<div class="panel coach-message-card" id="coachAdminMessagePanel"><h2>💬 LỜI NHẮN TỪ ADMIN ĐẾN BẠN</h2><div id="coachAdminMessageText" class="message-body">Chưa có lời nhắn từ Admin.</div><div id="coachAdminMessageMeta" class="message-meta"></div></div><div class="panel"><h2>Tổng hợp công dạy</h2><div class="stats"><div class="stat"><span class="muted small">Số ca đã xác nhận</span><b id="monthCount">0</b></div><div class="stat"><span class="muted small">Tháng đang xem</span><b id="monthLabel">—</b></div></div><div id="coachHistory" class="scroll"></div></div>
 <div class="panel"><div class="topline"><div><h2>ĐIỂM DANH & TIẾN TRÌNH HỌC VIÊN 1-1</h2><p class="muted small">Thầy chọn học viên, mở bảng buổi học, cập nhật ngày học và đánh dấu đã dạy sau mỗi buổi.</p></div><button id="togglePrivateRoster" class="secondary">Mở điểm danh 1-1</button></div><div id="privateLessonRosterWrap" class="hidden"><label for="privateLessonFilter">Lọc lớp / học viên</label><select id="privateLessonFilter" class="class-picker"><option value="all">Tất cả học viên được phân công</option></select><div id="privateLessonCoach"></div></div></div>
 </div>
 <div id="adminView" class="hidden">
 <div class="panel"><h2>Tổng quan toàn trung tâm</h2><div class="stats"><div class="stat"><span class="muted small">HLV đang hoạt động</span><b id="coachCount">0</b></div><div class="stat"><span class="muted small">Lớp đang hoạt động</span><b id="classCount">0</b></div><div class="stat"><span class="muted small">Ca đã xác nhận trong tháng</span><b id="adminCount">0</b></div></div></div>
 <div class="panel"><div class="topline"><div><h2>THEO DÕI HỌC VIÊN 1-1 TOÀN TRUNG TÂM</h2><p class="muted small">Theo dõi theo từng học viên và từng ngày học. Có dấu x là đã học; ô trống là chưa học hoặc chưa xác nhận.</p></div><div class="row" style="align-items:end;gap:10px"><label style="min-width:190px;margin:0">Lọc theo HLV<select id="privateRosterCoachFilter"><option value="all">Tất cả HLV</option></select></label><button id="refreshPrivateRoster" class="secondary">Làm mới</button></div></div><div class="stats" style="margin-bottom:15px"><div class="stat"><span class="muted small">Đang học</span><b id="privateActiveCount">0</b></div><div class="stat"><span class="muted small">Học xong rồi</span><b id="privateCompletedCount">0</b></div><div class="stat"><span class="muted small">Tổng học viên</span><b id="privateTotalCount">0</b></div></div><p class="muted small" style="margin:0 0 10px">Quy ước: <strong style="color:#08713d">x</strong> = đã học · ô trống = chưa học / chưa xác nhận.</p><div id="privateRoster"><p class="muted small">Đang tải danh mục...</p></div></div>
 
-<div class="panel"><h2>Danh sách lớp</h2><p class="muted small">Danh mục được sắp xếp theo cơ sở; lớp cuối tuần tại 918 và Đại Thanh là cùng một lớp kế thừa, dùng chung mã lớp.</p><div id="classDirectory"></div></div>
+<div class="panel"><h2>💬 LỜI NHẮN TỪ ADMIN ĐẾN TỪNG HLV</h2><p class="muted small">Mỗi HLV chỉ nhìn thấy lời nhắn dành riêng cho mình. Admin có thể chỉnh sửa và lưu bất cứ lúc nào.</p><div id="adminCoachMessages"><p class="muted small">Đang tải lời nhắn...</p></div></div><div class="panel"><h2>Danh sách lớp</h2><p class="muted small">Danh mục được sắp xếp theo cơ sở; lớp cuối tuần tại 918 và Đại Thanh là cùng một lớp kế thừa, dùng chung mã lớp.</p><div id="classDirectory"></div></div>
 <div class="panel"><h2>Thêm lịch giảng dạy</h2><p class="muted small">Chọn loại hình trước khi nhập. Lớp nhóm cơ bản và lớp 1-1 được lưu ở hai danh mục riêng để không gộp công và lương.</p><form id="classForm">
 <label>Loại hình giảng dạy</label><select id="classType"><option value="group_basic">Lớp theo nhóm cơ bản</option><option value="private_1_1">Lớp 1-1 (kèm riêng)</option></select>
 <div id="groupClassFields">
@@ -222,7 +222,7 @@ $('saveConfig').onclick=()=>{const url=$('sbUrl').value.trim(),key=$('sbKey').va
 
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginMsg').classList.add('hidden');const {error}=await sb.auth.signInWithPassword({email:$('username').value.trim().toLowerCase()+'@accounts.linhdam.invalid',password:$('password').value});if(error){msg($('loginMsg'),error.message,'error');return}await loadProfile()};
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
-async function loadProfile(){const {data:{user:u}}=await sb.auth.getUser();user=u;if(!user)return;const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error||!p||!p.active){msg($('loginMsg'),error?.message||'Tài khoản chưa được kích hoạt.','error');await sb.auth.signOut();return}profile=p;$('config').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent=p.role==='admin'?'Xin chào, Quản trị viên Bảo Bình!':'Xin chào, '+p.full_name+'!';$('roleText').textContent=p.role==='admin'?'Quản trị viên toàn hệ thống':'Tài khoản huấn luyện viên';if(p.role==='admin'){ $('adminView').classList.remove('hidden');await loadAdmin()}else{$('coachView').classList.remove('hidden');$('monthPick').value=localDate(new Date()).slice(0,7);await loadCoach();await loadPrivateLessons()}}
+async function loadProfile(){const {data:{user:u}}=await sb.auth.getUser();user=u;if(!user)return;const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error||!p||!p.active){msg($('loginMsg'),error?.message||'Tài khoản chưa được kích hoạt.','error');await sb.auth.signOut();return}profile=p;$('config').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent=p.role==='admin'?'Xin chào, Quản trị viên Bảo Bình!':'Xin chào, '+p.full_name+'!';$('roleText').textContent=p.role==='admin'?'Quản trị viên toàn hệ thống':'Tài khoản huấn luyện viên';if(p.role==='admin'){ $('adminView').classList.remove('hidden');await loadAdmin()}else{$('coachView').classList.remove('hidden');$('monthPick').value=localDate(new Date()).slice(0,7);await loadCoach();await loadPrivateLessons();await loadCoachAdminMessage()}}
 let coachClassesCache=[];
 async function loadCoach(){
  const month=monthValue();$('monthLabel').textContent=month;
@@ -295,6 +295,31 @@ $('monthPick').onchange=loadCoach;
 const COACH_PAY_RATES={'Thầy Hiếu':300000,'Thầy Hùng':250000,'Thầy Bách':200000,'Thầy Nghĩa':200000,'Thầy Lâm':350000};
 const COACH_TITLES={'Thầy Hiếu':'HLV','Thầy Hùng':'HLV','Thầy Bách':'HLV','Thầy Nghĩa':'HLV','Thầy Lâm':'HLV Trưởng'};
 let adminCoaches=[],adminClasses=[];
+function escapeMessageHtml(value){return String(value||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")}
+async function loadCoachAdminMessage(){
+ const {data,error}=await sb.from('coach_admin_messages').select('message,updated_at').eq('coach_id',user.id).maybeSingle();
+ if(error){$('coachAdminMessageText').textContent='Chưa thể tải lời nhắn: '+error.message;return}
+ $('coachAdminMessageText').textContent=(data?.message||'').trim()||'Hiện tại Admin chưa có lời nhắn dành riêng cho bạn.';
+ $('coachAdminMessageMeta').textContent=data?.updated_at?'Cập nhật lần cuối: '+new Date(data.updated_at).toLocaleString('vi-VN'):'';
+}
+async function loadAdminCoachMessages(){
+ const host=$('adminCoachMessages');if(!host)return;
+ const {data,error}=await sb.from('coach_admin_messages').select('coach_id,message,updated_at');
+ if(error){host.innerHTML='<p class="notice error">'+escapeMessageHtml(error.message)+'</p>';return}
+ const byCoach=new Map((data||[]).map(x=>[x.coach_id,x]));
+ host.innerHTML=adminCoaches.map(coach=>{
+  const item=byCoach.get(coach.id);
+  return '<div class="admin-message-row"><div class="topline"><strong>'+escapeMessageHtml(coach.full_name)+'</strong><span class="tag">'+escapeMessageHtml(COACH_TITLES[coach.full_name]||'HLV')+'</span></div><label>Lời nhắn riêng dành cho '+escapeMessageHtml(coach.full_name)+'</label><textarea data-coach-message="'+coach.id+'" placeholder="Nhập lời nhắn từ Admin...">'+escapeMessageHtml(item?.message||'')+'</textarea><div class="row"><span class="muted small">'+(item?.updated_at?'Cập nhật: '+new Date(item.updated_at).toLocaleString('vi-VN'):'Chưa có lời nhắn')+'</span><button data-save-coach-message="'+coach.id+'">Lưu lời nhắn</button></div></div>';
+ }).join('')||'<p class="muted small">Chưa có HLV đang hoạt động.</p>';
+ host.querySelectorAll('[data-save-coach-message]').forEach(btn=>btn.onclick=async()=>{
+  const coachId=btn.dataset.saveCoachMessage,message=host.querySelector('[data-coach-message="'+coachId+'"]').value.trim();
+  btn.disabled=true;
+  const {error}=await sb.from('coach_admin_messages').upsert({coach_id:coachId,message,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:'coach_id'});
+  if(error){alert('Không lưu được lời nhắn: '+error.message);btn.disabled=false;return}
+  await loadAdminCoachMessages();
+ });
+}
+
 function moneyVnd(n){return new Intl.NumberFormat('vi-VN').format(n)+' ₫'}
 function monthDatesForClass(cls,month){
  const [y,m]=month.split('-').map(Number),days=[],weekdays=cls.weekdays||[];
@@ -354,7 +379,7 @@ async function loadAdmin(){
  const oldCoach=$('payrollCoachFilter').value;
  $('payrollCoachFilter').innerHTML='<option value="all">Tất cả HLV</option>'+adminCoaches.map(c=>'<option value="'+c.id+'">'+c.full_name+'</option>').join('');
  if(adminCoaches.some(c=>c.id===oldCoach))$('payrollCoachFilter').value=oldCoach;
- renderAdminAttendance();renderPayroll();
+ renderAdminAttendance();renderPayroll();await loadAdminCoachMessages();
  const {data:ass}=await sb.from('coach_assignments').select('id,classes(title,venue),profiles(full_name)').order('created_at');
  $('assignments').innerHTML=(ass||[]).map(a=>'<p class="small">• '+a.coach.full_name+' — '+a.classes.title+' ('+a.classes.venue+' · '+fmtTime(a.classes.start_time)+'–'+fmtTime(a.classes.end_time)+')</p>').join('')||'<p class="muted small">Chưa có phân công.</p>';
  await loadPrivateRoster()
