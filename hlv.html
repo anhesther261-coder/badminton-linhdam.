@@ -159,6 +159,33 @@ td{line-height:1.55}
 .pay-input{width:92px;min-width:76px;padding:6px!important;font-size:11px!important}
 .roster-status-select{width:54px;min-width:54px;min-height:34px;padding:5px 4px;border-radius:8px;text-align:center;font-size:12px;font-weight:900;background:#fff}.roster-status-select.is-present{background:#e1f3e6;border-color:#8bc99a;color:#126b30}.roster-status-select.is-trial{background:#fff1bf;border-color:#e6bd45;color:#805d0c}.roster-status-select.is-absent{background:#fff0ed;border-color:#e7b5ad;color:#a33b2e}.matrix-table .att-trial{background:#fff1bf;color:#805d0c;font-weight:900}.matrix-table .att-absent{background:#fff0ed;color:#a33b2e;font-weight:900}
 .tiny-save{display:block;padding:5px 8px!important;font-size:10px!important;margin-top:4px}
+
+/* ADMIN WORKSPACE NAVIGATION */
+.admin-accountbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 20px;margin:0 0 14px;background:#fff;border:1px solid #e1ebe2;border-radius:18px;box-shadow:0 8px 24px #173c1c09}
+.admin-account-identity{display:flex;align-items:center;gap:13px;min-width:0}
+.admin-account-identity strong,.admin-account-identity small{display:block}
+.admin-account-identity strong{color:#075d32;font-size:15px;font-weight:900}
+.admin-account-identity small{font-size:9px;letter-spacing:.08em;color:#7a897e;margin-top:3px;font-weight:800}
+.admin-avatar-wrap{width:58px;height:58px;border-radius:50%;background:#e9f3eb;border:2px solid #d7e8d9;display:grid;place-items:center;overflow:hidden;flex:0 0 58px;color:#075d32;font-weight:900;font-size:18px}
+.admin-avatar{width:100%;height:100%;object-fit:cover}
+.admin-avatar-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.admin-avatar-actions button{min-height:38px;padding:8px 12px;font-size:12px}
+.admin-tabs{display:flex;gap:8px;overflow-x:auto;padding:5px 2px 13px;margin:0 0 7px;scrollbar-width:thin}
+.admin-tab{flex:0 0 auto;min-height:42px;padding:10px 15px;border:1px solid #dce8de;background:#fff;color:#45614d;box-shadow:none;border-radius:12px;font-size:12px;font-weight:800}
+.admin-tab:hover{background:#f2f8f2;box-shadow:none}
+.admin-tab.active{background:linear-gradient(135deg,#075d32,#0b7a43);color:#fff;border-color:#075d32;box-shadow:0 5px 13px #075d3220}
+.admin-tab-panel{display:none}
+.admin-tab-panel.active{display:block}
+.admin-tab-panel>.panel{margin-bottom:16px}
+.admin-facility-group{border:1px solid #e2ebe3;border-radius:15px;padding:14px;margin:13px 0;background:#fbfdfb}
+.admin-facility-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}
+.admin-facility-heading strong{color:#075d32;font-size:14px}
+.admin-class-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #edf2ed}
+.admin-class-item:first-of-type{border-top:0}
+.admin-class-item strong{display:block;font-size:13px}
+.admin-class-item small{display:block;color:#718075;margin-top:3px;font-size:11px}
+.admin-class-item button{flex:0 0 auto;padding:8px 11px;min-height:36px;font-size:11px}
+@media(max-width:650px){.admin-accountbar{align-items:flex-start;flex-direction:column;padding:15px}.admin-avatar-actions{width:100%}.admin-avatar-actions button{flex:1}.admin-class-item{align-items:flex-start;flex-direction:column}.admin-class-item button{width:100%}}
 </style></head><body>
 <header><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span class="brand-copy"><strong>TRUNG TÂM CẦU LÔNG LINH ĐÀM</strong><small>LINH DAM BADMINTON CENTER</small></span></a><a href="index.html">← Về trang chủ</a></header>
 <section class="portal-hero"><div class="portal-hero-inner"><div class="hero-copy"><span class="hero-kicker">TRUNG TÂM CẦU LÔNG LINH ĐÀM · LINH DAM BADMINTON CENTER</span><h1>Hệ thống quản lý đào tạo</h1><p>Quản lý lịch giảng dạy của đội ngũ huấn luyện viên.</p></div><div class="hero-gallery"><img class="hero-main-photo" src="giai1.jpg" alt="Hoạt động tập luyện tại Trung tâm Cầu lông Linh Đàm"><div class="hero-side-photos"><img src="giai3.jpg" alt="Học viên tại trung tâm"><img src="chuyensau5.jpg" alt="Hoạt động cầu lông của trung tâm"></div></div></div></section>
@@ -187,6 +214,17 @@ td{line-height:1.55}
 <div class="panel"><div class="topline"><div><h2>ĐIỂM DANH & TIẾN TRÌNH HỌC VIÊN 1-1</h2><p class="muted small">Thầy chọn học viên, mở bảng buổi học, cập nhật ngày học và đánh dấu đã dạy sau mỗi buổi.</p></div><button id="togglePrivateRoster" class="secondary">Mở điểm danh 1-1</button></div><div id="privateLessonRosterWrap" class="hidden"><label for="privateLessonFilter">Lọc lớp / học viên</label><select id="privateLessonFilter" class="class-picker"><option value="all">Tất cả học viên được phân công</option></select><div id="privateLessonCoach"></div></div></div>
 </div>
 <div id="adminView" class="hidden">
+<div class="admin-accountbar">
+ <div class="admin-account-identity"><div class="admin-avatar-wrap"><img id="adminAvatarImage" class="admin-avatar hidden" alt="Ảnh đại diện quản trị viên"><span id="adminAvatarFallback">QT</span></div><div><strong id="adminProfileName">Quản trị viên Bảo Bình</strong><small>HỒ SƠ QUẢN TRỊ · TRUNG TÂM CẦU LÔNG LINH ĐÀM</small></div></div>
+ <div class="admin-avatar-actions"><input id="adminAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="adminAvatarChoose" class="secondary" type="button">＋ Cập nhật ảnh đại diện</button><span id="adminAvatarStatus" class="muted small"></span></div>
+</div>
+<nav class="admin-tabs" aria-label="Điều hướng quản trị">
+ <button type="button" class="admin-tab active" data-admin-tab="overview">Tổng quan</button>
+ <button type="button" class="admin-tab" data-admin-tab="messages">Lời nhắn HLV</button>
+ <button type="button" class="admin-tab" data-admin-tab="centers">Cơ sở & lớp học</button>
+ <button type="button" class="admin-tab" data-admin-tab="private">Theo dõi lịch 1-1</button>
+ <button type="button" class="admin-tab" data-admin-tab="payroll">Chấm công & bảng lương</button>
+</nav>
 <div class="panel"><h2>Tổng quan toàn trung tâm</h2><div class="stats"><div class="stat"><span class="muted small">HLV đang hoạt động</span><b id="coachCount">0</b></div><div class="stat"><span class="muted small">Lớp đang hoạt động</span><b id="classCount">0</b></div><div class="stat"><span class="muted small">Ca đã xác nhận trong tháng</span><b id="adminCount">0</b></div></div></div>
 <div class="panel"><div class="topline"><div><h2>THEO DÕI HỌC VIÊN 1-1 TOÀN TRUNG TÂM</h2><p class="muted small">Theo dõi theo từng học viên và từng ngày học. Có dấu x là đã học; ô trống là chưa học hoặc chưa xác nhận.</p></div><div class="row" style="align-items:end;gap:10px"><label style="min-width:190px;margin:0">Lọc theo HLV<select id="privateRosterCoachFilter"><option value="all">Tất cả HLV</option></select></label><button id="refreshPrivateRoster" class="secondary">Làm mới</button></div></div><div class="stats" style="margin-bottom:15px"><div class="stat"><span class="muted small">Đang học</span><b id="privateActiveCount">0</b></div><div class="stat"><span class="muted small">Học xong rồi</span><b id="privateCompletedCount">0</b></div><div class="stat"><span class="muted small">Tổng học viên</span><b id="privateTotalCount">0</b></div></div><p class="muted small" style="margin:0 0 10px">Quy ước: <strong style="color:#08713d">x</strong> = đã học · ô trống = chưa học / chưa xác nhận.</p><div id="privateRoster"><p class="muted small">Đang tải danh mục...</p></div></div>
 
@@ -459,7 +497,14 @@ function shortDay(iso){const d=new Date(iso+'T12:00:00');return ['CN','T2','T3',
 function classGroupName(c,month){if(c.status==='planned')return 'Các cơ sở dự kiến triển khai';if(c.notes?.includes('MỘT LỚP XUYÊN SUỐT'))return (month||'2026-11')<'2026-09'?'Cơ sở cũ · Sân 918 Kim Giang':'Cơ sở hiện tại · Sân Đại Thanh';const venue=(c.venue||'').toLowerCase();if(venue.includes('918'))return 'Cơ sở cũ · Sân 918 Kim Giang';if(venue.includes('đại thanh'))return 'Cơ sở hiện tại · Sân cầu lông Đại Thanh';return c.active?'Cơ sở đang hoạt động · '+(c.venue||'Chưa rõ sân'):'Cơ sở cũ · '+(c.venue||'Chưa rõ sân')}
 function sortClassesForAdmin(list,month){return [...list].sort((a,b)=>{const rank=c=>{const g=classGroupName(c,month);return g.includes('Cơ sở cũ')?0:g.includes('Cơ sở hiện tại')?1:2};return rank(a)-rank(b)||(a.title||'').localeCompare(b.title||'')||(a.start_time||'').localeCompare(b.start_time||'')})}
 function groupedClassOptions(list,includeStatus=true,month){const groups=new Map();sortClassesForAdmin(list,month).forEach(c=>{const key=classGroupName(c,month);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(c)});return [...groups].map(([name,items])=>'<optgroup label="'+name+'">'+items.map(c=>'<option value="'+c.id+'">'+classTitleForMonth(c,month)+' · '+venueForMonth(c,month)+' · '+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+(includeStatus?' · '+(c.status==='planned'?'Dự kiến':(!c.active?'Lịch sử':'Đang hoạt động')):'')+'</option>').join('')+'</optgroup>').join('')}
-function renderClassDirectory(){const host=$('classDirectory');if(!host)return;const summer=adminClasses.find(c=>(c.venue||'').includes('918')&&(c.weekdays||[]).length===3),weekend=adminClasses.find(c=>c.notes?.includes('MỘT LỚP XUYÊN SUỐT')),planned=adminClasses.filter(c=>c.status==='planned');const item=(title,venue,time,note='')=>'<div class="class"><strong>'+title+'</strong><div class="muted small">'+venue+' · '+time+'</div>'+(note?'<p class="muted small" style="margin:7px 0 0">'+note+'</p>':'')+'</div>';host.innerHTML='<section><h3 style="color:var(--g);font-size:15px;margin:18px 0 8px">1. Cơ sở cũ – Sân 918 Kim Giang</h3>'+(summer?item('Lớp hè T2/4/6','Sân 918 Kim Giang','08h00–10h00'):item('Lớp hè T2/4/6','Sân 918 Kim Giang','08h00–10h00','Lịch lớp hè đã kết thúc.'))+(weekend?item('Lớp cầu lông thứ 7/CN','Sân 918 Kim Giang','15h30–17h30','Lớp lịch sử trước khi chuyển sân; dùng chung mã lớp với lớp tại Sân Đại Thanh.'):item('Lớp cầu lông thứ 7/CN','Sân 918 Kim Giang','15h30–17h30'))+'</section><section><h3 style="color:var(--g);font-size:15px;margin:18px 0 8px">2. Cơ sở hiện tại – Sân Đại Thanh</h3>'+(weekend?item('Lớp cầu lông thứ 7/CN','Sân Đại Thanh','15h30–17h30','Kế thừa lớp tại Sân 918 Kim Giang – không tạo mã lớp mới.'):item('Lớp cầu lông thứ 7/CN','Sân Đại Thanh','15h30–17h30'))+'</section><section><h3 style="color:var(--g);font-size:15px;margin:18px 0 8px">3. Các cơ sở dự kiến triển khai</h3>'+planned.map(c=>item(c.title,c.venue,fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+' · T7/CN')).join('')+'</section>'}
+function renderClassDirectory(){
+ const host=$('classDirectory');if(!host)return;
+ const groups=new Map();
+ adminClasses.forEach(c=>{const key=(c.venue||'Chưa xác định cơ sở').trim();if(!groups.has(key))groups.set(key,[]);groups.get(key).push(c)});
+ const sorted=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'vi'));
+ host.innerHTML=sorted.map(([venue,classes])=>'<section class="admin-facility-group"><div class="admin-facility-heading"><strong>'+escapeMessageHtml(venue)+'</strong><span class="tag">'+classes.length+' lớp</span></div>'+classes.sort((a,b)=>(a.title||'').localeCompare(b.title||'')).map(c=>'<div class="admin-class-item"><div><strong>'+escapeMessageHtml(c.title)+'</strong><small>'+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+' · '+(c.status==='planned'?'Dự kiến':(!c.active?'Lớp lịch sử':'Đang hoạt động'))+' · '+(c.weekdays||[]).map(d=>['CN','T2','T3','T4','T5','T6','T7'][Number(d)]).join('/')+'</small></div><button type="button" class="secondary" data-open-class-roster="'+c.id+'">Mở bảng điểm danh</button></div>').join('')+'</section>').join('')||'<p class="muted small">Chưa có lớp học. Dùng mục Thêm lịch giảng dạy bên dưới để tạo lớp đầu tiên.</p>';
+ host.querySelectorAll('[data-open-class-roster]').forEach(btn=>btn.onclick=async()=>{const select=$('adminGroupClassSelect');select.value=btn.dataset.openClassRoster;await loadAdminGroupRoster();$('adminGroupRoster').scrollIntoView({behavior:'smooth',block:'start'})});
+}
 function renderAdminAttendance(){
  const host=$('adminAttendance'),month=$('adminMonth').value||'2026-11',filter=$('adminClassFilter').value||'all';
  const selected=sortClassesForAdmin(adminClasses.filter(c=>(filter==='all'||c.id===filter)&&monthDatesForClass(c,month).length>0),month);
@@ -484,7 +529,56 @@ function renderPayroll(){
  $('payrollSummary').innerHTML='<div class="stat"><span class="muted small">Tổng số buổi</span><b>'+visible.reduce((s,r)=>s+r.count,0)+'</b></div><div class="stat"><span class="muted small">Tổng tiền công</span><b>'+moneyVnd(visible.reduce((s,r)=>s+r.total,0))+'</b></div><div class="stat"><span class="muted small">Số HLV</span><b>'+visible.length+'</b></div>';
  $('payrollTable').innerHTML='<table><thead><tr><th>STT</th><th>Họ tên HLV</th><th>Chức vụ</th><th>Buổi</th><th>Mức công/buổi</th><th>Thành tiền</th></tr></thead><tbody>'+visible.map((r,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+r.coach.full_name+'</strong></td><td>'+(COACH_TITLES[r.coach.full_name]||'HLV')+'</td><td>'+r.count+'</td><td>'+moneyVnd(r.rate)+'</td><td><strong>'+moneyVnd(r.total)+'</strong></td></tr>').join('')+'</tbody></table>';
 }
+function organizeAdminWorkspace(){
+ const root=$('adminView');if(root.dataset.organized==='yes')return;
+ const nodes=[...root.querySelectorAll(':scope > .panel')];
+ const tabs=[
+  {id:'overview',match:'#coachCount'},
+  {id:'messages',match:'#adminCoachMessages'},
+  {id:'centers',match:'#classDirectory'},
+  {id:'private',match:'#privateRoster'},
+  {id:'payroll',match:'#adminAttendance'}
+ ];
+ const sections=tabs.map(t=>{const section=document.createElement('section');section.className='admin-tab-panel'+(t.id==='overview'?' active':'');section.dataset.adminPanel=t.id;root.appendChild(section);return {...t,section}});
+ nodes.forEach(panel=>{
+  const target=sections.find(t=>panel.querySelector(t.match))||sections[0];
+  if(panel.querySelector('#classForm')||panel.querySelector('#assignForm')||panel.querySelector('#adminGroupRoster')){const center=sections.find(t=>t.id==='centers');center.section.appendChild(panel)}
+  else target.section.appendChild(panel);
+ });
+ root.dataset.organized='yes';
+ root.querySelectorAll('[data-admin-tab]').forEach(btn=>btn.onclick=()=>setAdminTab(btn.dataset.adminTab));
+}
+function setAdminTab(id){
+ $('adminView').querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===id));
+ $('adminView').querySelectorAll('[data-admin-panel]').forEach(p=>p.classList.toggle('active',p.dataset.adminPanel===id));
+}
+function initAdminAvatar(){
+ const img=$('adminAvatarImage'),fallback=$('adminAvatarFallback'),file=$('adminAvatarFile'),status=$('adminAvatarStatus');
+ $('adminProfileName').textContent=profile?.full_name||'Quản trị viên';
+ const render=()=>{
+  if(profile?.avatar_url){img.src=profile.avatar_url;img.classList.remove('hidden');fallback.classList.add('hidden')}
+  else{img.removeAttribute('src');img.classList.add('hidden');fallback.classList.remove('hidden')}
+ };
+ render();
+ $('adminAvatarChoose').onclick=()=>file.click();
+ file.onchange=async()=>{
+  const chosen=file.files?.[0];if(!chosen)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(chosen.type)){alert('Chỉ hỗ trợ ảnh JPG, PNG hoặc WEBP.');file.value='';return}
+  if(chosen.size>5*1024*1024){alert('Ảnh đại diện tối đa 5 MB.');file.value='';return}
+  status.textContent='Đang tải ảnh lên...';$('adminAvatarChoose').disabled=true;
+  const ext=chosen.type==='image/png'?'png':chosen.type==='image/webp'?'webp':'jpg';
+  const path=user.id+'/avatar.'+ext;
+  const {error:uploadError}=await sb.storage.from('admin-avatars').upload(path,chosen,{upsert:true,contentType:chosen.type,cacheControl:'3600'});
+  if(uploadError){status.textContent='';alert('Không tải được ảnh: '+uploadError.message);$('adminAvatarChoose').disabled=false;file.value='';return}
+  const {data:{publicUrl}}=sb.storage.from('admin-avatars').getPublicUrl(path);
+  const avatarUrl=publicUrl+'?v='+Date.now();
+  const {error:updateError}=await sb.from('profiles').update({avatar_url:avatarUrl}).eq('id',user.id);
+  if(updateError){status.textContent='';alert('Ảnh đã tải lên nhưng chưa lưu được hồ sơ: '+updateError.message);$('adminAvatarChoose').disabled=false;file.value='';return}
+  profile.avatar_url=avatarUrl;render();status.textContent='Đã cập nhật ảnh đại diện.';$('adminAvatarChoose').disabled=false;file.value='';
+ };
+}
 async function loadAdmin(){
+ organizeAdminWorkspace();initAdminAvatar();
  const month=$('adminMonth').value||'2026-11';
  const [{data:coaches,error:coachErr},{data:classes,error:classErr},{data:attendance,error:attErr},{data:privateVenues,error:privateVenueErr}]=await Promise.all([
   sb.from('profiles').select('*').eq('role','coach').eq('active',true).order('full_name'),
@@ -564,5 +658,6 @@ $('assignForm').onsubmit=async e=>{e.preventDefault();const {error}=await sb.fro
 function downloadCsv(rows,name){const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
 $('exportCsv').onclick=()=>{const rows=[['HLV','Ngày','Thứ','Lớp','Sân','Giờ'],...adminRows.map(a=>[a.coach.full_name,a.session_date,shortDay(a.session_date),a.classes.title,venueForDate(a.classes,a.session_date),classTime(a.classes)])];downloadCsv(rows,'cham-cong-hlv-'+$('adminMonth').value+'.csv')};
 $('exportPayroll').onclick=()=>{const rows=getPayrollRows().filter(r=>$('payrollCoachFilter').value==='all'||r.coach.id===$('payrollCoachFilter').value);const data=[['Tháng','HLV','Chức vụ','Số buổi','Mức công/buổi','Tổng tiền'],...rows.map(r=>[$('adminMonth').value,r.coach.full_name,COACH_TITLES[r.coach.full_name]||'HLV',r.count,r.rate,r.total])];const suffix=rows.length===1?rows[0].coach.full_name.replaceAll(' ','-'):'toan-trung-tam';downloadCsv(data,'bang-luong-'+$('adminMonth').value+'-'+suffix+'.csv')};
+$('adminView').querySelectorAll('[data-admin-tab]').forEach(btn=>btn.addEventListener('click',()=>setAdminTab(btn.dataset.adminTab)));
 initClient();
 </script></body></html>
