@@ -141,7 +141,7 @@ td{line-height:1.55}
 #groupRoster .matrix-table{font-size:12px}
 #groupRoster .matrix-table th{position:sticky;top:0;z-index:1}
 
-.roster-help{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:8px 0 12px;color:#52675a;font-size:12px}
+.roster-admin-stats{margin:10px 0 14px}.roster-help{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:8px 0 12px;color:#52675a;font-size:12px}
 .roster-help p{margin:0}
 .trial-legend{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700}
 .trial-legend i{width:12px;height:12px;border-radius:3px;background:#ffe28a;border:1px solid #e6bd45;display:inline-block}
@@ -279,7 +279,7 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
  const markMap=new Map((marks||[]).map(m=>[m.enrollment_id+'|'+m.session_no,m]));
  const sessionHeaders=dates.map((date,i)=>{
   const attendance=attendanceByDate.get(date),trialLabel='Buổi học thử đầu tiên';
-  return '<th title="'+(attendance?'HLV dạy: '+profileName(attendance.coach_id):'Lịch dự kiến')+'">B'+(i+1)+'<small>'+fmtDate(date).replace(/^[^,]+,\\s*/,'')+'</small>'+(attendance?'<small>'+escapeMessageHtml(profileName(attendance.coach_id).replace('Thầy ',''))+'</small>':'')+'</th>';
+  return '<th title="'+(attendance?'HLV dạy: '+profileName(attendance.coach_id):'Lịch dự kiến')+'">B'+(i+1)+'<small>'+fmtDate(date).replace(/^[^,]+,\s*/,'')+'</small>'+(attendance?'<small>'+escapeMessageHtml(profileName(attendance.coach_id).replace('Thầy ',''))+'</small>':'')+'</th>';
  }).join('');
  const studentRows=(enrollments||[]).map((en,i)=>{
   const student=en.students||{},phone=student.parent_phone||student.phone||'—';
@@ -298,8 +298,11 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
  const trialHint='<span class="trial-legend"><i></i> Ô vàng: buổi học thử đầu tiên của học viên</span>';
  const addForm=readOnly?'<form class="roster-add-form" id="addStudent-'+hostId+'"><input name="student_name" required placeholder="Họ tên học viên mới"><input name="parent_name" placeholder="Tên phụ huynh"><input name="parent_phone" placeholder="SĐT phụ huynh"><button type="submit">＋ Thêm học viên</button></form>':'<form class="roster-add-form" id="addStudent-'+hostId+'"><input name="student_name" required placeholder="Họ tên học viên mới"><input name="parent_name" placeholder="Tên phụ huynh"><input name="parent_phone" placeholder="SĐT phụ huynh"><button type="submit">＋ Thêm học viên</button></form>';
  const financeHeaders=isAdmin?'<th>GÓI (BUỔI)</th><th>ĐÃ HỌC</th><th>CÒN BUỔI</th><th>HỌC PHÍ</th><th>ĐÃ THU</th><th>CÒN THIẾU</th>':'';
+ const totalTuition=(enrollments||[]).reduce((sum,en)=>sum+(Number(en.package_price)||0),0);
+ const totalPaid=(enrollments||[]).reduce((sum,en)=>sum+(Number(en.paid_amount)||0),0);
+ const adminSummary=isAdmin?'<div class="stats roster-admin-stats"><div class="stat"><span class="muted small">Học viên</span><b>'+(enrollments||[]).length+'</b></div><div class="stat"><span class="muted small">Tổng học phí</span><b>'+totalTuition.toLocaleString('vi-VN')+'đ</b></div><div class="stat"><span class="muted small">Đã thu</span><b>'+totalPaid.toLocaleString('vi-VN')+'đ</b></div><div class="stat"><span class="muted small">Còn phải thu</span><b>'+Math.max(0,totalTuition-totalPaid).toLocaleString('vi-VN')+'đ</b></div></div>':'';
  const help=isAdmin?'Admin theo dõi gói học, học phí và số tiền đã thu. Ô vàng là buổi học thử đầu tiên; cột HLV ở tiêu đề cho biết người dạy buổi đó.':'HLV chỉ cần tích X khi học viên có mặt. Ô vàng = buổi học thử đầu tiên của học viên; ô trắng = chưa ghi nhận.';
- host.innerHTML='<div class="roster-help"><p>'+help+'</p>'+trialHint+'</div>'+addForm+'<div class="scroll"><table class="matrix-table roster-matrix" style="min-width:max-content"><thead><tr><th>STT</th><th>HỌ TÊN</th><th>SĐT PHỤ HUYNH</th>'+sessionHeaders+financeHeaders+'</tr></thead><tbody>'+(studentRows||'<tr><td colspan="'+(3+dates.length+(isAdmin?6:0))+'" class="muted">Chưa có học viên đăng ký lớp này.</td></tr>')+'</tbody></table></div>';
+ host.innerHTML=adminSummary+'<div class="roster-help"><p>'+help+'</p>'+trialHint+'</div>'+addForm+'<div class="scroll"><table class="matrix-table roster-matrix" style="min-width:max-content"><thead><tr><th>STT</th><th>HỌ TÊN</th><th>SĐT PHỤ HUYNH</th>'+sessionHeaders+financeHeaders+'</tr></thead><tbody>'+(studentRows||'<tr><td colspan="'+(3+dates.length+(isAdmin?6:0))+'" class="muted">Chưa có học viên đăng ký lớp này.</td></tr>')+'</tbody></table></div>';
  const addFormEl=$('addStudent-'+hostId);
  if(addFormEl)addFormEl.onsubmit=async ev=>{
   ev.preventDefault();const fd=new FormData(addFormEl),name=String(fd.get('student_name')||'').trim();
