@@ -288,6 +288,8 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
   const cells=dates.map((date,j)=>{
    const m=markMap.get(en.id+'|'+(j+1)),isTrial=date===trialDate;
    const cls=isTrial?'trial-cell ':'';
+   const isBeforeStart=date<trialDate;
+   if(isBeforeStart)return '<td class="att-empty">—</td>';
    const statusLabel=m?(m.attendance_code==='TRIAL'?'Thử':m.attendance_code==='N'?'N':'X'):'—';
    if(isAdmin)return '<td class="'+cls+(m?(m.attendance_code==='N'?'att-absent':m.attendance_code==='TRIAL'?'att-trial':'att-mark'):'att-empty')+'" title="'+(m?'Cập nhật bởi '+profileName(m.recorded_by):'Chưa ghi nhận')+'">'+statusLabel+(m?'<small style="display:block;font-size:9px;color:#607568">'+escapeMessageHtml(profileName(m.recorded_by).replace('Thầy ',''))+'</small>':'')+'</td>';
    return '<td class="'+cls+'"><select class="roster-status-select '+(m?(m.attendance_code==='N'?'is-absent':m.attendance_code==='TRIAL'?'is-trial':'is-present'):'')+'" data-roster-en="'+en.id+'" data-roster-student="'+en.student_id+'" data-roster-session="'+(j+1)+'" data-roster-date="'+date+'" aria-label="Điểm danh buổi '+(j+1)+'"><option value="">—</option>'+(isTrial?'<option value="TRIAL" '+(m?.attendance_code==='TRIAL'?'selected':'')+'>Thử</option><option value="X" '+(m?.attendance_code==='X'?'selected':'')+'>X</option>':'<option value="X" '+(m?.attendance_code==='X'?'selected':'')+'>X</option><option value="N" '+(m?.attendance_code==='N'?'selected':'')+'>N</option>')+'</select>'+(isTrial?'<small class="trial-note">BUỔI ĐẦU</small>':'')+(m?'<small title="Ghi nhận bởi '+profileName(m.recorded_by)+'" class="recorder-name">'+escapeMessageHtml(profileName(m.recorded_by).replace('Thầy ',''))+'</small>':'')+'</td>';
