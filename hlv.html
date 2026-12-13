@@ -137,6 +137,8 @@ function monthValue(){return $('monthPick').value||localDate(new Date()).slice(0
 function datesFor(c,month){const [y,m]=month.split('-').map(Number);const first=new Date(y,m-1,1),last=new Date(y,m,0),out=[];for(let d=new Date(first);d<=last;d.setDate(d.getDate()+1)){if(c.weekdays.includes(d.getDay())&&localDate(d)>=c.starts_on&&(!c.ends_on||localDate(d)<=c.ends_on))out.push(localDate(d))}return out}
 function fmtDate(s){return new Date(s+'T00:00:00').toLocaleDateString('vi-VN',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}
 function fmtTime(t){return t?String(t).slice(0,5):'—'}function classTime(c){return c.notes&&c.notes.startsWith('HISTORICAL_IMPORT')?'Lịch sử · không lưu giờ':fmtTime(c.start_time)+'–'+fmtTime(c.end_time)}
+function venueForDate(c,date){if(c?.notes?.includes('MỘT LỚP XUYÊN SUỐT'))return date<'2026-09-01'?'Sân 918 Kim Giang':'Sân Đại Thanh';return c?.venue||'Chưa rõ sân'}
+function venueForMonth(c,month){return venueForDate(c,(month||'2026-11')+'-01')}
 function initClient(){let c=JSON.parse(localStorage.getItem(cfgKey)||'null');if(!c){c={url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY};localStorage.setItem(cfgKey,JSON.stringify(c))}$('sbUrl').value=c.url;$('sbKey').value=c.key;sb=window.supabase.createClient(c.url,c.key);$('config').classList.add('hidden');$('login').classList.remove('hidden');sb.auth.getSession().then(({data})=>{if(data.session)loadProfile()})}
 $('saveConfig').onclick=()=>{const url=$('sbUrl').value.trim(),key=$('sbKey').value.trim();if(!url.startsWith('https://')||!key){alert('Vui lòng nhập đúng Project URL và anon/public key.');return}localStorage.setItem(cfgKey,JSON.stringify({url,key}));initClient()};
 $('changeConfig').onclick=()=>{localStorage.removeItem(cfgKey);location.reload()};
@@ -149,17 +151,17 @@ async function loadCoach(){
  const {data:as,error}=await sb.from('coach_assignments').select('class_id, classes(*)').eq('coach_id',user.id);
  if(error){$('coachClasses').textContent=error.message;return}
  const classes=(as||[]).map(a=>a.classes).filter(Boolean).sort((a,b)=>(a.starts_on||'').localeCompare(b.starts_on||''));coachClassesCache=classes;
- const {data:att}=await sb.from('attendance').select('*,classes(title,venue,start_time,end_time)').eq('coach_id',user.id).gte('session_date',month+'-01').lte('session_date',lastDayOfMonth(month)).order('session_date');
+ const {data:att}=await sb.from('attendance').select('*,classes(title,venue,start_time,end_time,notes)').eq('coach_id',user.id).gte('session_date',month+'-01').lte('session_date',lastDayOfMonth(month)).order('session_date');
  const confirmed=new Set((att||[]).map(a=>a.class_id+'|'+a.session_date));
  $('monthCount').textContent=(att||[]).length;
- $('coachHistory').innerHTML=(att||[]).length?'<table><thead><tr><th>Ngày</th><th>Lớp</th><th>Giờ</th><th>Trạng thái</th></tr></thead><tbody>'+(att||[]).map(a=>'<tr><td>'+fmtDate(a.session_date)+'</td><td>'+a.classes.title+' · '+a.classes.venue+'</td><td>'+classTime(a.classes)+'</td><td>Đã xác nhận</td></tr>').join('')+'</tbody></table>':'<p class="muted small">Chưa có ca nào được xác nhận trong tháng.</p>';
+ $('coachHistory').innerHTML=(att||[]).length?'<table><thead><tr><th>Ngày</th><th>Lớp</th><th>Giờ</th><th>Trạng thái</th></tr></thead><tbody>'+(att||[]).map(a=>'<tr><td>'+fmtDate(a.session_date)+'</td><td>'+a.classes.title+' · '+venueForDate(a.classes,a.session_date)+'</td><td>'+classTime(a.classes)+'</td><td>Đã xác nhận</td></tr>').join('')+'</tbody></table>':'<p class="muted small">Chưa có ca nào được xác nhận trong tháng.</p>';
  const picker=$('coachClassSelect');
- picker.innerHTML=classes.map(c=>'<option value="'+c.id+'">'+c.title+' · '+c.venue+' · '+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+(c.status==='planned'?' · DỰ KIẾN':(!c.active?' · LỊCH SỬ':''))+'</option>').join('');
+ picker.innerHTML=classes.map(c=>'<option value="'+c.id+'">'+c.title+' · '+venueForMonth(c,month)+' · '+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+(c.status==='planned'?' · DỰ KIẾN':(!c.active?' · LỊCH SỬ':''))+'</option>').join('');
  if(!classes.length){picker.innerHTML='<option value="">Chưa có lớp được phân công</option>';$('coachClasses').innerHTML='<p class="muted">ADMIN chưa phân công lớp nhóm cho bạn.</p>';return}
  const render=()=>{
   const c=classes.find(x=>x.id===picker.value)||classes[0];
   const dates=datesFor(c,month);
-  $('coachClasses').innerHTML='<div class="topline"><div><strong>'+c.title+'</strong><div class="muted small">'+c.venue+' · '+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+' · '+dates.length+' buổi trong tháng</div></div><span class="tag '+(c.status==='planned'?'planned':'')+'">'+(c.status==='planned'?'DỰ KIẾN – CHƯA TÍNH CÔNG':(!c.active?'LỚP LỊCH SỬ':'LỚP CHÍNH THỨC'))+'</span></div><div class="session-strip">'+dates.map(date=>{
+  $('coachClasses').innerHTML='<div class="topline"><div><strong>'+c.title+'</strong><div class="muted small">'+venueForMonth(c,month)+' · '+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+' · '+dates.length+' buổi trong tháng</div></div><span class="tag '+(c.status==='planned'?'planned':'')+'">'+(c.status==='planned'?'DỰ KIẾN – CHƯA TÍNH CÔNG':(!c.active?'LỚP LỊCH SỬ':'LỚP CHÍNH THỨC'))+'</span></div><div class="session-strip">'+dates.map(date=>{
    const done=confirmed.has(c.id+'|'+date);
    return '<div class="session-cell '+(done?'done':'')+'"><div class="day">'+fmtDate(date)+'</div><div class="small">'+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+'</div><div class="state">'+(c.status==='planned'?'Lịch dự kiến':(done?'✓ Đã xác nhận':'Chưa xác nhận'))+'</div><button '+(done||c.status==='planned'?'disabled':'')+' data-class="'+c.id+'" data-date="'+date+'">'+(c.status==='planned'?'Chưa mở công':(done?'Đã tích ✓':'TÍCH XÁC NHẬN'))+'</button></div>'
   }).join('')+'</div>';
@@ -230,7 +232,7 @@ function renderAdminAttendance(){
    return '<tr><td class="num">'+(adminCoaches.indexOf(coach)+1)+'</td><td><strong>'+coach.full_name+'</strong></td><td>'+ (COACH_TITLES[coach.full_name]||'HLV')+'</td>'+cells+'<td class="att-total">'+hits.length+'</td></tr>'
   }).join('');
   const headers=dates.map(d=>'<th><span>'+Number(d.slice(8))+'/'+Number(d.slice(5,7))+'</span><small>'+shortDay(d)+'</small></th>').join('');
-  return '<section class="admin-class-table"><div class="admin-class-heading"><div><strong>'+cls.title+'</strong><small>'+cls.venue+' · '+classTime(cls)+'</small></div><span>'+dates.length+' buổi theo lịch</span></div><div class="scroll"><table class="matrix-table"><thead><tr><th>STT</th><th>HỌ TÊN HLV</th><th>CHỨC VỤ</th>'+headers+'<th>TỔNG</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>'
+  return '<section class="admin-class-table"><div class="admin-class-heading"><div><strong>'+cls.title+'</strong><small>'+venueForMonth(cls,month)+' · '+classTime(cls)+'</small></div><span>'+dates.length+' buổi theo lịch</span></div><div class="scroll"><table class="matrix-table"><thead><tr><th>STT</th><th>HỌ TÊN HLV</th><th>CHỨC VỤ</th>'+headers+'<th>TỔNG</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>'
  }).join('');
 }
 function getPayrollRows(){
@@ -273,7 +275,7 @@ $('refreshAdmin').onclick=loadAdmin;$('adminMonth').value='2026-11';$('adminMont
 $('classForm').onsubmit=async e=>{e.preventDefault();const weekdays=Array.from($('weekdays').selectedOptions).map(o=>Number(o.value));const payload={title:$('classTitle').value.trim(),venue:$('venue').value.trim(),weekdays,start_time:$('startTime').value,end_time:$('endTime').value,starts_on:$('startsOn').value,status:$('classStatus').value,notes:$('notes').value.trim()};const {error}=await sb.from('classes').insert(payload);if(error){msg($('adminMsg'),error.message,'error');return}msg($('adminMsg'),'Đã lưu lịch lớp.','success');e.target.reset();await loadAdmin()};
 $('assignForm').onsubmit=async e=>{e.preventDefault();const {error}=await sb.from('coach_assignments').insert({class_id:$('assignClass').value,coach_id:$('assignCoach').value});if(error){alert(error.code==='23505'?'HLV đã được phân công lớp này.':error.message);return}await loadAdmin()};
 function downloadCsv(rows,name){const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
-$('exportCsv').onclick=()=>{const rows=[['HLV','Ngày','Thứ','Lớp','Sân','Giờ'],...adminRows.map(a=>[a.profiles.full_name,a.session_date,shortDay(a.session_date),a.classes.title,a.classes.venue,classTime(a.classes)])];downloadCsv(rows,'cham-cong-hlv-'+$('adminMonth').value+'.csv')};
+$('exportCsv').onclick=()=>{const rows=[['HLV','Ngày','Thứ','Lớp','Sân','Giờ'],...adminRows.map(a=>[a.coach.full_name,a.session_date,shortDay(a.session_date),a.classes.title,venueForDate(a.classes,a.session_date),classTime(a.classes)])];downloadCsv(rows,'cham-cong-hlv-'+$('adminMonth').value+'.csv')};
 $('exportPayroll').onclick=()=>{const rows=getPayrollRows().filter(r=>$('payrollCoachFilter').value==='all'||r.coach.id===$('payrollCoachFilter').value);const data=[['Tháng','HLV','Chức vụ','Số buổi','Mức công/buổi','Tổng tiền'],...rows.map(r=>[$('adminMonth').value,r.coach.full_name,COACH_TITLES[r.coach.full_name]||'HLV',r.count,r.rate,r.total])];const suffix=rows.length===1?rows[0].coach.full_name.replaceAll(' ','-'):'toan-trung-tam';downloadCsv(data,'bang-luong-'+$('adminMonth').value+'-'+suffix+'.csv')};
 initClient();
 </script></body></html>
