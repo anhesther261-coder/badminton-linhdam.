@@ -1,15 +1,15 @@
 {
   "id": "/hlv.html",
-  "name": "Cổng HLV Linh Đàm",
-  "short_name": "Cổng HLV",
-  "description": "Ứng dụng điểm danh và quản lý lịch dạy của Trung tâm Cầu lông Linh Đàm.",
+  "name": "COACH-TTCL LINH ĐÀM",
+  "short_name": "COACH-TTCL LINH ĐÀM",
+  "description": "Cổng điểm danh và quản lý lịch dạy COACH-TTCL LINH ĐÀM.",
   "lang": "vi-VN",
   "start_url": "/hlv.html?source=homescreen",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#075d32",
-  "theme_color": "#075d32",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "/pwa-icon.svg",
