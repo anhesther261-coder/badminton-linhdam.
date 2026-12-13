@@ -256,7 +256,7 @@ async function loadAdmin(){
  adminCoaches=coaches||[];adminRows=attendance||[];
  const classesWithHistory=new Set(adminRows.map(a=>a.class_id));
  adminClasses=(classes||[]).filter(c=>(c.weekdays||[]).length>0);
- $('coachCount').textContent=adminCoaches.length;$('classCount').textContent=(classes||[]).filter(c=>c.active).length;$('adminCount').textContent=adminRows.length;
+ $('coachCount').textContent=adminCoaches.length;$('classCount').textContent=(classes||[]).filter(c=>c.active&&c.status==='official').length;$('adminCount').textContent=adminRows.length;
  $('assignCoach').innerHTML=adminCoaches.map(c=>'<option value="'+c.id+'">'+c.full_name+'</option>').join('');
  $('assignClass').innerHTML=groupedClassOptions(adminClasses,true,month);
  const oldClass=$('adminClassFilter').value;
@@ -267,7 +267,7 @@ async function loadAdmin(){
  if(adminCoaches.some(c=>c.id===oldCoach))$('payrollCoachFilter').value=oldCoach;
  renderAdminAttendance();renderPayroll();
  const {data:ass}=await sb.from('coach_assignments').select('id,classes(title,venue),profiles(full_name)').order('created_at');
- $('assignments').innerHTML=(ass||[]).map(a=>'<p class="small">• '+a.coach.full_name+' — '+a.classes.title+' ('+a.classes.venue+')</p>').join('')||'<p class="muted small">Chưa có phân công.</p>';
+ $('assignments').innerHTML=(ass||[]).map(a=>'<p class="small">• '+a.coach.full_name+' — '+a.classes.title+' ('+a.classes.venue+' · '+fmtTime(a.classes.start_time)+'–'+fmtTime(a.classes.end_time)+')</p>').join('')||'<p class="muted small">Chưa có phân công.</p>';
  await loadPrivateRoster()
 }
 async function loadPrivateRoster(){const host=$('privateRoster');const {data:lessons,error}=await sb.from('private_lessons').select('id,student_name,coach_id,venue,schedule_note,session_target,status,profiles(full_name)').order('created_at');if(error){host.innerHTML='<p class="notice error">'+error.message+'</p>';return}const ids=(lessons||[]).map(x=>x.id);let sessions=[];if(ids.length){const r=await sb.from('private_lesson_sessions').select('lesson_id,status').in('lesson_id',ids);if(r.error){host.innerHTML='<p class="notice error">'+r.error.message+'</p>';return}sessions=r.data||[]}const rows=(lessons||[]).map(l=>{const completed=sessions.filter(s=>s.lesson_id===l.id&&s.status==='completed').length;return {...l,completed,finished:l.status==='completed'}});$('privateActiveCount').textContent=rows.filter(x=>!x.finished).length;$('privateCompletedCount').textContent=rows.filter(x=>x.finished).length;$('privateTotalCount').textContent=rows.length;host.innerHTML=rows.length?'<table><thead><tr><th>Học viên</th><th>HLV phụ trách</th><th>Lịch học</th><th>Sân</th><th>Tiến độ</th><th>Trạng thái</th></tr></thead><tbody>'+rows.map(l=>'<tr><td><strong>'+l.student_name+'</strong></td><td>'+(l.profiles?.full_name||'Chưa phân công')+'</td><td>'+(l.schedule_note||'—')+'</td><td>'+(l.venue||'—')+'</td><td>'+l.completed+'/'+l.session_target+' buổi</td><td><span class="tag '+(l.finished?'':'planned')+'">'+(l.status==='completed'?'ĐÃ XONG KHÓA':l.status==='planned'?'CHƯA BẮT ĐẦU':'ĐANG HỌC')+'</span></td></tr>').join('')+'</tbody></table>':'<p class="muted small">Chưa có học viên kèm riêng.</p>'}
