@@ -1,8 +1,8 @@
 {
   "id": "/hlv.html",
-  "name": "COACH-TTCL LINH ĐÀM",
-  "short_name": "COACH-TTCL LINH ĐÀM",
-  "description": "Cổng điểm danh và quản lý lịch dạy COACH-TTCL LINH ĐÀM.",
+  "name": "Coach - Linh Đàm",
+  "short_name": "Coach - Linh Đàm",
+  "description": "Cổng điểm danh và quản lý lịch dạy Trung tâm Cầu lông Linh Đàm.",
   "lang": "vi-VN",
   "start_url": "/hlv.html?source=homescreen",
   "scope": "/",
