@@ -537,7 +537,7 @@ function organizeAdminWorkspace(){
   {id:'messages',match:'#adminCoachMessages'},
   {id:'centers',match:'#classDirectory'},
   {id:'private',match:'#privateRoster'},
-  {id:'payroll',match:'#adminAttendance'}
+  {id:'payroll',match:'#adminAttendance, #payrollTable'}
  ];
  const sections=tabs.map(t=>{const section=document.createElement('section');section.className='admin-tab-panel'+(t.id==='overview'?' active':'');section.dataset.adminPanel=t.id;root.appendChild(section);return {...t,section}});
  nodes.forEach(panel=>{
@@ -554,7 +554,7 @@ function setAdminTab(id){
 }
 function initAdminAvatar(){
  const img=$('adminAvatarImage'),fallback=$('adminAvatarFallback'),file=$('adminAvatarFile'),status=$('adminAvatarStatus');
- $('adminProfileName').textContent=profile?.full_name||'Quản trị viên';
+ $('adminProfileName').textContent='Quản trị viên Bảo Bình';
  const render=()=>{
   if(profile?.avatar_url){img.src=profile.avatar_url;img.classList.remove('hidden');fallback.classList.add('hidden')}
   else{img.removeAttribute('src');img.classList.add('hidden');fallback.classList.remove('hidden')}
