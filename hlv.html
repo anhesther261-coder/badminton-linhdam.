@@ -293,7 +293,7 @@ $('togglePrivateRoster').onclick=()=>{const wrap=$('privateLessonRosterWrap'),op
 
 $('monthPick').onchange=loadCoach;
 const COACH_PAY_RATES={'Thầy Hiếu':300000,'Thầy Hùng':250000,'Thầy Bách':200000,'Thầy Nghĩa':200000,'Thầy Lâm':350000};
-const COACH_TITLES={'Thầy Hiếu':'HLV','Thầy Hùng':'HLV','Thầy Bách':'Trợ giảng','Thầy Nghĩa':'Trợ giảng','Thầy Lâm':'HLV trưởng'};
+const COACH_TITLES={'Thầy Hiếu':'HLV','Thầy Hùng':'HLV','Thầy Bách':'HLV','Thầy Nghĩa':'HLV','Thầy Lâm':'HLV Trưởng'};
 let adminCoaches=[],adminClasses=[];
 function moneyVnd(n){return new Intl.NumberFormat('vi-VN').format(n)+' ₫'}
 function monthDatesForClass(cls,month){
