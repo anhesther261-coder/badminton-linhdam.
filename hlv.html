@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hệ thống quản lý đào tạo | Trung tâm Cầu lông Linh Đàm</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--g:#075d32;--g2:#0b7a43;--lime:#b9d83c;--gold:#e9bd4b;--ink:#172b22;--muted:#6b7b71;--line:#e5ece6;--bg:#f3f7f3;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#e6f1e8 0,transparent 28rem),var(--bg);color:var(--ink);font:15px 'Be Vietnam Pro',Inter,Arial,sans-serif}button,input,select{font:inherit}
+header{position:relative;overflow:hidden;background:linear-gradient(112deg,#064b2b 0%,#08713d 58%,#0a5d35 100%);color:#fff;padding:23px max(20px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:108px}
+header:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff20;border-radius:50%;right:13%;top:-165px;box-shadow:0 0 0 24px #ffffff08,0 0 0 50px #ffffff06}
+.brand{position:relative;z-index:1;display:flex;align-items:center;gap:13px;color:#fff;text-decoration:none;font-weight:900;letter-spacing:.04em}.brand-mark{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:#ffffff17;border:1px solid #ffffff38;box-shadow:inset 0 1px #ffffff30}.brand-copy{display:flex;flex-direction:column;gap:3px}.brand-copy strong{font-size:17px}.brand-copy small{font-size:10px;letter-spacing:.19em;color:#d5eadc;font-weight:700}
+header>a:last-child{position:relative;z-index:1;color:#fff;text-decoration:none;font-size:13px;font-weight:700;border:1px solid #ffffff55;border-radius:999px;padding:10px 15px}
+.wrap{max-width:1120px;margin:30px auto 60px;padding:0 20px}.panel{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 14px 38px #18351b0a;margin-bottom:19px}.narrow{max-width:480px;margin:44px auto}.narrow h1{font-size:27px}.narrow:before{content:"CỔNG ĐIỀU HÀNH · LINH ĐÀM";display:inline-block;font-size:10px;font-weight:900;letter-spacing:.16em;color:var(--g2);background:#edf6ed;padding:7px 10px;border-radius:99px;margin-bottom:15px}
+.muted{color:var(--muted)}h1{font-size:26px;line-height:1.25;margin:0 0 7px;letter-spacing:-.025em}h2{font-size:19px;margin:0 0 16px;color:var(--g);letter-spacing:-.01em}label{display:block;font-weight:800;font-size:12px;margin:13px 0 7px;color:#31463a}
+input,select{width:100%;padding:12px 13px;border:1px solid #dce6dd;border-radius:11px;background:#fff;color:var(--ink);outline:none;transition:.18s}input:focus,select:focus{border-color:#69a77c;box-shadow:0 0 0 3px #0b7a4312}
+button{border:0;border-radius:11px;padding:12px 17px;background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;font-weight:850;cursor:pointer;box-shadow:0 5px 13px #075d3220;transition:transform .15s,box-shadow .15s}button:hover{transform:translateY(-1px);box-shadow:0 8px 18px #075d3226}button:disabled{opacity:.52;cursor:not-allowed;transform:none;box-shadow:none}.secondary{background:#edf5ef;color:var(--g);box-shadow:none}.danger{background:#fff0ed;color:#9b2d20;box-shadow:none}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.hidden{display:none!important}
+.notice{padding:13px 15px;border-radius:12px;background:#fff7df;color:#76591b;margin:13px 0;font-size:13px;border:1px solid #f1e4b9}.success{background:#eaf7ec;color:#185b2b;border-color:#d4ead8}.error{background:#fff0ed;color:#9b2d20;border-color:#f1d4ce}
+.class{border:1px solid var(--line);border-radius:15px;padding:17px;margin:12px 0;background:linear-gradient(115deg,#fff,#fbfdfb)}
+.class strong{display:block;font-size:16px;margin-bottom:5px}
+.class-picker{max-width:100%;margin:12px 0 18px}
+.session-strip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x proximity}
+.session-cell{flex:0 0 148px;min-width:148px;border:1px solid var(--line);border-radius:13px;padding:12px;background:#fbfdfb;scroll-snap-align:start}
+.session-cell.done{background:#edf8ef;border-color:#b8d9bf}
+.session-cell .day{font-size:12px;font-weight:850;color:var(--g);margin-bottom:8px}
+.session-cell .state{font-size:11px;color:var(--muted);margin-top:7px}
+.session-cell button{width:100%;padding:9px 7px;font-size:11px;margin-top:8px}
+.lesson-session{flex:0 0 150px;min-width:150px;border:1px solid var(--line);border-radius:13px;padding:11px;background:#fff}
+.lesson-session.done{background:#edf8ef;border-color:#b8d9bf}
+.lesson-session input[type=date]{padding:7px;font-size:11px;margin-top:8px}
+.lesson-session label{display:flex;align-items:center;gap:7px;margin:0;font-size:12px}
+.lesson-session input[type=checkbox]{width:17px;height:17px;accent-color:var(--g)}
+.lesson-session button{width:100%;padding:8px;font-size:11px;margin-top:8px}
+.horizontal-scroll{overflow-x:auto;padding-bottom:5px}
+@media(max-width:650px){.session-cell{flex-basis:135px;min-width:135px}.lesson-session{flex-basis:140px;min-width:140px}}.class strong{display:block;font-size:16px;margin-bottom:5px}.tag{font-size:10px;font-weight:900;letter-spacing:.04em;padding:6px 10px;border-radius:99px;background:#eaf7ec;color:var(--g);display:inline-block;margin-top:8px}.planned{background:#fff4d7;color:#805d0c}.small{font-size:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{padding:17px 18px;background:linear-gradient(145deg,#f6faf6,#edf5ef);border:1px solid #e5eee6;border-radius:15px}.stat b{display:block;font-size:27px;color:var(--g);margin-top:4px;letter-spacing:-.03em}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:12px 11px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:#f8faf8}.scroll{overflow:auto;border-radius:12px}
+#app>.panel:first-child{background:linear-gradient(115deg,#fff 0%,#f4faf5 100%);border-color:#dfece1}#welcome{color:var(--g)}#roleText{margin:4px 0 0}
+#loginForm button{margin-top:16px;width:100%;padding:14px}#loginMsg{margin-top:14px}
+@media(max-width:650px){header{padding:18px 16px;min-height:90px}.brand-mark{width:46px;height:46px}.brand-copy strong{font-size:13px}.brand-copy small{font-size:8px}header>a:last-child{font-size:11px;padding:9px 11px}.wrap{margin:20px auto 40px;padding:0 13px}.class{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.panel{padding:19px;border-radius:16px}h1{font-size:23px}}
+
+/* LINH DAM PORTAL VISUAL REFRESH */
+:root{--g:#075d32;--g2:#0b7a43;--lime:#b9d83c;--gold:#e9bd4b;--ink:#172b22;--muted:#6b7b71;--line:#e5ece6;--bg:#f3f7f3;--white:#fff}
+body{background:linear-gradient(180deg,#edf5ee 0,#f7f9f6 420px,#f3f7f3 100%);font-family:'Be Vietnam Pro',Inter,Arial,sans-serif}
+header{min-height:88px;padding:14px max(20px,calc((100% - 1180px)/2));background:rgba(255,255,255,.97);color:var(--g);box-shadow:0 5px 22px #153b2110;border-bottom:1px solid #e6eee7}
+header:after{display:none}
+.brand{color:var(--g);gap:13px;letter-spacing:0}
+.brand-logo{width:58px;height:58px;object-fit:contain;border-radius:15px;background:#fff;padding:3px;filter:drop-shadow(0 3px 6px #143c2018)}
+.brand-copy strong{font-size:16px;color:#075d32;letter-spacing:.015em}
+.brand-copy small{font-size:9px;color:#e47a27;letter-spacing:.2em}
+header>a:last-child{color:#075d32;border:1px solid #d5e5d8;background:#f5faf5}
+.portal-hero{padding:22px 20px 0}
+.portal-hero-inner{max-width:1120px;margin:auto;min-height:235px;border-radius:24px;overflow:hidden;display:grid;grid-template-columns:1fr 1.05fr;background:linear-gradient(115deg,#064b2b 0%,#08713d 58%,#0a5d35 100%);box-shadow:0 18px 42px #164b271c}
+.hero-copy{padding:32px 36px;color:white;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:1}
+.hero-kicker{font-size:10px;font-weight:900;letter-spacing:.2em;color:#d9eea0;margin-bottom:12px}
+.hero-copy h1{font-size:clamp(24px,3vw,35px);line-height:1.17;max-width:440px;margin:0 0 10px;color:white;letter-spacing:-.035em}
+.hero-copy p{font-size:13px;line-height:1.7;color:#e2f0e5;max-width:430px;margin:0}
+.hero-points{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.hero-points span{font-size:10px;font-weight:800;color:#fff;background:#ffffff18;border:1px solid #ffffff35;border-radius:30px;padding:7px 10px}
+.hero-gallery{padding:15px;display:grid;grid-template-columns:1.4fr .8fr;gap:10px;min-height:235px}
+.hero-gallery img{width:100%;height:100%;min-height:0;object-fit:cover;border-radius:15px;display:block}
+.hero-main-photo{max-height:260px}
+.hero-side-photos{display:grid;grid-template-rows:1fr 1fr;gap:10px;min-height:0}
+.hero-side-photos img{min-height:95px;max-height:125px}
+.wrap{max-width:1160px;margin:24px auto 60px}
+.panel{border:1px solid #e3ece4;border-radius:19px;box-shadow:0 10px 30px #173c1c0a;padding:24px}
+.panel h2{font-size:18px;letter-spacing:-.02em}
+#app>.panel:first-child{border:1px solid #dceade;box-shadow:0 12px 32px #173c1c0a}
+#app>.panel:first-child h1{font-size:24px}
+.stat{background:linear-gradient(145deg,#f7fbf7,#edf6ef);border-color:#e0ebe1}
+.class{border-radius:16px;border-color:#e1ebe2;box-shadow:0 4px 14px #123b1806}
+.class-picker{max-width:100%}
+.session-cell{border-radius:14px}
+button{letter-spacing:.005em}
+@media(max-width:760px){.portal-hero{padding:14px 13px 0}.portal-hero-inner{grid-template-columns:1fr;border-radius:19px}.hero-copy{padding:24px 22px 17px}.hero-gallery{min-height:175px;padding:0 13px 13px;grid-template-columns:1.3fr .8fr}.hero-main-photo{max-height:175px}.hero-side-photos img{max-height:82px}.brand-logo{width:48px;height:48px}.brand-copy strong{font-size:12px}.brand-copy small{font-size:8px}.wrap{margin:17px auto 40px}}
+
+.admin-work-panel h2{margin-bottom:5px}.admin-filter-row{display:flex;gap:12px;align-items:end;margin:14px 0}.admin-filter-row label{width:min(100%,340px);margin:0}.admin-class-table{margin:16px 0 22px;border:1px solid var(--line);border-radius:15px;overflow:hidden}.admin-class-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;background:#f3f8f3;color:var(--g)}.admin-class-heading strong,.admin-class-heading small{display:block}.admin-class-heading small{font-size:11px;color:var(--muted);margin-top:4px}.admin-class-heading>span{font-size:11px;color:var(--muted);white-space:nowrap}.matrix-table{min-width:max-content}.matrix-table th{text-align:center;white-space:nowrap;padding:9px 11px}.matrix-table th:nth-child(2),.matrix-table td:nth-child(2){text-align:left;min-width:145px}.matrix-table th:nth-child(3),.matrix-table td:nth-child(3){min-width:95px}.matrix-table th small{display:block;font-size:10px;color:#849188;margin-top:3px}.matrix-table td{text-align:center;padding:10px 11px;white-space:nowrap}.matrix-table td:nth-child(2){text-align:left}.matrix-table .num{color:var(--muted);font-size:11px}.matrix-table .att-mark{font-weight:900;color:#08713d;background:#edf8ef}.matrix-table .att-empty{color:#c2cbc4}.matrix-table .att-total{font-weight:900;color:var(--g);background:#f3f8f3}.admin-work-panel .stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}.admin-work-panel .stat b{font-size:clamp(16px,2vw,23px)}.admin-work-panel .scroll{overflow-x:auto}@media(max-width:650px){.admin-work-panel .stats{grid-template-columns:1fr 1fr}.admin-class-heading{align-items:flex-start;flex-direction:column}}</style></head><body>
+<header><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span class="brand-copy"><strong>TRUNG TÂM CẦU LÔNG LINH ĐÀM</strong><small>LINH DAM BADMINTON CENTER</small></span></a><a href="index.html">← Về trang chủ</a></header>
+<section class="portal-hero"><div class="portal-hero-inner"><div class="hero-copy"><span class="hero-kicker">TRUNG TÂM CẦU LÔNG LINH ĐÀM · LINH DAM BADMINTON CENTER</span><h1>Hệ thống quản lý đào tạo</h1><p>Quản lý lịch giảng dạy của đội ngũ huấn luyện viên.</p></div><div class="hero-gallery"><img class="hero-main-photo" src="giai1.jpg" alt="Hoạt động tập luyện tại Trung tâm Cầu lông Linh Đàm"><div class="hero-side-photos"><img src="giai3.jpg" alt="Học viên tại trung tâm"><img src="chuyensau5.jpg" alt="Hoạt động cầu lông của trung tâm"></div></div></div></section>
+<main class="wrap">
+<section id="config" class="panel narrow">
+<h1>Kết nối hệ thống HLV</h1><p class="muted">Nhập URL và khóa anon/public của dự án Supabase. Thông tin này chỉ lưu trên trình duyệt đang dùng.</p>
+<div class="notice">Không nhập Service Role Key tại đây. Chỉ dùng khóa anon/public.</div>
+<label>Supabase Project URL</label><input id="sbUrl" placeholder="https://xxxxxxxx.supabase.co">
+<label>Supabase anon/public key</label><input id="sbKey" placeholder="eyJ...">
+<button id="saveConfig" style="width:100%;margin-top:14px">Lưu cấu hình và tiếp tục</button>
+</section>
+<section id="login" class="panel narrow hidden">
+<h1>Đăng nhập HLV / ADMIN</h1><p class="muted">Sử dụng tài khoản được trung tâm cấp.</p>
+<form id="loginForm"><label>Tên đăng nhập</label><input id="username" type="text" required autocomplete="username"><label>Mật khẩu</label><input id="password" type="password" required autocomplete="current-password"><button style="width:100%;margin-top:16px">Đăng nhập</button></form>
+<div id="loginMsg" class="notice hidden"></div><button id="changeConfig" class="secondary" style="margin-top:10px;width:100%">Đổi cấu hình Supabase</button>
+</section>
+<section id="app" class="hidden">
+<div class="panel topline"><div><h1 id="welcome">Xin chào</h1><p class="muted" id="roleText">Cổng quản lý lịch dạy</p></div><button id="logout" class="secondary">Đăng xuất</button></div>
+<div id="coachView" class="hidden">
+<div class="panel"><div class="topline"><div><h2>Lịch dạy của tôi</h2><p class="muted small">Chỉ hiển thị các lớp ADMIN đã phân công cho tài khoản này.</p></div><input id="monthPick" type="month" style="max-width:190px"></div><label for="coachClassSelect">Chọn lớp đang phụ trách</label><select id="coachClassSelect" class="class-picker"></select><div id="coachClasses"></div></div>
+<div class="panel"><h2>Tổng hợp công dạy</h2><div class="stats"><div class="stat"><span class="muted small">Số ca đã xác nhận</span><b id="monthCount">0</b></div><div class="stat"><span class="muted small">Tháng đang xem</span><b id="monthLabel">—</b></div></div><div id="coachHistory" class="scroll"></div></div>
+<div class="panel"><div class="topline"><div><h2>Danh sách học viên kèm riêng</h2><p class="muted small">Thầy có thể mở danh sách, lọc học viên/lớp và tự cập nhật trạng thái khóa học.</p></div><button id="togglePrivateRoster" class="secondary">Mở danh sách học viên</button></div><div id="privateLessonRosterWrap" class="hidden"><label for="privateLessonFilter">Lọc lớp / học viên</label><select id="privateLessonFilter" class="class-picker"><option value="all">Tất cả học viên được phân công</option></select><div id="privateLessonCoach"></div></div></div>
+</div>
+<div id="adminView" class="hidden">
+<div class="panel"><h2>Tổng quan toàn trung tâm</h2><div class="stats"><div class="stat"><span class="muted small">HLV đang hoạt động</span><b id="coachCount">0</b></div><div class="stat"><span class="muted small">Lớp đang hoạt động</span><b id="classCount">0</b></div><div class="stat"><span class="muted small">Ca đã xác nhận trong tháng</span><b id="adminCount">0</b></div></div></div>
+<div class="panel"><h2>Thêm lịch lớp</h2><form id="classForm">
+<div class="row"><div><label>Tên lớp</label><input id="classTitle" required placeholder="Lớp cơ bản / Kèm riêng..."></div><div><label>Sân</label><input id="venue" required placeholder="Sân 32 Đại Từ"></div></div>
+<div class="row"><div><label>Ngày trong tuần</label><select id="weekdays" multiple size="3"><option value="1">Thứ 2</option><option value="2">Thứ 3</option><option value="3">Thứ 4</option><option value="4">Thứ 5</option><option value="5">Thứ 6</option><option value="6" selected>Thứ 7</option><option value="0" selected>Chủ nhật</option></select><span class="small muted">Giữ Ctrl để chọn nhiều ngày.</span></div><div><label>Trạng thái</label><select id="classStatus"><option value="official">Chính thức</option><option value="planned">Dự kiến</option></select><label>Ngày bắt đầu</label><input id="startsOn" type="date" required></div></div>
+<div class="row"><div><label>Giờ bắt đầu</label><input id="startTime" type="time" required></div><div><label>Giờ kết thúc</label><input id="endTime" type="time" required></div></div>
+<label>Ghi chú</label><input id="notes" placeholder="Thông tin bổ sung (nếu có)"><button style="margin-top:14px">Lưu lịch lớp</button></form><div id="adminMsg" class="notice hidden"></div></div>
+<div class="panel"><div class="topline"><h2>Phân công HLV</h2><button id="refreshAdmin" class="secondary">Làm mới dữ liệu</button></div><p class="muted small">Chọn lớp và HLV để lịch xuất hiện trong tài khoản cá nhân.</p><form id="assignForm" class="row"><select id="assignClass" required></select><select id="assignCoach" required></select><button>Phân công</button></form><div id="assignments"></div></div>
+<div class="panel"><div class="topline"><div><h2>Danh mục học viên kèm riêng</h2><p class="muted small">Theo dõi từng học viên, HLV phụ trách và tiến độ gói buổi học.</p></div><button id="refreshPrivateRoster" class="secondary">Làm mới</button></div><div class="stats" style="margin-bottom:15px"><div class="stat"><span class="muted small">Đang học</span><b id="privateActiveCount">0</b></div><div class="stat"><span class="muted small">Học xong rồi</span><b id="privateCompletedCount">0</b></div><div class="stat"><span class="muted small">Tổng học viên</span><b id="privateTotalCount">0</b></div></div><div id="privateRoster" class="scroll"><p class="muted small">Đang tải danh mục...</p></div></div>
+<div class="panel admin-work-panel">
+<div class="topline"><div><h2>Bảng chấm công theo tháng</h2><p class="muted small">Theo dõi từng HLV theo ngày học cố định của từng lớp. Chỉ buổi đã được xác nhận mới tính công.</p></div><label style="min-width:170px;margin:0">Tháng xem<input id="adminMonth" type="month" style="margin-top:6px"></label></div>
+<div class="admin-filter-row"><label>Lọc lớp<select id="adminClassFilter"><option value="all">Tất cả lớp</option></select></label></div>
+<div id="adminAttendance" class="scroll"></div>
+<button id="exportCsv" class="secondary" style="margin-top:12px">Xuất bảng chấm công CSV</button>
+</div>
+<div class="panel admin-work-panel">
+<div class="topline"><div><h2>Bảng lương HLV</h2><p class="muted small">Tự tính theo số buổi đã xác nhận × mức công/buổi.</p></div><span class="tag" id="payrollMonthLabel">—</span></div>
+<div id="payrollSummary" class="stats"></div>
+<div class="admin-filter-row"><label>Lọc HLV<select id="payrollCoachFilter"><option value="all">Tất cả HLV</option></select></label></div>
+<div id="payrollTable" class="scroll"></div>
+<button id="exportPayroll" class="secondary" style="margin-top:12px">Xuất bảng lương CSV</button>
+<p class="muted small" style="margin-top:10px">Mức công hiện áp dụng: Hiếu 300.000đ · Hùng 250.000đ · Bách 200.000đ · Nghĩa 200.000đ · Lâm 350.000đ/buổi. Chưa bao gồm lớp kèm riêng.</p>
+</div>
+</div>
+</section>
+<section class="recruit" id="recruit" style="margin:28px 0 0;background:#fff;border:1px solid #e1ebe2;border-radius:18px;padding:26px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;box-shadow:0 8px 24px #173c1c0a">
+<div><span class="tag">CƠ HỘI ĐỒNG HÀNH CÙNG TRUNG TÂM</span><h2 style="margin:12px 0 8px">Bạn muốn trở thành HLV dạy cầu lông tại TTCL Linh Đàm?</h2><p class="muted small" style="max-width:700px;line-height:1.8">Trung tâm luôn chào đón những người yêu thích cầu lông, có tinh thần trách nhiệm và mong muốn đồng hành trong hành trình phát triển kỹ năng cho học viên.</p></div>
+<a href="https://zalo.me/0981473028" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;background:#0878df;color:#fff;padding:13px 20px;border-radius:30px;font-weight:900;font-size:12px;text-decoration:none;white-space:nowrap">ĐĂNG KÝ NGAY QUA ZALO</a>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let sb=null,user=null,profile=null,adminRows=[];
+const cfgKey='ld_supabase_config_v1';
+const DEFAULT_SUPABASE_URL='https://tbpzglqtjyhvhbuylucb.supabase.co';
+const DEFAULT_SUPABASE_KEY='sb_publishable_M6PLg50-PfUEJ6H1Iimsuw_u9hX6LTz';
+function lastDayOfMonth(month){const [y,m]=month.split('-').map(Number);return localDate(new Date(y,m,0))}
+function msg(el,text,type='notice'){el.textContent=text;el.className='notice '+type;el.classList.remove('hidden')}
+function localDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function monthValue(){return $('monthPick').value||localDate(new Date()).slice(0,7)}
+function datesFor(c,month){const [y,m]=month.split('-').map(Number);const first=new Date(y,m-1,1),last=new Date(y,m,0),out=[];for(let d=new Date(first);d<=last;d.setDate(d.getDate()+1)){if(c.weekdays.includes(d.getDay())&&localDate(d)>=c.starts_on&&(!c.ends_on||localDate(d)<=c.ends_on))out.push(localDate(d))}return out}
+function fmtDate(s){return new Date(s+'T00:00:00').toLocaleDateString('vi-VN',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}
+function fmtTime(t){return t?String(t).slice(0,5):'—'}function classTime(c){return c.notes&&c.notes.startsWith('HISTORICAL_IMPORT')?'Lịch sử · không lưu giờ':fmtTime(c.start_time)+'–'+fmtTime(c.end_time)}
+function initClient(){let c=JSON.parse(localStorage.getItem(cfgKey)||'null');if(!c){c={url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY};localStorage.setItem(cfgKey,JSON.stringify(c))}$('sbUrl').value=c.url;$('sbKey').value=c.key;sb=window.supabase.createClient(c.url,c.key);$('config').classList.add('hidden');$('login').classList.remove('hidden');sb.auth.getSession().then(({data})=>{if(data.session)loadProfile()})}
+$('saveConfig').onclick=()=>{const url=$('sbUrl').value.trim(),key=$('sbKey').value.trim();if(!url.startsWith('https://')||!key){alert('Vui lòng nhập đúng Project URL và anon/public key.');return}localStorage.setItem(cfgKey,JSON.stringify({url,key}));initClient()};
+$('changeConfig').onclick=()=>{localStorage.removeItem(cfgKey);location.reload()};
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginMsg').classList.add('hidden');const {error}=await sb.auth.signInWithPassword({email:$('username').value.trim().toLowerCase()+'@accounts.linhdam.invalid',password:$('password').value});if(error){msg($('loginMsg'),error.message,'error');return}await loadProfile()};
+$('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+async function loadProfile(){const {data:{user:u}}=await sb.auth.getUser();user=u;if(!user)return;const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error||!p||!p.active){msg($('loginMsg'),error?.message||'Tài khoản chưa được kích hoạt.','error');await sb.auth.signOut();return}profile=p;$('config').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent=p.role==='admin'?'Xin chào, Quản trị viên Bảo Bình!':'Xin chào, '+p.full_name+'!';$('roleText').textContent=p.role==='admin'?'Quản trị viên toàn hệ thống':'Tài khoản huấn luyện viên';if(p.role==='admin'){ $('adminView').classList.remove('hidden');await loadAdmin()}else{$('coachView').classList.remove('hidden');$('monthPick').value=localDate(new Date()).slice(0,7);await loadCoach();await loadPrivateLessons()}}
+let coachClassesCache=[];
+async function loadCoach(){
+ const month=monthValue();$('monthLabel').textContent=month;
+ const {data:as,error}=await sb.from('coach_assignments').select('class_id, classes(*)').eq('coach_id',user.id);
+ if(error){$('coachClasses').textContent=error.message;return}
+ const classes=(as||[]).map(a=>a.classes).filter(Boolean).sort((a,b)=>(a.starts_on||'').localeCompare(b.starts_on||''));coachClassesCache=classes;
+ const {data:att}=await sb.from('attendance').select('*,classes(title,venue,start_time,end_time)').eq('coach_id',user.id).gte('session_date',month+'-01').lte('session_date',lastDayOfMonth(month)).order('session_date');
+ const confirmed=new Set((att||[]).map(a=>a.class_id+'|'+a.session_date));
+ $('monthCount').textContent=(att||[]).length;
+ $('coachHistory').innerHTML=(att||[]).length?'<table><thead><tr><th>Ngày</th><th>Lớp</th><th>Giờ</th><th>Trạng thái</th></tr></thead><tbody>'+(att||[]).map(a=>'<tr><td>'+fmtDate(a.session_date)+'</td><td>'+a.classes.title+' · '+a.classes.venue+'</td><td>'+classTime(a.classes)+'</td><td>Đã xác nhận</td></tr>').join('')+'</tbody></table>':'<p class="muted small">Chưa có ca nào được xác nhận trong tháng.</p>';
+ const picker=$('coachClassSelect');
+ picker.innerHTML=classes.map(c=>'<option value="'+c.id+'">'+c.title+' · '+c.venue+' · '+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+(c.status==='planned'?' · DỰ KIẾN':(!c.active?' · LỊCH SỬ':''))+'</option>').join('');
+ if(!classes.length){picker.innerHTML='<option value="">Chưa có lớp được phân công</option>';$('coachClasses').innerHTML='<p class="muted">ADMIN chưa phân công lớp nhóm cho bạn.</p>';return}
+ const render=()=>{
+  const c=classes.find(x=>x.id===picker.value)||classes[0];
+  const dates=datesFor(c,month);
+  $('coachClasses').innerHTML='<div class="topline"><div><strong>'+c.title+'</strong><div class="muted small">'+c.venue+' · '+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+' · '+dates.length+' buổi trong tháng</div></div><span class="tag '+(c.status==='planned'?'planned':'')+'">'+(c.status==='planned'?'DỰ KIẾN – CHƯA TÍNH CÔNG':(!c.active?'LỚP LỊCH SỬ':'LỚP CHÍNH THỨC'))+'</span></div><div class="session-strip">'+dates.map(date=>{
+   const done=confirmed.has(c.id+'|'+date);
+   return '<div class="session-cell '+(done?'done':'')+'"><div class="day">'+fmtDate(date)+'</div><div class="small">'+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+'</div><div class="state">'+(c.status==='planned'?'Lịch dự kiến':(done?'✓ Đã xác nhận':'Chưa xác nhận'))+'</div><button '+(done||c.status==='planned'?'disabled':'')+' data-class="'+c.id+'" data-date="'+date+'">'+(c.status==='planned'?'Chưa mở công':(done?'Đã tích ✓':'TÍCH XÁC NHẬN'))+'</button></div>'
+  }).join('')+'</div>';
+  $('coachClasses').querySelectorAll('button[data-class]').forEach(btn=>btn.onclick=()=>confirmClass(btn.dataset.class,btn.dataset.date,btn));
+ };
+ picker.onchange=render;render();
+}
+async function confirmClass(classId,date,button){const selectedClass=coachClassesCache.find(c=>c.id===classId);if(selectedClass?.status==='planned'){alert('Lớp đang ở trạng thái dự kiến, chưa được tính công.');return}if(!confirm('Xác nhận bạn đã dạy ca ngày '+fmtDate(date)+'?'))return;button.disabled=true;const {error}=await sb.from('attendance').insert({class_id:classId,coach_id:user.id,session_date:date});if(error){alert(error.code==='23505'?'Ca này đã được xác nhận trước đó.':error.message);button.disabled=false;return}await loadCoach()}
+
+let privateLessonsCache=[],privateSessionsCache=[],privateExpandedId=null;
+async function loadPrivateLessons(){
+ const host=$('privateLessonCoach');
+ const {data:lessons,error}=await sb.from('private_lessons').select('*').eq('coach_id',user.id).order('created_at');
+ if(error){host.innerHTML='<p class="notice error">'+error.message+'</p>';return}
+ privateLessonsCache=lessons||[];
+ if(!privateLessonsCache.length){host.innerHTML='<p class="muted small">Chưa có học viên kèm riêng được phân công cho tài khoản này.</p>';return}
+ const ids=privateLessonsCache.map(x=>x.id);
+ const {data:sessions,error:sError}=await sb.from('private_lesson_sessions').select('*').in('lesson_id',ids).order('session_no');
+ if(sError){host.innerHTML='<p class="notice error">'+sError.message+'</p>';return}
+ privateSessionsCache=sessions||[];
+ const filter=$('privateLessonFilter');
+ const previous=filter.value||'all';
+ filter.innerHTML='<option value="all">Tất cả học viên được phân công</option>'+privateLessonsCache.map(l=>'<option value="'+l.id+'">'+l.student_name+'</option>').join('');
+ filter.value=privateLessonsCache.some(l=>l.id===previous)?previous:'all';
+ renderPrivateLessonRoster();
+}
+function privateStatusLabel(status){return status==='completed'?'Đã xong khóa':status==='planned'?'Chưa bắt đầu':'Đang học'}
+function renderPrivateLessonRoster(){
+ const host=$('privateLessonCoach'),filter=$('privateLessonFilter').value;
+ const rows=privateLessonsCache.filter(l=>filter==='all'||l.id===filter);
+ host.innerHTML=rows.map(l=>{
+  const ss=privateSessionsCache.filter(s=>s.lesson_id===l.id);
+  const done=ss.filter(s=>s.status==='completed').length;
+  const isOpen=privateExpandedId===l.id;
+  return '<div class="class"><div class="topline"><div><strong>'+l.student_name+'</strong><div class="muted small">'+(l.schedule_note||'Chưa có lịch')+' · '+(l.venue||'Chưa ghi sân')+'</div><span class="tag">'+done+'/'+l.session_target+' BUỔI ĐÃ HỌC</span></div><span class="tag '+(l.status==='completed'?'':'planned')+'">'+privateStatusLabel(l.status).toUpperCase()+'</span></div><div class="row" style="align-items:end;margin-top:12px"><div><label>Trạng thái khóa học</label><select data-lesson-status="'+l.id+'"><option value="active" '+(l.status==='active'?'selected':'')+'>Đang học</option><option value="completed" '+(l.status==='completed'?'selected':'')+'>Đã xong khóa</option><option value="planned" '+(l.status==='planned'?'selected':'')+'>Chưa bắt đầu</option></select></div><div><label>Ghi chú của HLV</label><input data-lesson-note="'+l.id+'" value="'+String(l.notes||'').replaceAll('&','&amp;').replaceAll('"','&quot;')+'" placeholder="VD: Học viên nghỉ, kết thúc khóa sớm..."></div><div style="flex:0 0 auto"><button class="secondary" data-save-lesson="'+l.id+'">Lưu trạng thái</button></div></div><div class="topline" style="margin-top:12px"><span class="muted small">Có thể đánh dấu “Đã xong khóa” dù chưa học đủ số buổi.</span><button class="secondary" data-open-sessions="'+l.id+'">'+(isOpen?'Đóng bảng buổi học':'Mở bảng buổi học')+'</button></div>'+(isOpen?'<p class="muted small">Cập nhật ngày và trạng thái từng buổi ở bên dưới.</p><div class="horizontal-scroll"><div class="session-strip">'+ss.map(s=>'<div class="lesson-session '+(s.status==='completed'?'done':'')+'"><div class="day">BUỔI '+s.session_no+'</div><label><input type="checkbox" data-done="'+s.id+'" '+(s.status==='completed'?'checked':'')+'> Đã dạy</label><input type="date" data-date="'+s.id+'" value="'+(s.session_date||'')+'"><select data-status="'+s.id+'" style="font-size:11px;padding:7px;margin-top:7px"><option value="pending" '+(s.status==='pending'?'selected':'')+'>Chưa học</option><option value="completed" '+(s.status==='completed'?'selected':'')+'>Đã dạy</option><option value="cancelled" '+(s.status==='cancelled'?'selected':'')+'>Hủy buổi</option></select><button class="secondary" data-save-session="'+s.id+'">Lưu buổi</button></div>').join('')+'</div></div>':'')+'</div>';
+ }).join('');
+ host.querySelectorAll('[data-open-sessions]').forEach(btn=>btn.onclick=()=>{privateExpandedId=privateExpandedId===btn.dataset.openSessions?null:btn.dataset.openSessions;renderPrivateLessonRoster()});
+ host.querySelectorAll('[data-save-lesson]').forEach(btn=>btn.onclick=async()=>{const id=btn.dataset.saveLesson,status=host.querySelector('[data-lesson-status="'+id+'"]').value,notes=host.querySelector('[data-lesson-note="'+id+'"]').value.trim();btn.disabled=true;const {error}=await sb.from('private_lessons').update({status,notes}).eq('id',id).eq('coach_id',user.id);if(error){alert(error.message);btn.disabled=false;return}await loadPrivateLessons()});
+ host.querySelectorAll('[data-done]').forEach(chk=>chk.onchange=()=>{const sel=host.querySelector('[data-status="'+chk.dataset.done+'"]');sel.value=chk.checked?'completed':'pending'});
+ host.querySelectorAll('[data-save-session]').forEach(btn=>btn.onclick=async()=>{const id=btn.dataset.saveSession,date=host.querySelector('[data-date="'+id+'"]').value||null,status=host.querySelector('[data-status="'+id+'"]').value;if(status==='completed'&&!date){alert('Buổi đã dạy cần có ngày học.');return}btn.disabled=true;const patch={session_date:date,status,confirmed_by:status==='completed'?user.id:null,confirmed_at:status==='completed'?new Date().toISOString():null,updated_at:new Date().toISOString()};const {error}=await sb.from('private_lesson_sessions').update(patch).eq('id',id);if(error){alert(error.message);btn.disabled=false;return}await loadPrivateLessons()});
+}
+$('privateLessonFilter').onchange=()=>{privateExpandedId=null;renderPrivateLessonRoster()};
+$('togglePrivateRoster').onclick=()=>{const wrap=$('privateLessonRosterWrap'),opening=wrap.classList.contains('hidden');wrap.classList.toggle('hidden');$('togglePrivateRoster').textContent=opening?'Đóng danh sách học viên':'Mở danh sách học viên'};
+
+$('monthPick').onchange=loadCoach;
+const COACH_PAY_RATES={'Thầy Hiếu':300000,'Thầy Hùng':250000,'Thầy Bách':200000,'Thầy Nghĩa':200000,'Thầy Lâm':350000};
+const COACH_TITLES={'Thầy Hiếu':'HLV','Thầy Hùng':'HLV','Thầy Bách':'Trợ giảng','Thầy Nghĩa':'Trợ giảng','Thầy Lâm':'HLV trưởng'};
+let adminCoaches=[],adminClasses=[];
+function moneyVnd(n){return new Intl.NumberFormat('vi-VN').format(n)+' ₫'}
+function monthDatesForClass(cls,month){
+ const [y,m]=month.split('-').map(Number),days=[],weekdays=cls.weekdays||[];
+ for(let d=1;d<=new Date(y,m,0).getDate();d++){const dt=new Date(y,m-1,d),iso=localDate(dt);if(weekdays.includes(dt.getDay())&&(!cls.starts_on||iso>=cls.starts_on)&&(!cls.ends_on||iso<=cls.ends_on))days.push(iso)}
+ return days
+}
+function shortDay(iso){const d=new Date(iso+'T12:00:00');return ['CN','T2','T3','T4','T5','T6','T7'][d.getDay()]}
+function classGroupName(c){const venue=(c.venue||'').toLowerCase();if(venue.includes('đại thanh'))return 'Cơ sở hiện tại · Sân cầu lông Đại Thanh';if(venue.includes('918'))return 'Cơ sở cũ · Sân 918 Kim Giang';return c.active?'Lớp đang hoạt động · Địa điểm khác':'Lớp dự kiến / địa điểm khác'}
+function sortClassesForAdmin(list){return [...list].sort((a,b)=>{const rank=c=>{const g=classGroupName(c);return g.includes('Cơ sở hiện tại')?0:g.includes('Cơ sở cũ')?1:g.includes('đang hoạt động')?2:3};return rank(a)-rank(b)||(a.title||'').localeCompare(b.title||'')||(a.start_time||'').localeCompare(b.start_time||'')})}
+function groupedClassOptions(list,includeStatus=true){const groups=new Map();sortClassesForAdmin(list).forEach(c=>{const key=classGroupName(c);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(c)});return [...groups].map(([name,items])=>'<optgroup label="'+name+'">'+items.map(c=>'<option value="'+c.id+'">'+c.title+' · '+(c.start_time?fmtTime(c.start_time)+'–'+fmtTime(c.end_time):c.venue)+(includeStatus?' · '+(c.status==='planned'?'Dự kiến':(!c.active?'Lịch sử':'Đang hoạt động')):'')+'</option>').join('')+'</optgroup>').join('')}
+function renderAdminAttendance(){
+ const host=$('adminAttendance'),month=$('adminMonth').value||'2026-11',filter=$('adminClassFilter').value||'all';
+ const selected=sortClassesForAdmin(adminClasses.filter(c=>(filter==='all'||c.id===filter)&&monthDatesForClass(c,month).length>0));
+ if(!selected.length){host.innerHTML='<p class="muted small">Không có lớp trong danh mục.</p>';return}
+ host.innerHTML=selected.map(cls=>{
+  const dates=monthDatesForClass(cls,month);
+  const rows=adminCoaches.map(coach=>{
+   const hits=adminRows.filter(a=>a.class_id===cls.id&&a.coach_id===coach.id);
+   const cells=dates.map(d=>hits.some(a=>a.session_date===d)?'<td class="att-mark">X</td>':'<td class="att-empty">—</td>').join('');
+   return '<tr><td class="num">'+(adminCoaches.indexOf(coach)+1)+'</td><td><strong>'+coach.full_name+'</strong></td><td>'+ (COACH_TITLES[coach.full_name]||'HLV')+'</td>'+cells+'<td class="att-total">'+hits.length+'</td></tr>'
+  }).join('');
+  const headers=dates.map(d=>'<th><span>'+Number(d.slice(8))+'/'+Number(d.slice(5,7))+'</span><small>'+shortDay(d)+'</small></th>').join('');
+  return '<section class="admin-class-table"><div class="admin-class-heading"><div><strong>'+cls.title+'</strong><small>'+cls.venue+' · '+classTime(cls)+'</small></div><span>'+dates.length+' buổi theo lịch</span></div><div class="scroll"><table class="matrix-table"><thead><tr><th>STT</th><th>HỌ TÊN HLV</th><th>CHỨC VỤ</th>'+headers+'<th>TỔNG</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>'
+ }).join('');
+}
+function getPayrollRows(){
+ return adminCoaches.map(coach=>{const sessions=adminRows.filter(a=>a.coach_id===coach.id);const rate=COACH_PAY_RATES[coach.full_name]||0;return {coach,rate,count:sessions.length,total:sessions.length*rate,sessions}})
+}
+function renderPayroll(){
+ const rows=getPayrollRows(),filter=$('payrollCoachFilter').value||'all',visible=rows.filter(r=>filter==='all'||r.coach.id===filter),month=$('adminMonth').value||'2026-11';
+ $('payrollMonthLabel').textContent='Tháng '+month.slice(5,7)+'/'+month.slice(0,4);
+ $('payrollSummary').innerHTML='<div class="stat"><span class="muted small">Tổng số buổi</span><b>'+visible.reduce((s,r)=>s+r.count,0)+'</b></div><div class="stat"><span class="muted small">Tổng tiền công</span><b>'+moneyVnd(visible.reduce((s,r)=>s+r.total,0))+'</b></div><div class="stat"><span class="muted small">Số HLV</span><b>'+visible.length+'</b></div>';
+ $('payrollTable').innerHTML='<table><thead><tr><th>STT</th><th>Họ tên HLV</th><th>Chức vụ</th><th>Buổi</th><th>Mức công/buổi</th><th>Thành tiền</th></tr></thead><tbody>'+visible.map((r,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+r.coach.full_name+'</strong></td><td>'+(COACH_TITLES[r.coach.full_name]||'HLV')+'</td><td>'+r.count+'</td><td>'+moneyVnd(r.rate)+'</td><td><strong>'+moneyVnd(r.total)+'</strong></td></tr>').join('')+'</tbody></table>';
+}
+async function loadAdmin(){
+ const month=$('adminMonth').value||'2026-11';
+ const [{data:coaches,error:coachErr},{data:classes,error:classErr},{data:attendance,error:attErr}]=await Promise.all([
+  sb.from('profiles').select('*').eq('role','coach').eq('active',true).order('full_name'),
+  sb.from('classes').select('*').order('venue'),
+  sb.from('attendance').select('*,profiles(full_name),classes(id,title,venue,start_time,end_time,weekdays,starts_on,ends_on,notes)').gte('session_date',month+'-01').lte('session_date',lastDayOfMonth(month)).order('session_date')
+ ]);
+ if(coachErr||classErr||attErr){$('adminAttendance').innerHTML='<p class="notice error">'+(coachErr||classErr||attErr).message+'</p>';return}
+ adminCoaches=coaches||[];adminRows=attendance||[];
+ const classesWithHistory=new Set(adminRows.map(a=>a.class_id));
+ adminClasses=(classes||[]).filter(c=>(c.weekdays||[]).length>0);
+ $('coachCount').textContent=adminCoaches.length;$('classCount').textContent=(classes||[]).filter(c=>c.active).length;$('adminCount').textContent=adminRows.length;
+ $('assignCoach').innerHTML=adminCoaches.map(c=>'<option value="'+c.id+'">'+c.full_name+'</option>').join('');
+ $('assignClass').innerHTML=groupedClassOptions(adminClasses);
+ const oldClass=$('adminClassFilter').value;
+ $('adminClassFilter').innerHTML='<option value="all">Tất cả lớp trong tháng</option>'+groupedClassOptions(adminClasses,false);
+ if(adminClasses.some(c=>c.id===oldClass))$('adminClassFilter').value=oldClass;
+ const oldCoach=$('payrollCoachFilter').value;
+ $('payrollCoachFilter').innerHTML='<option value="all">Tất cả HLV</option>'+adminCoaches.map(c=>'<option value="'+c.id+'">'+c.full_name+'</option>').join('');
+ if(adminCoaches.some(c=>c.id===oldCoach))$('payrollCoachFilter').value=oldCoach;
+ renderAdminAttendance();renderPayroll();
+ const {data:ass}=await sb.from('coach_assignments').select('id,classes(title,venue),profiles(full_name)').order('created_at');
+ $('assignments').innerHTML=(ass||[]).map(a=>'<p class="small">• '+a.profiles.full_name+' — '+a.classes.title+' ('+a.classes.venue+')</p>').join('')||'<p class="muted small">Chưa có phân công.</p>';
+ await loadPrivateRoster()
+}
+async function loadPrivateRoster(){const host=$('privateRoster');const {data:lessons,error}=await sb.from('private_lessons').select('id,student_name,coach_id,venue,schedule_note,session_target,status,profiles(full_name)').order('created_at');if(error){host.innerHTML='<p class="notice error">'+error.message+'</p>';return}const ids=(lessons||[]).map(x=>x.id);let sessions=[];if(ids.length){const r=await sb.from('private_lesson_sessions').select('lesson_id,status').in('lesson_id',ids);if(r.error){host.innerHTML='<p class="notice error">'+r.error.message+'</p>';return}sessions=r.data||[]}const rows=(lessons||[]).map(l=>{const completed=sessions.filter(s=>s.lesson_id===l.id&&s.status==='completed').length;return {...l,completed,finished:l.status==='completed'}});$('privateActiveCount').textContent=rows.filter(x=>!x.finished).length;$('privateCompletedCount').textContent=rows.filter(x=>x.finished).length;$('privateTotalCount').textContent=rows.length;host.innerHTML=rows.length?'<table><thead><tr><th>Học viên</th><th>HLV phụ trách</th><th>Lịch học</th><th>Sân</th><th>Tiến độ</th><th>Trạng thái</th></tr></thead><tbody>'+rows.map(l=>'<tr><td><strong>'+l.student_name+'</strong></td><td>'+(l.profiles?.full_name||'Chưa phân công')+'</td><td>'+(l.schedule_note||'—')+'</td><td>'+(l.venue||'—')+'</td><td>'+l.completed+'/'+l.session_target+' buổi</td><td><span class="tag '+(l.finished?'':'planned')+'">'+(l.status==='completed'?'ĐÃ XONG KHÓA':l.status==='planned'?'CHƯA BẮT ĐẦU':'ĐANG HỌC')+'</span></td></tr>').join('')+'</tbody></table>':'<p class="muted small">Chưa có học viên kèm riêng.</p>'}
+$('refreshPrivateRoster').onclick=loadPrivateRoster;
+$('refreshAdmin').onclick=loadAdmin;$('adminMonth').value='2026-11';$('adminMonth').onchange=loadAdmin;$('adminClassFilter').onchange=renderAdminAttendance;$('payrollCoachFilter').onchange=renderPayroll;
+$('classForm').onsubmit=async e=>{e.preventDefault();const weekdays=Array.from($('weekdays').selectedOptions).map(o=>Number(o.value));const payload={title:$('classTitle').value.trim(),venue:$('venue').value.trim(),weekdays,start_time:$('startTime').value,end_time:$('endTime').value,starts_on:$('startsOn').value,status:$('classStatus').value,notes:$('notes').value.trim()};const {error}=await sb.from('classes').insert(payload);if(error){msg($('adminMsg'),error.message,'error');return}msg($('adminMsg'),'Đã lưu lịch lớp.','success');e.target.reset();await loadAdmin()};
+$('assignForm').onsubmit=async e=>{e.preventDefault();const {error}=await sb.from('coach_assignments').insert({class_id:$('assignClass').value,coach_id:$('assignCoach').value});if(error){alert(error.code==='23505'?'HLV đã được phân công lớp này.':error.message);return}await loadAdmin()};
+function downloadCsv(rows,name){const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('exportCsv').onclick=()=>{const rows=[['HLV','Ngày','Thứ','Lớp','Sân','Giờ'],...adminRows.map(a=>[a.profiles.full_name,a.session_date,shortDay(a.session_date),a.classes.title,a.classes.venue,classTime(a.classes)])];downloadCsv(rows,'cham-cong-hlv-'+$('adminMonth').value+'.csv')};
+$('exportPayroll').onclick=()=>{const rows=getPayrollRows().filter(r=>$('payrollCoachFilter').value==='all'||r.coach.id===$('payrollCoachFilter').value);const data=[['Tháng','HLV','Chức vụ','Số buổi','Mức công/buổi','Tổng tiền'],...rows.map(r=>[$('adminMonth').value,r.coach.full_name,COACH_TITLES[r.coach.full_name]||'HLV',r.count,r.rate,r.total])];const suffix=rows.length===1?rows[0].coach.full_name.replaceAll(' ','-'):'toan-trung-tam';downloadCsv(data,'bang-luong-'+$('adminMonth').value+'-'+suffix+'.csv')};
+initClient();
+</script></body></html>
