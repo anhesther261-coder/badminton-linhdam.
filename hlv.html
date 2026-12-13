@@ -105,6 +105,19 @@ table{font-variant-numeric:tabular-nums}
 th{font-weight:800;line-height:1.45}
 td{line-height:1.55}
 @media(max-width:650px){body{font-size:13px}.panel{padding:18px}button{min-height:42px}#logout{padding:9px 13px}}
+
+/* PRIVATE LESSON ATTENDANCE MATRIX */
+.private-progress-card{border:1px solid #e1ebe2;border-radius:15px;background:#fff;margin:13px 0;overflow:hidden}
+.private-progress-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;background:#f5faf5}
+.private-progress-heading strong{font-size:14px;color:var(--g)}
+.private-progress-heading .muted{margin-top:3px}
+.private-progress-table{width:max-content;min-width:100%;font-size:13px}
+.private-progress-table th,.private-progress-table td{text-align:center;min-width:76px;padding:12px 13px;border-bottom:0;border-right:1px solid #edf1ed}
+.private-progress-table th:first-child,.private-progress-table td:first-child{position:sticky;left:0;z-index:1;min-width:145px;text-align:left;background:#f8faf8}
+.private-progress-table thead th{background:#edf5ee;color:#52685a;font-size:11px}
+.private-progress-table .private-mark{font-weight:900;font-size:17px;color:#08713d;background:#edf8ef}
+.private-progress-table .private-empty{color:transparent;background:#fff}
+@media(max-width:650px){.private-progress-heading{align-items:flex-start}.private-progress-table th,.private-progress-table td{min-width:65px;padding:10px}.private-progress-table th:first-child,.private-progress-table td:first-child{min-width:118px}}
 </style></head><body>
 <header><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span class="brand-copy"><strong>TRUNG TÂM CẦU LÔNG LINH ĐÀM</strong><small>LINH DAM BADMINTON CENTER</small></span></a><a href="index.html">← Về trang chủ</a></header>
 <section class="portal-hero"><div class="portal-hero-inner"><div class="hero-copy"><span class="hero-kicker">TRUNG TÂM CẦU LÔNG LINH ĐÀM · LINH DAM BADMINTON CENTER</span><h1>Hệ thống quản lý đào tạo</h1><p>Quản lý lịch giảng dạy của đội ngũ huấn luyện viên.</p></div><div class="hero-gallery"><img class="hero-main-photo" src="giai1.jpg" alt="Hoạt động tập luyện tại Trung tâm Cầu lông Linh Đàm"><div class="hero-side-photos"><img src="giai3.jpg" alt="Học viên tại trung tâm"><img src="chuyensau5.jpg" alt="Hoạt động cầu lông của trung tâm"></div></div></div></section>
@@ -134,7 +147,7 @@ td{line-height:1.55}
 </div>
 <div id="adminView" class="hidden">
 <div class="panel"><h2>Tổng quan toàn trung tâm</h2><div class="stats"><div class="stat"><span class="muted small">HLV đang hoạt động</span><b id="coachCount">0</b></div><div class="stat"><span class="muted small">Lớp đang hoạt động</span><b id="classCount">0</b></div><div class="stat"><span class="muted small">Ca đã xác nhận trong tháng</span><b id="adminCount">0</b></div></div></div>
-<div class="panel"><div class="topline"><div><h2>THEO DÕI HỌC VIÊN 1-1 TOÀN TRUNG TÂM</h2><p class="muted small">Danh sách tổng hợp của tất cả HLV · theo dõi số buổi đã học, số buổi còn lại và tình trạng từng khóa.</p></div><div class="row" style="align-items:end;gap:10px"><label style="min-width:190px;margin:0">Lọc theo HLV<select id="privateRosterCoachFilter"><option value="all">Tất cả HLV</option></select></label><button id="refreshPrivateRoster" class="secondary">Làm mới</button></div></div><div class="stats" style="margin-bottom:15px"><div class="stat"><span class="muted small">Đang học</span><b id="privateActiveCount">0</b></div><div class="stat"><span class="muted small">Học xong rồi</span><b id="privateCompletedCount">0</b></div><div class="stat"><span class="muted small">Tổng học viên</span><b id="privateTotalCount">0</b></div></div><div id="privateRoster" class="scroll"><p class="muted small">Đang tải danh mục...</p></div></div>
+<div class="panel"><div class="topline"><div><h2>THEO DÕI HỌC VIÊN 1-1 TOÀN TRUNG TÂM</h2><p class="muted small">Theo dõi theo từng học viên và từng ngày học. Có dấu x là đã học; ô trống là chưa học hoặc chưa xác nhận.</p></div><div class="row" style="align-items:end;gap:10px"><label style="min-width:190px;margin:0">Lọc theo HLV<select id="privateRosterCoachFilter"><option value="all">Tất cả HLV</option></select></label><button id="refreshPrivateRoster" class="secondary">Làm mới</button></div></div><div class="stats" style="margin-bottom:15px"><div class="stat"><span class="muted small">Đang học</span><b id="privateActiveCount">0</b></div><div class="stat"><span class="muted small">Học xong rồi</span><b id="privateCompletedCount">0</b></div><div class="stat"><span class="muted small">Tổng học viên</span><b id="privateTotalCount">0</b></div></div><p class="muted small" style="margin:0 0 10px">Quy ước: <strong style="color:#08713d">x</strong> = đã học · ô trống = chưa học / chưa xác nhận.</p><div id="privateRoster"><p class="muted small">Đang tải danh mục...</p></div></div>
 
 <div class="panel"><h2>Danh sách lớp</h2><p class="muted small">Danh mục được sắp xếp theo cơ sở; lớp cuối tuần tại 918 và Đại Thanh là cùng một lớp kế thừa, dùng chung mã lớp.</p><div id="classDirectory"></div></div>
 <div class="panel"><h2>Thêm lịch lớp</h2><form id="classForm">
@@ -334,7 +347,12 @@ async function loadPrivateRoster(){
   $('privateActiveCount').textContent=rows.filter(x=>!x.finished).length;
   $('privateCompletedCount').textContent=rows.filter(x=>x.finished).length;
   $('privateTotalCount').textContent=rows.length;
-  host.innerHTML=rows.length?'<table><thead><tr><th>Học viên</th><th>HLV phụ trách</th><th>Lịch học</th><th>Sân</th><th>Đã học / Tổng</th><th>Còn lại</th><th>Trạng thái</th></tr></thead><tbody>'+rows.map(l=>'<tr><td><strong>'+l.student_name+'</strong><div class="muted small" style="margin-top:6px">'+l.sessions.map(s=>'Buổi '+s.session_no+': '+(s.session_date?fmtDate(s.session_date):'Chưa xếp ngày')+' · '+(s.status==='completed'?'Đã học':s.status==='cancelled'?'Đã hủy':'Chưa học')).join('<br>')+'</div></td><td>'+(l.profiles?.full_name||'Chưa phân công')+'</td><td>'+(l.schedule_note||'—')+'</td><td>'+(l.venue||'—')+'</td><td><strong>'+l.completed+'/'+l.session_target+'</strong></td><td>'+l.remaining+' buổi</td><td><span class="tag '+(l.finished?'':'planned')+'">'+(l.status==='completed'?'ĐÃ XONG KHÓA':l.status==='planned'?'CHƯA BẮT ĐẦU':'ĐANG HỌC')+'</span></td></tr>').join('')+'</tbody></table>':'<p class="muted small">HLV này chưa có học viên kèm riêng được ghi nhận.</p>';
+  host.innerHTML=rows.length?rows.map(l=>{
+   const sessions=[...l.sessions].sort((a,b)=>a.session_no-b.session_no);
+   const headers=sessions.map(s=>'<th>'+ (s.session_date?Number(s.session_date.slice(8))+'/'+Number(s.session_date.slice(5,7)):'Buổi '+s.session_no) +'</th>').join('');
+   const marks=sessions.map(s=>'<td class="'+(s.status==='completed'?'private-mark':'private-empty')+'">'+(s.status==='completed'?'x':'&nbsp;')+'</td>').join('');
+   return '<section class="private-progress-card"><div class="private-progress-heading"><div><strong>'+l.student_name+'</strong><div class="muted small">'+(l.schedule_note||'Chưa có lịch')+' · '+(l.venue||'Chưa ghi sân')+' · '+(l.profiles?.full_name||'Chưa phân công')+'</div></div><span class="tag">'+l.completed+'/'+l.session_target+' BUỔI</span></div><div class="scroll"><table class="private-progress-table"><thead><tr><th>HỌC VIÊN</th>'+headers+'</tr></thead><tbody><tr><th>'+l.student_name+'</th>'+marks+'</tr></tbody></table></div></section>';
+  }).join(''):'<p class="muted small">HLV này chưa có học viên kèm riêng được ghi nhận.</p>';
  };
  coachFilter.onchange=render;render();
 }
