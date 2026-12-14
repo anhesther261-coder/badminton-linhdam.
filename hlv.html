@@ -600,7 +600,7 @@ th{font-weight:800;letter-spacing:.055em}
  .coach-avatar-wrap,.admin-avatar-wrap{width:44px;height:44px;flex-basis:44px}
  .coach-avatar-actions,.admin-avatar-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
  .profile-settings-open,.coach-inbox-button{min-height:40px;padding:8px 10px;font-size:11px}
- .coach-quick-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+ .coach-quick-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
  .coach-nav-btn{min-height:56px;position:relative;justify-content:center}
  .coach-nav-btn small{font-size:9px;letter-spacing:-.02em}
  .coach-nav-btn span{font-size:19px}
@@ -650,6 +650,18 @@ th{font-weight:800;letter-spacing:.055em}
 }
 @media(min-width:761px){#adminView>.admin-tabs{align-self:start}}
 
+
+/* DEDICATED PRIVATE LESSON REMINDER TOOL */
+#coachPrivateReminderPanel .private-reminder-stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0}
+#coachPrivateReminderPanel .private-reminder-day{margin:20px 0}
+#coachPrivateReminderPanel .private-reminder-day h3{font-size:14px;color:#075d32;margin:0 0 9px;text-transform:capitalize}
+#coachPrivateReminderPanel .private-reminder-item{display:flex;align-items:center;gap:14px;padding:14px;margin:9px 0;border:1px solid #e1ebe2;border-radius:14px;background:linear-gradient(110deg,#fff,#f8fbf8)}
+.private-reminder-time{min-width:108px;font-weight:900;color:#075d32;font-size:14px}
+.private-reminder-detail{display:flex;flex:1;min-width:0;flex-direction:column}
+.private-reminder-detail strong{font-size:14px}.private-reminder-detail span{font-size:11px;color:#718075}
+.private-reminder-empty{padding:28px 18px;text-align:center;border:1px dashed #cbdccc;border-radius:16px;background:#f8fbf8;color:#52685a}
+.private-reminder-empty strong{color:#075d32}.private-reminder-empty p{font-size:12px;margin:6px 0 0}
+@media(max-width:650px){#coachPrivateReminderPanel .private-reminder-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#coachPrivateReminderPanel .stat{padding:10px 8px}#coachPrivateReminderPanel .stat b{font-size:20px}.private-reminder-item{gap:8px;padding:11px!important;flex-wrap:wrap}.private-reminder-time{min-width:90px;font-size:12px}.private-reminder-detail{flex-basis:calc(100% - 110px)}.private-reminder-item .private-course-status{margin-left:auto}}
 
 /* PRIVATE COURSE DASHBOARD FOR COACHES */
 .private-coach-overview{margin:14px 0 18px}.private-coach-overview .stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}
@@ -721,10 +733,12 @@ th{font-weight:800;letter-spacing:.055em}
  <button type="button" class="coach-nav-btn" data-coach-target="coachMessagePanel"><span>✉</span><small>Thông báo</small><i class="coach-nav-dot hidden" id="coachNavMessageDot"></i></button>
  <button type="button" class="coach-nav-btn" data-coach-target="coachSummaryPanel"><span>◷</span><small>Công dạy</small></button>
  <button type="button" class="coach-nav-btn" data-coach-target="coachPrivatePanel"><span>◎</span><small>Lớp 1-1</small></button>
+ <button type="button" class="coach-nav-btn" data-coach-target="coachPrivateReminderPanel"><span>🔔</span><small>Nhắc dạy 1-1</small></button>
 </nav>
 <div id="coachSchedulePanel" class="panel"><div class="topline"><div><h2>Lịch dạy của tôi</h2><p class="muted small">Chỉ hiển thị các lớp ADMIN đã phân công cho tài khoản này.</p></div><input id="monthPick" type="month" style="max-width:190px"></div><label for="coachClassSelect">Chọn lớp đang phụ trách</label><select id="coachClassSelect" class="class-picker"></select><div id="coachClasses"></div><div class="group-roster-inline"><div class="topline" style="margin:16px 0 8px"><div><h3 style="margin:0;color:var(--g)">BẢNG ĐIỂM DANH LỚP ĐANG MỞ</h3><p class="muted small" style="margin:4px 0 0">Điểm danh theo tháng của lớp đang chọn · tối đa 8 buổi/tháng</p></div><span class="tag">THEO THÁNG · 8 BUỔI</span></div><div id="groupRoster"><p class="muted small">Chọn lớp để tải danh sách học viên.</p></div></div></div>
 <div id="coachMessagePanel" class="panel coach-message-card"><h2>💬 LỜI NHẮN TỪ ADMIN ĐẾN BẠN</h2><div id="coachAdminMessageText" class="message-body">Chưa có lời nhắn từ Admin.</div><div id="coachAdminMessageMeta" class="message-meta"></div></div><div id="coachSummaryPanel" class="panel"><h2>Tổng hợp công dạy</h2><div class="stats"><div class="stat"><span class="muted small">Số ca đã xác nhận</span><b id="monthCount">0</b></div><div class="stat"><span class="muted small">Tháng đang xem</span><b id="monthLabel">—</b></div></div><div id="coachHistory" class="scroll"></div></div>
 <div id="coachPrivatePanel" class="panel"><div class="topline"><div><h2>ĐIỂM DANH & TIẾN TRÌNH HỌC VIÊN 1-1</h2><p class="muted small">Thầy chọn học viên, mở bảng buổi học, cập nhật ngày học và đánh dấu đã dạy sau mỗi buổi.</p></div><button id="togglePrivateRoster" class="secondary">Mở điểm danh 1-1</button></div><div id="privateLessonRosterWrap" class="hidden"><label for="privateLessonFilter">Lọc lớp / học viên</label><select id="privateLessonFilter" class="class-picker"><option value="all">Tất cả học viên được phân công</option></select><div id="privateLessonCoach"></div></div></div>
+<div id="coachPrivateReminderPanel" class="panel"><div class="topline"><div><h2>🔔 LỊCH NHẮC DẠY 1-1</h2><p class="muted small">Lịch riêng dành cho các khóa dự kiến và đang học, tự lặp theo thứ/ngày và khung giờ đã lưu trong hồ sơ.</p></div><button type="button" class="secondary" id="refreshPrivateReminders">↻ Làm mới</button></div><div id="privateReminderDashboard"><p class="muted small">Đang tải lịch nhắc...</p></div></div>
 </div>
 <div id="adminView" class="hidden">
 <div class="admin-accountbar">
@@ -1091,6 +1105,7 @@ async function loadPrivateLessons(){
  const {data:sessions,error:sError}=await sb.from('private_lesson_sessions').select('*').in('lesson_id',ids).order('session_no');
  if(sError){host.innerHTML='<p class="notice error">'+sError.message+'</p>';return}
  privateSessionsCache=sessions||[];
+ privateScheduleReminderMarkup(privateLessonsCache);
  const filter=$('privateLessonFilter');
  const previous=filter.value||'all';
  const learnerNames=[...new Set(privateLessonsCache.map(l=>l.student_name))];
@@ -1108,26 +1123,43 @@ function privateStatusLabel(status){return status==='completed'?'Đã xong khóa
 let privateStatusView='overview';
 function privateEscape(value){return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")}
 function privateScheduleReminderMarkup(rows){
+ const host=$('privateReminderDashboard');if(!host)return;
  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),items=[];
- const dayMap={'cn':0,'chủ nhật':0,'t7':6,'thứ 7':6,'t6':5,'thứ 6':5,'t5':4,'thứ 5':4,'t4':3,'thứ 4':3,'t3':2,'thứ 3':2,'t2':1,'thứ 2':1};
- (rows||[]).filter(l=>l.status!=='completed').forEach(l=>{
-  const note=String(l.schedule_note||'').toLowerCase(),days=new Set();
-  Object.keys(dayMap).forEach(k=>{if(note.includes(k))days.add(dayMap[k])});
-  if(!days.size)return;
-  let start=today;
-  const sm=note.match(/bắt đầu\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-  if(sm)start=new Date(Number(sm[3]),Number(sm[2])-1,Number(sm[1]));
-  const tm=(l.schedule_note||'').match(/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/);
-  for(let offset=0;offset<8;offset++){
+ const dayMap={'2':1,'3':2,'4':3,'5':4,'6':5,'7':6};
+ function parseDays(note){
+  const s=String(note||'').toLowerCase(),out=new Set();
+  if(/chủ\s*nhật|\bcn\b/.test(s))out.add(0);
+  const weekday=/thứ\s*([2-7])/g;let m;
+  while((m=weekday.exec(s)))out.add(dayMap[m[1]]);
+  const compact=s.match(/\bt\s*([2-7](?:\s*[\/,.-]\s*[2-7])*)/g)||[];
+  compact.forEach(token=>{(token.match(/[2-7]/g)||[]).forEach(n=>out.add(dayMap[n]))});
+  const slashOnly=s.match(/(?:thứ\s*[2-7]|\bt\s*[2-7])\s*[\/,.-]\s*([2-7])/g)||[];
+  slashOnly.forEach(token=>{const n=token.match(/[2-7]$/)?.[0];if(n)out.add(dayMap[n])});
+  return out;
+ }
+ (rows||[]).forEach(l=>{
+  if(l.status==='completed')return;
+  const sessions=privateSessionsCache.filter(s=>s.lesson_id===l.id);
+  const done=sessions.filter(s=>s.status==='completed').length,target=Number(l.session_target||0);
+  if(target>0&&done>=target)return;
+  const note=String(l.schedule_note||''),days=parseDays(note);if(!days.size)return;
+  let startDate=today;
+  const sm=note.match(/bắt đầu\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
+  if(sm)startDate=new Date(Number(sm[3]),Number(sm[2])-1,Number(sm[1]));
+  const tm=note.match(/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/);
+  for(let offset=0;offset<14;offset++){
    const d=new Date(today);d.setDate(today.getDate()+offset);
-   if(d<start||!days.has(d.getDay()))continue;
-   const date=d.toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit'});
-   items.push({date,time:tm?tm[1]+'–'+tm[2]:'Chưa rõ giờ',name:l.student_name,venue:l.venue||'Chưa ghi sân',status:l.status});
+   if(d<startDate||!days.has(d.getDay()))continue;
+   const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+   items.push({iso,date:d.toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit'}),time:tm?tm[1]+'–'+tm[2]:'Chưa rõ giờ',name:l.student_name||'Chưa có tên',venue:l.venue||'Chưa ghi sân',status:l.status,coach:l.profiles?.full_name||''});
   }
  });
- items.sort((a,b)=>a.date.localeCompare(b.date,'vi'));
- if(!items.length)return '<section class="private-course-section"><div class="private-course-section-title"><h3>🔔 LỊCH NHẮC DẠY 1-1</h3></div><p class="muted small">Chưa có buổi kèm riêng theo lịch cố định trong 7 ngày tới.</p></section>';
- return '<section class="private-course-section"><div class="private-course-section-title"><h3>🔔 LỊCH NHẮC DẠY 1-1 · 7 NGÀY TỚI</h3><span>'+items.length+' ca</span></div>'+items.map(x=>'<article class="private-reminder-item"><strong>'+privateEscape(x.date)+' · '+privateEscape(x.time)+'</strong><div>'+privateEscape(x.name)+' · '+privateEscape(x.venue)+'</div><span class="private-course-status '+(x.status==='planned'?'planned':'active')+'">'+(x.status==='planned'?'Lớp dự kiến':'Đang học')+'</span></article>').join('')+'</section>';
+ items.sort((a,b)=>a.iso.localeCompare(b.iso)||a.time.localeCompare(b.time));
+ const todayItems=items.filter(x=>x.iso===today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0'));
+ const groups=new Map();items.forEach(x=>{if(!groups.has(x.iso))groups.set(x.iso,[]);groups.get(x.iso).push(x)});
+ const stats='<div class="stats private-reminder-stats"><div class="stat"><span class="muted small">Hôm nay</span><b>'+todayItems.length+'</b></div><div class="stat"><span class="muted small">14 ngày tới</span><b>'+items.length+'</b></div><div class="stat"><span class="muted small">Khóa có lịch nhắc</span><b>'+new Set(items.map(x=>x.name)).size+'</b></div></div>';
+ const cards=[...groups.entries()].map(([iso,list])=>'<section class="private-reminder-day"><h3>'+privateEscape(list[0].date)+'</h3>'+list.map(x=>'<article class="private-reminder-item"><div class="private-reminder-time">'+privateEscape(x.time)+'</div><div class="private-reminder-detail"><strong>'+privateEscape(x.name)+'</strong><span>'+privateEscape(x.venue)+'</span></div><span class="private-course-status '+(x.status==='planned'?'planned':'active')+'">'+(x.status==='planned'?'Dự kiến':'Đang học')+'</span></article>').join('')+'</section>').join('');
+ host.innerHTML=stats+(items.length?cards:'<div class="private-reminder-empty"><strong>Chưa có buổi dạy 1-1 sắp tới</strong><p>Chỉ các khóa dự kiến hoặc đang học có lịch cố định mới xuất hiện tại đây. Khóa đã hoàn thành sẽ không được nhắc.</p></div>');
 }
 function renderPrivateLessonRoster(){
  const host=$('privateLessonCoach'),filter=$('privateLessonFilter').value;
@@ -1147,7 +1179,7 @@ function renderPrivateLessonRoster(){
   '<div class="private-course-footer"><span class="muted small">Đã dạy '+done+'/'+l.session_target+' buổi · Còn '+remaining+' buổi</span><button class="secondary" data-open-sessions="'+l.id+'">'+(isOpen?'Thu gọn buổi học':'Xem / cập nhật buổi học')+'</button></div>'+
   (isOpen?'<div class="private-session-editor"><p class="muted small">Chọn ngày và trạng thái cho từng buổi. Buổi đã dạy cần có ngày học.</p><div class="horizontal-scroll"><div class="session-strip">'+ss.map(x=>'<div class="lesson-session '+(x.status==='completed'?'done':'')+'"><div class="day">BUỔI '+x.session_no+'</div><label>Ngày học</label><input type="date" data-date="'+x.id+'" value="'+(x.session_date||'')+'"><select data-status="'+x.id+'" style="font-size:11px;padding:7px;margin-top:7px"><option value="pending" '+(x.status==='pending'?'selected':'')+'>Chưa học</option><option value="completed" '+(x.status==='completed'?'selected':'')+'>Đã dạy</option><option value="cancelled" '+(x.status==='cancelled'?'selected':'')+'>Nghỉ / không học</option></select><button class="secondary" data-save-session="'+x.id+'">Lưu buổi</button></div>').join('')+'</div></div></div>':'')+'</article>';
  }
- host.innerHTML=privateScheduleReminderMarkup(rows)+'<div class="private-coach-overview"><div class="stats">'+[['Tổng số khóa',rows.length],['Lớp dự kiến',planned.length],['Đang học',active.length],['Đã hoàn thành',completed.length]].map(x=>'<div class="stat"><span class="muted small">'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div><nav class="private-course-tabs">'+tabs.map(t=>'<button type="button" class="private-course-tab '+(privateStatusView===t[0]?'active':'')+'" data-private-view="'+t[0]+'">'+t[1]+' <span>'+t[2]+'</span></button>').join('')+'</nav></div>'+
+ host.innerHTML='<div class="private-coach-overview"><div class="stats">'+[['Tổng số khóa',rows.length],['Lớp dự kiến',planned.length],['Đang học',active.length],['Đã hoàn thành',completed.length]].map(x=>'<div class="stat"><span class="muted small">'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div><nav class="private-course-tabs">'+tabs.map(t=>'<button type="button" class="private-course-tab '+(privateStatusView===t[0]?'active':'')+'" data-private-view="'+t[0]+'">'+t[1]+' <span>'+t[2]+'</span></button>').join('')+'</nav></div>'+
  (privateStatusView==='overview'?section('LỚP DỰ KIẾN',planned,'Chưa có lớp dự kiến.')+section('ĐANG HỌC',active,'Chưa có khóa đang học.')+section('ĐÃ HOÀN THÀNH',completed,'Chưa có khóa đã hoàn thành.'):section(tabs.find(t=>t[0]===privateStatusView)?.[1]||'Khóa học',selectedRows,'Không có khóa học trong mục này.'));
  host.querySelectorAll('[data-private-view]').forEach(btn=>btn.onclick=()=>{privateStatusView=btn.dataset.privateView;privateExpandedId=null;renderPrivateLessonRoster()});
  host.querySelectorAll('[data-open-sessions]').forEach(btn=>btn.onclick=()=>{privateExpandedId=privateExpandedId===btn.dataset.openSessions?null:btn.dataset.openSessions;renderPrivateLessonRoster()});
@@ -1155,11 +1187,13 @@ function renderPrivateLessonRoster(){
  host.querySelectorAll('[data-save-session]').forEach(btn=>btn.onclick=async()=>{const id=btn.dataset.saveSession,date=host.querySelector('[data-date="'+id+'"]').value||null,status=host.querySelector('[data-status="'+id+'"]').value;if(status==='completed'&&!date){alert('Buổi đã dạy cần chọn ngày học.');return}btn.disabled=true;const patch={session_date:date,status,confirmed_by:status==='completed'?user.id:null,confirmed_at:status==='completed'?new Date().toISOString():null,updated_at:new Date().toISOString()};const {error}=await sb.from('private_lesson_sessions').update(patch).eq('id',id);if(error){alert(error.message);btn.disabled=false;return}await loadPrivateLessons()});
 }
 $('privateLessonFilter').onchange=()=>{privateExpandedId=null;renderPrivateLessonRoster()};
+$('refreshPrivateReminders').onclick=()=>privateScheduleReminderMarkup(privateLessonsCache);
+
 $('togglePrivateRoster').onclick=()=>{const wrap=$('privateLessonRosterWrap'),opening=wrap.classList.contains('hidden');wrap.classList.toggle('hidden');$('togglePrivateRoster').textContent=opening?'Đóng danh sách học viên':'Mở danh sách học viên'};
 
 $('monthPick').onchange=loadCoach;
 function setCoachTab(id){const root=$('coachView');root.querySelectorAll('[data-coach-target]').forEach(b=>b.classList.toggle('active',b.dataset.coachTarget===id));root.querySelectorAll('.coach-tab-panel').forEach(p=>p.classList.toggle('active',p.id===id));if(id==='coachMessagePanel'){$('coachInboxDot')?.classList.add('hidden');$('coachNavMessageDot')?.classList.add('hidden')}root.dataset.activeTab=id;window.scrollTo({top:0,behavior:'smooth'});}
-function initCoachTabs(){const root=$('coachView');if(root.dataset.tabsReady==='yes')return;['coachSchedulePanel','coachMessagePanel','coachSummaryPanel','coachPrivatePanel'].forEach(id=>{const p=$(id);if(p)p.classList.add('coach-tab-panel')});root.querySelectorAll('[data-coach-target]').forEach(btn=>btn.addEventListener('click',()=>setCoachTab(btn.dataset.coachTarget)));const inbox=$('coachInboxButton');if(inbox)inbox.addEventListener('click',()=>{setCoachTab('coachMessagePanel');$('coachInboxDot')?.classList.add('hidden')});root.dataset.tabsReady='yes';setCoachTab(root.dataset.activeTab||'coachSchedulePanel');}
+function initCoachTabs(){const root=$('coachView');if(root.dataset.tabsReady==='yes')return;['coachSchedulePanel','coachMessagePanel','coachSummaryPanel','coachPrivatePanel','coachPrivateReminderPanel'].forEach(id=>{const p=$(id);if(p)p.classList.add('coach-tab-panel')});root.querySelectorAll('[data-coach-target]').forEach(btn=>btn.addEventListener('click',()=>setCoachTab(btn.dataset.coachTarget)));const inbox=$('coachInboxButton');if(inbox)inbox.addEventListener('click',()=>{setCoachTab('coachMessagePanel');$('coachInboxDot')?.classList.add('hidden')});root.dataset.tabsReady='yes';setCoachTab(root.dataset.activeTab||'coachSchedulePanel');}
 
 const COACH_PAY_RATES={'Thầy Hiếu':300000,'Thầy Hùng':250000,'Thầy Bách':200000,'Thầy Nghĩa':200000,'Thầy Lâm':350000};
 const COACH_TITLES={'Thầy Hiếu':'HLV','Thầy Hùng':'HLV','Thầy Bách':'HLV','Thầy Nghĩa':'HLV','Thầy Lâm':'HLV Trưởng'};
