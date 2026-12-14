@@ -679,7 +679,7 @@ th{font-weight:800;letter-spacing:.055em}
 </section>
 <section id="login" class="panel narrow">
 <h1>Đăng nhập HLV / ADMIN</h1><p class="muted">Sử dụng tài khoản được trung tâm cấp.</p>
-<form id="loginForm"><label>Tên đăng nhập</label><input id="username" type="text" required autocomplete="username"><label>Mật khẩu</label><input id="password" type="password" required autocomplete="current-password"><button style="width:100%;margin-top:16px">Đăng nhập</button></form>
+<form id="loginForm"><label>Tên đăng nhập</label><input id="username" type="text" required autocomplete="username"><label>Mật khẩu</label><input id="password" type="password" required autocomplete="current-password"><button type="submit" style="width:100%;margin-top:16px">Đăng nhập</button></form>
 <div id="loginMsg" class="notice hidden"></div>
 <section class="recruit" id="recruit" style="margin:22px 0 0;background:#fff;border:1px solid #e1ebe2;border-radius:18px;padding:18px;display:block;box-shadow:0 8px 24px #173c1c0a">
 <div><span class="tag">CƠ HỘI ĐỒNG HÀNH CÙNG TRUNG TÂM</span><h2 style="margin:12px 0 8px">Bạn muốn trở thành HLV dạy cầu lông tại TTCL Linh Đàm?</h2><p class="muted small" style="max-width:100%;line-height:1.8">Trung tâm tìm kiếm HLV có chuyên môn và kỹ thuật cầu lông tốt, có kinh nghiệm thi đấu hoặc huấn luyện, yêu thích cầu lông, tâm huyết với công việc giảng dạy và có tinh thần trách nhiệm.</p></div>
@@ -850,14 +850,15 @@ $('loginForm').onsubmit=async e=>{
  $('loginMsg').classList.add('hidden');
  try{
   if(!sb)throw new Error('Chưa khởi tạo được kết nối hệ thống. Vui lòng tải lại trang.');
-  const {error}=await sb.auth.signInWithPassword({email:$('username').value.trim().toLowerCase()+'@accounts.linhdam.invalid',password:$('password').value});
+  const {data,error}=await sb.auth.signInWithPassword({email:$('username').value.trim().toLowerCase()+'@accounts.linhdam.invalid',password:$('password').value});
   if(error)throw error;
+  if(!data?.user)throw new Error('Đăng nhập chưa trả về thông tin tài khoản. Vui lòng thử lại.');
   // Chuyển khỏi màn hình đăng nhập ngay khi Supabase xác thực thành công.
   $('config').classList.add('hidden');$('config').style.display='none';
   $('login').classList.add('hidden');$('login').style.display='none';
   $('app').classList.remove('hidden');$('app').style.display='block';
   let status=$('appMsg');if(status){status.textContent='Đang tải hồ sơ và dữ liệu...';status.className='notice'}
-  await loadProfile();
+  await loadProfile(data.user);
  }catch(error){
   console.error('Lỗi đăng nhập:',error);
   $('app').classList.add('hidden');$('app').style.display='none';
