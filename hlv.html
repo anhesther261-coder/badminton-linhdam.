@@ -844,7 +844,36 @@ $('saveConfig').onclick=()=>{const url=$('sbUrl').value.trim(),key=$('sbKey').va
 
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginMsg').classList.add('hidden');const {error}=await sb.auth.signInWithPassword({email:$('username').value.trim().toLowerCase()+'@accounts.linhdam.invalid',password:$('password').value});if(error){msg($('loginMsg'),error.message,'error');return}await loadProfile()};
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
-async function loadProfile(){const {data:{user:u}}=await sb.auth.getUser();user=u;if(!user)return;const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error||!p||!p.active){msg($('loginMsg'),error?.message||'Tài khoản chưa được kích hoạt.','error');await sb.auth.signOut();return}profile=p;initProfileSettings();$('config').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent='Xin chào, '+p.full_name+'!';$('roleText').textContent=p.role==='admin'?'Quản trị viên toàn hệ thống':'Tài khoản huấn luyện viên';if(p.role==='admin'){$('coachAccountbar').classList.add('hidden');$('adminView').classList.remove('hidden');await loadAdmin()}else{$('coachAccountbar').classList.remove('hidden');$('coachView').classList.remove('hidden');initCoachProfile();initCoachTabs();$('monthPick').value=localDate(new Date()).slice(0,7);await loadCoach();await loadPrivateLessons();await loadCoachAdminMessage()}}
+async function loadProfile(){
+ try{
+  const {data:{user:u}={},error:authError}=await sb.auth.getUser();
+  if(authError)throw authError;
+  user=u;
+  if(!user){msg($('loginMsg'),'Không lấy được thông tin phiên đăng nhập. Vui lòng đăng nhập lại.','error');return}
+  const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();
+  if(error)throw error;
+  if(!p||!p.active){msg($('loginMsg'),'Tài khoản chưa được kích hoạt. Vui lòng liên hệ Admin.','error');await sb.auth.signOut();return}
+  profile=p;
+  // Chuyển vào hệ thống ngay khi xác thực và hồ sơ hợp lệ; các phần tải dữ liệu chạy sau.
+  $('config').classList.add('hidden');$('config').style.display='none';
+  $('login').classList.add('hidden');$('login').style.display='none';
+  $('app').classList.remove('hidden');$('app').style.display='block';
+  $('welcome').textContent='Xin chào, '+(p.full_name||'bạn')+'!';
+  $('roleText').textContent=p.role==='admin'?'Quản trị viên toàn hệ thống':'Tài khoản huấn luyện viên';
+  try{initProfileSettings()}catch(settingsError){console.error('Không khởi tạo được cài đặt hồ sơ:',settingsError)}
+  if(p.role==='admin'){
+   $('coachAccountbar').classList.add('hidden');$('adminView').classList.remove('hidden');
+   try{await loadAdmin()}catch(loadError){console.error('Lỗi tải khu vực Admin:',loadError);msg($('loginMsg'),'Đã vào hệ thống nhưng có lỗi khi tải dữ liệu quản trị: '+loadError.message,'error')}
+  }else{
+   $('coachAccountbar').classList.remove('hidden');$('coachView').classList.remove('hidden');
+   try{initCoachProfile();initCoachTabs();$('monthPick').value=localDate(new Date()).slice(0,7);await loadCoach();await loadPrivateLessons();await loadCoachAdminMessage()}
+   catch(loadError){console.error('Lỗi tải khu vực HLV:',loadError);alert('Đã đăng nhập nhưng một số dữ liệu chưa tải được: '+loadError.message)}
+  }
+ }catch(error){
+  console.error('Lỗi sau khi xác thực / tải hồ sơ:',error);
+  msg($('loginMsg'),'Xác thực thành công nhưng chưa tải được hồ sơ: '+(error.message||'Lỗi không xác định'),'error');
+ }
+}
 let coachClassesCache=[];
 
 function scheduledClassSessions(c){
