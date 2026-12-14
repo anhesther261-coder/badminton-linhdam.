@@ -1278,7 +1278,8 @@ async function loadAdmin(){
  $('assignments').innerHTML=(ass||[]).map(a=>'<p class="small">• '+a.coach.full_name+' — '+a.classes.title+' ('+a.classes.venue+' · '+fmtTime(a.classes.start_time)+'–'+fmtTime(a.classes.end_time)+')</p>').join('')||'<p class="muted small">Chưa có phân công.</p>';
  await loadPrivateRoster();await loadAdminEnrollments()
 }
-let adminEnrollmentCache=[];\nlet adminGroupAttendanceCache=[];
+let adminEnrollmentCache=[];
+let adminGroupAttendanceCache=[];
 function enrollmentStatusLabel(status){return status==='active'?'Đang học':status==='paused'?'Tạm dừng':status==='completed'?'Hoàn tất':'Đã hủy'}
 function renderAdminEnrollments(){
  const host=$('adminEnrollmentList');if(!host)return;
