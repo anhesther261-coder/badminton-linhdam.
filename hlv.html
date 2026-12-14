@@ -394,6 +394,41 @@ html{scroll-behavior:smooth;scroll-padding-top:90px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.admin-tab-panel{animation:none}}
 
+
+/* ===== PREMIUM SEPARATE WORKSPACES ===== */
+:root{--ld-forest:#075d32;--ld-leaf:#0c8047;--ld-gold:#f4c84a;--ld-cream:#fff8df;--ld-surface:#fff;--ld-ink:#183126}
+body{background:linear-gradient(135deg,#edf5ee 0%,#f7f8f2 48%,#edf3ee 100%);background-attachment:fixed}
+.portal-hero{background:linear-gradient(115deg,#063f27 0%,#08713d 62%,#d5a936 150%);box-shadow:0 18px 50px #164a2a18}
+.panel{border:1px solid #e3ebe2;border-radius:20px;box-shadow:0 12px 34px rgba(28,66,40,.055);background:rgba(255,255,255,.96)}
+.coach-tab-panel{display:none!important;animation:ldEnter .22s ease}
+.coach-tab-panel.active{display:block!important}
+.coach-quick-nav{position:sticky;top:10px;background:rgba(255,255,255,.96);border:1px solid #dce8dd;border-radius:18px;padding:8px;box-shadow:0 12px 30px rgba(21,63,34,.1);backdrop-filter:blur(18px)}
+.coach-nav-btn{border-radius:13px;min-height:48px}
+.coach-nav-btn.active{background:linear-gradient(135deg,#e7f4e9,#f5faef);border-color:#c8e0cc;box-shadow:inset 0 0 0 1px #fff;color:#075d32}
+#coachMessagePanel{background:linear-gradient(135deg,#fff8d9 0%,#fffdf3 58%,#fff2bd 100%);border:1px solid #f0d77a;border-left:6px solid #e7b72e;box-shadow:0 16px 38px rgba(164,126,23,.12);border-radius:22px;min-height:220px}
+#coachMessagePanel h2{color:#795711}
+#coachAdminMessageText{background:rgba(255,255,255,.78);border:1px solid #f2dfa0;border-radius:16px;padding:20px;color:#4d3b16;line-height:1.8;min-height:110px;white-space:pre-wrap}
+#coachAdminMessageMeta{color:#8b712d}
+#adminView>.admin-tabs{border-radius:18px;padding:9px;background:rgba(255,255,255,.96);box-shadow:0 10px 28px rgba(20,61,32,.08)}
+#adminView .admin-tab{border-radius:12px}
+#adminView .admin-tab.active{background:linear-gradient(135deg,#075d32,#0b8750);box-shadow:0 7px 18px #075d3226}
+#adminView .admin-tab-panel>.panel{border-radius:20px}
+#adminView .admin-tab-panel[data-admin-panel="messages"]>.panel{background:linear-gradient(135deg,#fff8dc,#fffdf4 60%,#fff2bf);border-color:#f0d77a;box-shadow:0 14px 35px rgba(164,126,23,.1)}
+#adminCoachMessages{background:rgba(255,255,255,.72);border:1px solid #f1dfa4;border-radius:16px;padding:16px}
+button{transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+button:active{transform:translateY(1px)}
+@keyframes ldEnter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:760px){
+ #coachView{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+ #coachView .coach-quick-nav{position:fixed;top:auto;bottom:calc(9px + env(safe-area-inset-bottom));left:9px;right:9px;z-index:1000;border-radius:19px;padding:7px;box-shadow:0 12px 35px rgba(10,50,25,.2)}
+ .coach-nav-btn{min-height:52px}
+ #coachView .coach-nav-btn small{font-size:10px}
+ #adminView>.admin-tabs{position:sticky;top:5px;z-index:45}
+ #adminView>.admin-tabs:before{font-size:8px}
+ .portal-hero{padding-top:26px;padding-bottom:26px}
+ .panel{border-radius:17px;padding:16px}
+ #coachMessagePanel{padding:18px}
+}
 </style></head><body>
 <div id="pwaSplash" aria-hidden="true"><div class="pwa-splash-card"><div class="pwa-splash-brand">LINH DAM BADMINTON CENTER</div><div class="pwa-splash-logo-wrap"><img src="/logo.png" alt="Logo chính thức Trung tâm Cầu lông Linh Đàm"></div><h2>Coach - Linh Đàm</h2><p>ĐIỂM DANH · QUẢN LÝ LỊCH DẠY</p><div class="pwa-splash-rule"></div><div class="pwa-splash-loading" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
 <header><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span class="brand-copy"><strong>TRUNG TÂM CẦU LÔNG LINH ĐÀM</strong><small>LINH DAM BADMINTON CENTER</small></span></a><button type="button" id="pwaInstallBtn" class="pwa-install-btn" hidden>＋ Cài ứng dụng</button><a href="index.html">← Về trang chủ</a></header>
@@ -504,7 +539,7 @@ $('saveConfig').onclick=()=>{const url=$('sbUrl').value.trim(),key=$('sbKey').va
 
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginMsg').classList.add('hidden');const {error}=await sb.auth.signInWithPassword({email:$('username').value.trim().toLowerCase()+'@accounts.linhdam.invalid',password:$('password').value});if(error){msg($('loginMsg'),error.message,'error');return}await loadProfile()};
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
-async function loadProfile(){const {data:{user:u}}=await sb.auth.getUser();user=u;if(!user)return;const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error||!p||!p.active){msg($('loginMsg'),error?.message||'Tài khoản chưa được kích hoạt.','error');await sb.auth.signOut();return}profile=p;$('config').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent=p.role==='admin'?'Xin chào, Quản trị viên Bảo Bình!':'Xin chào, '+p.full_name+'!';$('roleText').textContent=p.role==='admin'?'Quản trị viên toàn hệ thống':'Tài khoản huấn luyện viên';if(p.role==='admin'){$('coachAccountbar').classList.add('hidden');$('adminView').classList.remove('hidden');await loadAdmin()}else{$('coachAccountbar').classList.remove('hidden');$('coachView').classList.remove('hidden');initCoachProfile();$('monthPick').value=localDate(new Date()).slice(0,7);await loadCoach();await loadPrivateLessons();await loadCoachAdminMessage()}}
+async function loadProfile(){const {data:{user:u}}=await sb.auth.getUser();user=u;if(!user)return;const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error||!p||!p.active){msg($('loginMsg'),error?.message||'Tài khoản chưa được kích hoạt.','error');await sb.auth.signOut();return}profile=p;$('config').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent=p.role==='admin'?'Xin chào, Quản trị viên Bảo Bình!':'Xin chào, '+p.full_name+'!';$('roleText').textContent=p.role==='admin'?'Quản trị viên toàn hệ thống':'Tài khoản huấn luyện viên';if(p.role==='admin'){$('coachAccountbar').classList.add('hidden');$('adminView').classList.remove('hidden');await loadAdmin()}else{$('coachAccountbar').classList.remove('hidden');$('coachView').classList.remove('hidden');initCoachProfile();initCoachTabs();$('monthPick').value=localDate(new Date()).slice(0,7);await loadCoach();await loadPrivateLessons();await loadCoachAdminMessage()}}
 let coachClassesCache=[];
 
 function scheduledClassSessions(c){
@@ -696,7 +731,9 @@ $('privateLessonFilter').onchange=()=>{privateExpandedId=null;renderPrivateLesso
 $('togglePrivateRoster').onclick=()=>{const wrap=$('privateLessonRosterWrap'),opening=wrap.classList.contains('hidden');wrap.classList.toggle('hidden');$('togglePrivateRoster').textContent=opening?'Đóng danh sách học viên':'Mở danh sách học viên'};
 
 $('monthPick').onchange=loadCoach;
-document.querySelectorAll('[data-coach-target]').forEach(btn=>btn.addEventListener('click',()=>{const target=$(btn.dataset.coachTarget);if(!target)return;document.querySelectorAll('.coach-nav-btn').forEach(x=>x.classList.toggle('active',x===btn));target.scrollIntoView({behavior:'smooth',block:'start'});}));
+function setCoachTab(id){const root=$('coachView');root.querySelectorAll('[data-coach-target]').forEach(b=>b.classList.toggle('active',b.dataset.coachTarget===id));root.querySelectorAll('.coach-tab-panel').forEach(p=>p.classList.toggle('active',p.id===id));root.dataset.activeTab=id;window.scrollTo({top:0,behavior:'smooth'});}
+function initCoachTabs(){const root=$('coachView');if(root.dataset.tabsReady==='yes')return;['coachSchedulePanel','coachMessagePanel','coachSummaryPanel','coachPrivatePanel'].forEach(id=>{const p=$(id);if(p)p.classList.add('coach-tab-panel')});root.querySelectorAll('[data-coach-target]').forEach(btn=>btn.addEventListener('click',()=>setCoachTab(btn.dataset.coachTarget)));root.dataset.tabsReady='yes';setCoachTab(root.dataset.activeTab||'coachSchedulePanel');}
+
 const COACH_PAY_RATES={'Thầy Hiếu':300000,'Thầy Hùng':250000,'Thầy Bách':200000,'Thầy Nghĩa':200000,'Thầy Lâm':350000};
 const COACH_TITLES={'Thầy Hiếu':'HLV','Thầy Hùng':'HLV','Thầy Bách':'HLV','Thầy Nghĩa':'HLV','Thầy Lâm':'HLV Trưởng'};
 let adminCoaches=[],adminClasses=[];
