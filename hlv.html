@@ -583,6 +583,73 @@ th{font-weight:800;letter-spacing:.055em}
 .profile-settings-avatar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;margin-top:10px;border-top:1px solid #e8efe9;border-bottom:1px solid #e8efe9}.profile-settings-avatar p{margin:3px 0 0}.profile-settings-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:17px}.profile-settings-actions button{min-width:105px}
 @media(max-width:560px){.profile-settings-card{padding:19px;border-radius:18px}.profile-settings-grid{grid-template-columns:1fr}.profile-settings-avatar{align-items:flex-start;flex-direction:column}.profile-settings-open{font-size:12px;padding:9px 12px}}
 
+
+/* MOBILE-FIRST STAFF WORKSPACE */
+@media(max-width:760px){
+ html{scroll-padding-top:14px;-webkit-text-size-adjust:100%}
+ body{overscroll-behavior-y:contain}
+ #app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ #app>.panel:first-child{padding:12px 14px;gap:10px;align-items:center}
+ #app>.panel:first-child h1{font-size:18px}
+ #app>.panel:first-child #roleText{font-size:11px}
+ #app>.panel:first-child #logout{min-height:42px;padding:9px 12px;font-size:12px}
+ .coach-accountbar,.admin-accountbar{padding:11px 12px;gap:10px;align-items:center}
+ .coach-account-identity,.admin-account-identity{min-width:0;gap:9px}
+ .coach-account-identity strong,.admin-account-identity strong{font-size:13px}
+ .coach-account-identity small,.admin-account-identity small{font-size:9px;line-height:1.35}
+ .coach-avatar-wrap,.admin-avatar-wrap{width:44px;height:44px;flex-basis:44px}
+ .coach-avatar-actions,.admin-avatar-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+ .profile-settings-open,.coach-inbox-button{min-height:40px;padding:8px 10px;font-size:11px}
+ .coach-quick-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+ .coach-nav-btn{min-height:56px;position:relative;justify-content:center}
+ .coach-nav-btn small{font-size:9px;letter-spacing:-.02em}
+ .coach-nav-btn span{font-size:19px}
+ .coach-nav-dot{position:absolute;top:5px;right:calc(50% - 17px);width:7px;height:7px;border-radius:50%;background:#e14d3d;box-shadow:0 0 0 2px white}
+ #coachView>.panel{padding:15px 13px;border-radius:16px}
+ #coachView h2{font-size:15px;line-height:1.35}
+ #coachView label{font-size:12px}
+ #coachView input:not([type=checkbox]),#coachView select,#coachView textarea,
+ #adminView input:not([type=checkbox]),#adminView select,#adminView textarea{min-height:44px;font-size:16px}
+ #coachView button,#adminView button{min-height:42px;touch-action:manipulation}
+ #coachView .row,#adminView .row{gap:9px;flex-wrap:wrap}
+ #coachView .row>*,#adminView .row>*{min-width:0;max-width:100%}
+ #coachView .topline,#adminView .topline{gap:10px}
+ #coachView table,#adminView table{min-width:620px;font-size:12px}
+ #coachView th,#coachView td,#adminView th,#adminView td{padding:10px 9px}
+ #groupRoster,.horizontal-scroll,.scroll,#privateRoster,#payrollTable{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ #coachClasses .session-cell,#privateLessonCoach .lesson-session{min-height:120px}
+ #coachClasses .session-cell button,#privateLessonCoach .lesson-session button{min-height:46px;font-size:13px}
+ #coachMessagePanel{padding:17px!important;min-height:0}
+ #coachAdminMessageText{padding:15px;font-size:14px;line-height:1.7;min-height:90px}
+ #adminView{padding-bottom:calc(88px + env(safe-area-inset-bottom));row-gap:9px}
+ #adminView>.admin-accountbar{grid-column:1}
+ #adminView>.admin-tabs{
+  position:fixed;left:8px;right:8px;bottom:calc(7px + env(safe-area-inset-bottom));top:auto;
+  z-index:1100;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;
+  padding:7px 4px;border-radius:17px;background:rgba(255,255,255,.97);
+  box-shadow:0 8px 32px rgba(12,48,25,.2);backdrop-filter:blur(18px);
+  border:1px solid #dce8dd;overflow:visible
+ }
+ #adminView>.admin-tabs:before{display:none}
+ #adminView .admin-tab{display:flex;align-items:center;justify-content:center;text-align:center;
+  white-space:normal;word-break:normal;line-height:1.2;font-size:9px;font-weight:800;
+  min-height:54px;padding:5px 2px;border-radius:10px;flex:initial;width:auto}
+ #adminView .admin-tab.active{box-shadow:inset 0 -3px #08713d}
+ #adminView>.admin-tab-panel{grid-column:1;grid-row:auto;min-width:0}
+ #adminView .admin-tab-panel>.panel{padding:15px 13px;border-radius:16px}
+ #adminView .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+ #adminView .stat{padding:12px}
+ #adminView .stat b{font-size:21px}
+ #profileSettingsModal{padding:10px}
+ #profileSettingsModal .profile-settings-card{max-height:90dvh;padding:17px}
+}
+@media(max-width:390px){
+ .coach-nav-btn small{font-size:8px}
+ .profile-settings-open,.coach-inbox-button{font-size:10px;padding:7px 8px}
+ #adminView .admin-tab{font-size:8px}
+}
+@media(min-width:761px){#adminView>.admin-tabs{align-self:start}}
+
 </style></head><body>
 <div id="pwaSplash" aria-hidden="true"><div class="pwa-splash-card"><div class="pwa-splash-brand">LINH DAM BADMINTON CENTER</div><div class="pwa-splash-logo-wrap"><img src="/logo.png" alt="Logo chính thức Trung tâm Cầu lông Linh Đàm"></div><h2>Coach - Linh Đàm</h2><p>ĐIỂM DANH · QUẢN LÝ LỊCH DẠY</p><div class="pwa-splash-rule"></div><div class="pwa-splash-loading" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
 <header><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span class="brand-copy"><strong>TRUNG TÂM CẦU LÔNG LINH ĐÀM</strong><small>LINH DAM BADMINTON CENTER</small></span></a><button type="button" id="pwaInstallBtn" class="pwa-install-btn" hidden>＋ Cài ứng dụng</button><a href="index.html">← Về trang chủ</a></header>
@@ -614,6 +681,7 @@ th{font-weight:800;letter-spacing:.055em}
 <div id="coachView" class="hidden">
 <nav class="coach-quick-nav" aria-label="Điều hướng nhanh HLV">
  <button type="button" class="coach-nav-btn active" data-coach-target="coachSchedulePanel"><span>▦</span><small>Lịch & điểm danh</small></button>
+ <button type="button" class="coach-nav-btn" data-coach-target="coachMessagePanel"><span>✉</span><small>Thông báo</small><i class="coach-nav-dot hidden" id="coachNavMessageDot"></i></button>
  <button type="button" class="coach-nav-btn" data-coach-target="coachSummaryPanel"><span>◷</span><small>Công dạy</small></button>
  <button type="button" class="coach-nav-btn" data-coach-target="coachPrivatePanel"><span>◎</span><small>Lớp 1-1</small></button>
 </nav>
@@ -920,7 +988,7 @@ $('privateLessonFilter').onchange=()=>{privateExpandedId=null;renderPrivateLesso
 $('togglePrivateRoster').onclick=()=>{const wrap=$('privateLessonRosterWrap'),opening=wrap.classList.contains('hidden');wrap.classList.toggle('hidden');$('togglePrivateRoster').textContent=opening?'Đóng danh sách học viên':'Mở danh sách học viên'};
 
 $('monthPick').onchange=loadCoach;
-function setCoachTab(id){const root=$('coachView');root.querySelectorAll('[data-coach-target]').forEach(b=>b.classList.toggle('active',b.dataset.coachTarget===id));root.querySelectorAll('.coach-tab-panel').forEach(p=>p.classList.toggle('active',p.id===id));root.dataset.activeTab=id;window.scrollTo({top:0,behavior:'smooth'});}
+function setCoachTab(id){const root=$('coachView');root.querySelectorAll('[data-coach-target]').forEach(b=>b.classList.toggle('active',b.dataset.coachTarget===id));root.querySelectorAll('.coach-tab-panel').forEach(p=>p.classList.toggle('active',p.id===id));if(id==='coachMessagePanel'){$('coachInboxDot')?.classList.add('hidden');$('coachNavMessageDot')?.classList.add('hidden')}root.dataset.activeTab=id;window.scrollTo({top:0,behavior:'smooth'});}
 function initCoachTabs(){const root=$('coachView');if(root.dataset.tabsReady==='yes')return;['coachSchedulePanel','coachMessagePanel','coachSummaryPanel','coachPrivatePanel'].forEach(id=>{const p=$(id);if(p)p.classList.add('coach-tab-panel')});root.querySelectorAll('[data-coach-target]').forEach(btn=>btn.addEventListener('click',()=>setCoachTab(btn.dataset.coachTarget)));const inbox=$('coachInboxButton');if(inbox)inbox.addEventListener('click',()=>{setCoachTab('coachMessagePanel');$('coachInboxDot')?.classList.add('hidden')});root.dataset.tabsReady='yes';setCoachTab(root.dataset.activeTab||'coachSchedulePanel');}
 
 const COACH_PAY_RATES={'Thầy Hiếu':300000,'Thầy Hùng':250000,'Thầy Bách':200000,'Thầy Nghĩa':200000,'Thầy Lâm':350000};
@@ -933,7 +1001,7 @@ async function loadCoachAdminMessage(){
  const message=(data?.message||'').trim();
  $('coachAdminMessageText').textContent=message||'Hiện tại Admin chưa có thông báo dành riêng cho bạn.';
  $('coachAdminMessageMeta').textContent=data?.updated_at?'Cập nhật lần cuối: '+new Date(data.updated_at).toLocaleString('vi-VN'):'';
- const dot=$('coachInboxDot');if(dot)dot.classList.toggle('hidden',!message);
+ const dot=$('coachInboxDot');if(dot)dot.classList.toggle('hidden',!message);const navDot=$('coachNavMessageDot');if(navDot)navDot.classList.toggle('hidden',!message);
 }
 async function loadAdminCoachMessages(){
  const host=$('adminCoachMessages');if(!host)return;
