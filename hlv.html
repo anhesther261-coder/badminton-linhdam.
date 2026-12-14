@@ -1100,7 +1100,7 @@ async function loadPrivateLessons(){
  const {data:lessons,error}=await sb.from('private_lessons').select('*').eq('coach_id',user.id).order('created_at');
  if(error){host.innerHTML='<p class="notice error">'+error.message+'</p>';return}
  privateLessonsCache=lessons||[];
- if(!privateLessonsCache.length){host.innerHTML='<p class="muted small">Chưa có học viên kèm riêng được phân công cho tài khoản này.</p>';return}
+ if(!privateLessonsCache.length){privateSessionsCache=[];privateScheduleReminderMarkup([]);host.innerHTML='<p class="muted small">Chưa có học viên kèm riêng được phân công cho tài khoản này.</p>';return}
  const ids=privateLessonsCache.map(x=>x.id);
  const {data:sessions,error:sError}=await sb.from('private_lesson_sessions').select('*').in('lesson_id',ids).order('session_no');
  if(sError){host.innerHTML='<p class="notice error">'+sError.message+'</p>';return}
