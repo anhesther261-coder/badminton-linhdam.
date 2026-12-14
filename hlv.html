@@ -825,19 +825,21 @@ function initClient(){
  try{localStorage.setItem(cfgKey,JSON.stringify(c))}catch(e){console.warn('Không thể lưu cấu hình trên trình duyệt:',e)}
  $('sbUrl').value=c.url;$('sbKey').value=c.key;
  if(!window.supabase||!window.supabase.createClient){
-  $('config').classList.add('hidden');$('login').classList.remove('hidden');
+  $('config').style.display='none';$('login').style.display='block';$('login').classList.remove('hidden');
   msg($('loginMsg'),'Không tải được thư viện kết nối Supabase. Hãy kiểm tra mạng và tải lại trang.','error');return;
  }
  try{
   sb=window.supabase.createClient(c.url,c.key);
-  $('config').classList.add('hidden');$('login').classList.remove('hidden');
+  $('config').style.display='none';$('login').style.display='block';$('login').classList.remove('hidden');
   sb.auth.getSession().then(({data,error})=>{if(error)console.warn('Kiểm tra phiên đăng nhập:',error);if(data&&data.session)loadProfile()}).catch(error=>console.error('Không thể kiểm tra phiên đăng nhập:',error));
  }catch(error){
   console.error('Lỗi khởi tạo Supabase:',error);
-  $('config').classList.add('hidden');$('login').classList.remove('hidden');
+  $('config').style.display='none';$('login').style.display='block';$('login').classList.remove('hidden');
   msg($('loginMsg'),'Không thể khởi tạo kết nối Supabase. Hãy tải lại trang.','error');
  }
 }
+// Khởi tạo kết nối ngay sau khi khai báo hàm, trước các trình xử lý giao diện khác.
+try{initClient()}catch(error){console.error('Portal bootstrap failed:',error);$('config').style.display='none';$('login').style.display='block';msg($('loginMsg'),'Không thể khởi tạo cổng HLV. Vui lòng tải lại trang.','error')}
 $('saveConfig').onclick=()=>{const url=$('sbUrl').value.trim(),key=$('sbKey').value.trim();if(!url.startsWith('https://')||!key){alert('Vui lòng nhập đúng Project URL và anon/public key.');return}localStorage.setItem(cfgKey,JSON.stringify({url,key}));initClient()};
 
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginMsg').classList.add('hidden');const {error}=await sb.auth.signInWithPassword({email:$('username').value.trim().toLowerCase()+'@accounts.linhdam.invalid',password:$('password').value});if(error){msg($('loginMsg'),error.message,'error');return}await loadProfile()};
@@ -1323,7 +1325,7 @@ function downloadCsv(rows,name){const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+Stri
 $('exportCsv').onclick=()=>{const rows=[['HLV','Ngày','Thứ','Lớp','Sân','Giờ'],...adminRows.map(a=>[a.coach.full_name,a.session_date,shortDay(a.session_date),a.classes.title,venueForDate(a.classes,a.session_date),classTime(a.classes)])];downloadCsv(rows,'cham-cong-hlv-'+$('adminMonth').value+'.csv')};
 $('exportPayroll').onclick=()=>{const rows=getPayrollRows().filter(r=>$('payrollCoachFilter').value==='all'||r.coach.id===$('payrollCoachFilter').value);const data=[['Tháng','HLV','Chức vụ','Số buổi','Mức công/buổi','Tổng tiền'],...rows.map(r=>[$('adminMonth').value,r.coach.full_name,COACH_TITLES[r.coach.full_name]||'HLV',r.count,r.rate,r.total])];const suffix=rows.length===1?rows[0].coach.full_name.replaceAll(' ','-'):'toan-trung-tam';downloadCsv(data,'bang-luong-'+$('adminMonth').value+'-'+suffix+'.csv')};
 $('adminView').querySelectorAll('[data-admin-tab]').forEach(btn=>btn.addEventListener('click',()=>setAdminTab(btn.dataset.adminTab)));
-initClient();
+// initClient đã được gọi ở đầu phần khởi tạo.
 </script>
 <script>
 (function(){
