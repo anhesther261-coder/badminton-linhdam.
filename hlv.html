@@ -574,6 +574,15 @@ th{font-weight:800;letter-spacing:.055em}
 .coach-inbox-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e34d3d;box-shadow:0 0 0 3px rgba(227,77,61,.14);vertical-align:top;margin-left:3px}
 @media(max-width:650px){#app{padding:8px;border-radius:19px}#app::before{border-radius:19px;background-position:56% center}.coach-accountbar{align-items:flex-start}.coach-avatar-actions{width:100%;justify-content:space-between}.coach-inbox-button{flex:0 0 auto}}
 
+
+.profile-settings-open{white-space:nowrap}.coach-avatar-actions #coachAvatarChoose,.admin-avatar-actions #adminAvatarChoose{display:none}
+.profile-settings-backdrop{position:fixed;inset:0;z-index:9999;background:rgba(13,35,22,.48);backdrop-filter:blur(7px);display:grid;place-items:center;padding:18px;overflow:auto}
+.profile-settings-card{width:min(100%,620px);max-height:min(92vh,820px);overflow:auto;background:#fff;border:1px solid #e0ebe2;border-radius:22px;padding:25px;box-shadow:0 24px 80px #102d1c35}
+.profile-settings-heading{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;margin-bottom:12px}.profile-settings-heading h2{font-size:22px;margin:10px 0 4px}.profile-settings-heading p{margin:0}.profile-settings-close{min-width:40px;width:40px;height:40px;padding:0;border-radius:50%}
+.profile-settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 15px}.profile-settings-grid label{margin:9px 0;font-size:12px}.profile-settings-grid input{margin-top:6px}
+.profile-settings-avatar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;margin-top:10px;border-top:1px solid #e8efe9;border-bottom:1px solid #e8efe9}.profile-settings-avatar p{margin:3px 0 0}.profile-settings-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:17px}.profile-settings-actions button{min-width:105px}
+@media(max-width:560px){.profile-settings-card{padding:19px;border-radius:18px}.profile-settings-grid{grid-template-columns:1fr}.profile-settings-avatar{align-items:flex-start;flex-direction:column}.profile-settings-open{font-size:12px;padding:9px 12px}}
+
 </style></head><body>
 <div id="pwaSplash" aria-hidden="true"><div class="pwa-splash-card"><div class="pwa-splash-brand">LINH DAM BADMINTON CENTER</div><div class="pwa-splash-logo-wrap"><img src="/logo.png" alt="Logo chính thức Trung tâm Cầu lông Linh Đàm"></div><h2>Coach - Linh Đàm</h2><p>ĐIỂM DANH · QUẢN LÝ LỊCH DẠY</p><div class="pwa-splash-rule"></div><div class="pwa-splash-loading" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
 <header><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span class="brand-copy"><strong>TRUNG TÂM CẦU LÔNG LINH ĐÀM</strong><small>LINH DAM BADMINTON CENTER</small></span></a><button type="button" id="pwaInstallBtn" class="pwa-install-btn" hidden>＋ Cài ứng dụng</button><a href="index.html">← Về trang chủ</a></header>
@@ -596,10 +605,11 @@ th{font-weight:800;letter-spacing:.055em}
 </section>
 </section>
 <section id="app" class="hidden">
+<div id="profileSettingsModal" class="profile-settings-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profileSettingsTitle"><div class="profile-settings-card"><div class="profile-settings-heading"><div><span class="tag">HỒ SƠ CÁ NHÂN</span><h2 id="profileSettingsTitle">Cài đặt tài khoản</h2><p class="muted small">Thông tin này chỉ áp dụng cho tài khoản đang đăng nhập.</p></div><button type="button" id="profileSettingsClose" class="secondary profile-settings-close" aria-label="Đóng">✕</button></div><form id="profileSettingsForm"><div class="profile-settings-grid"><label>Họ và tên<input id="settingsFullName" type="text" maxlength="120" required placeholder="Nhập họ và tên"></label><label>Ngày sinh<input id="settingsBirthDate" type="date"></label><label>Số điện thoại<input id="settingsPhone" type="tel" maxlength="20" placeholder="Nhập số điện thoại"></label><label>Chức vụ<input id="settingsJobTitle" type="text" maxlength="120" placeholder="Ví dụ: Huấn luyện viên"></label></div><div class="profile-settings-avatar"><div><strong>Ảnh đại diện</strong><p class="muted small">JPG, PNG hoặc WEBP · tối đa 5 MB</p></div><button type="button" id="settingsChangeAvatar" class="secondary">＋ Đổi ảnh đại diện</button></div><p id="profileSettingsStatus" class="notice hidden" aria-live="polite"></p><div class="profile-settings-actions"><button type="button" id="profileSettingsCancel" class="secondary">Hủy</button><button type="submit" id="profileSettingsSave">Lưu thay đổi</button></div></form></div></div>
 <div class="panel topline"><div><h1 id="welcome">Xin chào</h1><p class="muted" id="roleText">Cổng quản lý lịch dạy</p></div><button id="logout" class="secondary">Đăng xuất</button></div>
 <div id="coachAccountbar" class="coach-accountbar">
  <div class="coach-account-identity"><div class="coach-avatar-wrap"><img id="coachAvatarImage" class="coach-avatar hidden" alt="Ảnh đại diện HLV"><span id="coachAvatarFallback">HLV</span></div><div><strong id="coachProfileName">Huấn luyện viên</strong><small id="coachProfileTitle">HUẤN LUYỆN VIÊN · TRUNG TÂM CẦU LÔNG LINH ĐÀM</small></div></div>
- <div class="coach-avatar-actions"><button id="coachInboxButton" type="button" class="coach-inbox-button" aria-label="Mở thông báo hộp thư"><span aria-hidden="true">✉</span> Thông báo <i id="coachInboxDot" class="coach-inbox-dot hidden" aria-label="Có thông báo mới"></i></button><input id="coachAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="coachAvatarChoose" class="secondary" type="button">＋ Cập nhật ảnh đại diện</button><span id="coachAvatarStatus" class="muted small"></span></div>
+ <div class="coach-avatar-actions"><button type="button" class="secondary profile-settings-open" data-open-profile-settings>⚙ Cài đặt tài khoản</button><button id="coachInboxButton" type="button" class="coach-inbox-button" aria-label="Mở thông báo hộp thư"><span aria-hidden="true">✉</span> Thông báo <i id="coachInboxDot" class="coach-inbox-dot hidden" aria-label="Có thông báo mới"></i></button><input id="coachAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="coachAvatarChoose" class="secondary" type="button">＋ Cập nhật ảnh đại diện</button><span id="coachAvatarStatus" class="muted small"></span></div>
 </div>
 <div id="coachView" class="hidden">
 <nav class="coach-quick-nav" aria-label="Điều hướng nhanh HLV">
@@ -614,7 +624,7 @@ th{font-weight:800;letter-spacing:.055em}
 <div id="adminView" class="hidden">
 <div class="admin-accountbar">
  <div class="admin-account-identity"><div class="admin-avatar-wrap"><img id="adminAvatarImage" class="admin-avatar hidden" alt="Ảnh đại diện quản trị viên"><span id="adminAvatarFallback">QT</span></div><div><strong id="adminProfileName">Quản trị viên Bảo Bình</strong><small>HỒ SƠ QUẢN TRỊ · TRUNG TÂM CẦU LÔNG LINH ĐÀM</small></div></div>
- <div class="admin-avatar-actions"><input id="adminAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="adminAvatarChoose" class="secondary" type="button">＋ Cập nhật ảnh đại diện</button><span id="adminAvatarStatus" class="muted small"></span></div>
+ <div class="admin-avatar-actions"><button type="button" class="secondary profile-settings-open" data-open-profile-settings>⚙ Cài đặt tài khoản</button><input id="adminAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="adminAvatarChoose" class="secondary" type="button">＋ Cập nhật ảnh đại diện</button><span id="adminAvatarStatus" class="muted small"></span></div>
 </div>
 <nav class="admin-tabs" aria-label="Điều hướng quản trị">
  <button type="button" class="admin-tab active" data-admin-tab="overview">Tổng quan</button>
@@ -678,12 +688,47 @@ function fmtTime(t){return t?String(t).slice(0,5):'—'}function classTime(c){re
 function venueForDate(c,date){if(c?.notes?.includes('MỘT LỚP XUYÊN SUỐT'))return date<'2026-09-01'?'Sân 918 Kim Giang':'Sân Đại Thanh';return c?.venue||'Chưa rõ sân'}
 function venueForMonth(c,month){return venueForDate(c,(month||'2026-11')+'-01')}
 function classTitleForMonth(c,month){if(c?.notes?.includes('MỘT LỚP XUYÊN SUỐT'))return 'Lớp cầu lông thứ 7/CN – '+venueForMonth(c,month);return c?.title||''}
+
+function initProfileSettings(){
+ const modal=$('profileSettingsModal'),form=$('profileSettingsForm'),status=$('profileSettingsStatus');
+ const open=()=>{
+  $('settingsFullName').value=profile.full_name||'';
+  $('settingsBirthDate').value=profile.date_of_birth||'';
+  $('settingsPhone').value=profile.phone||'';
+  $('settingsJobTitle').value=profile.job_title||((typeof COACH_TITLES!=='undefined'&&COACH_TITLES[profile.full_name])||(profile.role==='admin'?'Quản trị viên':'Huấn luyện viên'));
+  status.classList.add('hidden');modal.classList.remove('hidden');document.body.style.overflow='hidden';
+ };
+ const close=()=>{modal.classList.add('hidden');document.body.style.overflow=''};
+ document.querySelectorAll('[data-open-profile-settings]').forEach(btn=>btn.onclick=open);
+ $('profileSettingsClose').onclick=close;$('profileSettingsCancel').onclick=close;
+ modal.onclick=e=>{if(e.target===modal)close()};
+ $('settingsChangeAvatar').onclick=()=>{const picker=$(profile.role==='admin'?'adminAvatarChoose':'coachAvatarChoose');if(picker)picker.click()};
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  const full_name=$('settingsFullName').value.trim(),phone=$('settingsPhone').value.trim(),job_title=$('settingsJobTitle').value.trim(),date_of_birth=$('settingsBirthDate').value||null;
+  if(!full_name){status.textContent='Vui lòng nhập họ và tên.';status.className='notice error';return}
+  if(phone&&!/^\+?[0-9\s().-]{9,20}$/.test(phone)){status.textContent='Số điện thoại chưa đúng định dạng.';status.className='notice error';return}
+  const save=$('profileSettingsSave');save.disabled=true;save.textContent='Đang lưu...';status.classList.add('hidden');
+  const {data,error}=await sb.from('profiles').update({full_name,phone,date_of_birth,job_title}).eq('id',user.id).select('*').single();
+  save.disabled=false;save.textContent='Lưu thay đổi';
+  if(error){status.textContent='Chưa lưu được: '+error.message;status.className='notice error';return}
+  profile={...profile,...data};$('welcome').textContent='Xin chào, '+profile.full_name+'!';
+  const initials=profile.full_name.split(/\s+/).slice(-2).map(x=>x[0]).join('').toUpperCase();
+  if(profile.role==='coach'){
+   $('coachProfileName').textContent=profile.full_name;
+   const title=profile.job_title||((typeof COACH_TITLES!=='undefined'&&COACH_TITLES[profile.full_name])||'HLV');
+   $('coachProfileTitle').textContent=String(title).toLocaleUpperCase('vi-VN')+' · TRUNG TÂM CẦU LÔNG LINH ĐÀM';$('coachAvatarFallback').textContent=initials;
+  }else{$('adminProfileName').textContent=profile.full_name;$('adminAvatarFallback').textContent=initials}
+  status.textContent='Đã lưu thông tin tài khoản.';status.className='notice success';setTimeout(close,850);
+ };
+}
+
 function initClient(){let c=JSON.parse(localStorage.getItem(cfgKey)||'null');if(!c){c={url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY};localStorage.setItem(cfgKey,JSON.stringify(c))}$('sbUrl').value=c.url;$('sbKey').value=c.key;sb=window.supabase.createClient(c.url,c.key);$('config').classList.add('hidden');$('login').classList.remove('hidden');sb.auth.getSession().then(({data})=>{if(data.session)loadProfile()})}
 $('saveConfig').onclick=()=>{const url=$('sbUrl').value.trim(),key=$('sbKey').value.trim();if(!url.startsWith('https://')||!key){alert('Vui lòng nhập đúng Project URL và anon/public key.');return}localStorage.setItem(cfgKey,JSON.stringify({url,key}));initClient()};
 
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginMsg').classList.add('hidden');const {error}=await sb.auth.signInWithPassword({email:$('username').value.trim().toLowerCase()+'@accounts.linhdam.invalid',password:$('password').value});if(error){msg($('loginMsg'),error.message,'error');return}await loadProfile()};
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
-async function loadProfile(){const {data:{user:u}}=await sb.auth.getUser();user=u;if(!user)return;const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error||!p||!p.active){msg($('loginMsg'),error?.message||'Tài khoản chưa được kích hoạt.','error');await sb.auth.signOut();return}profile=p;$('config').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent=p.role==='admin'?'Xin chào, Quản trị viên Bảo Bình!':'Xin chào, '+p.full_name+'!';$('roleText').textContent=p.role==='admin'?'Quản trị viên toàn hệ thống':'Tài khoản huấn luyện viên';if(p.role==='admin'){$('coachAccountbar').classList.add('hidden');$('adminView').classList.remove('hidden');await loadAdmin()}else{$('coachAccountbar').classList.remove('hidden');$('coachView').classList.remove('hidden');initCoachProfile();initCoachTabs();$('monthPick').value=localDate(new Date()).slice(0,7);await loadCoach();await loadPrivateLessons();await loadCoachAdminMessage()}}
+async function loadProfile(){const {data:{user:u}}=await sb.auth.getUser();user=u;if(!user)return;const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error||!p||!p.active){msg($('loginMsg'),error?.message||'Tài khoản chưa được kích hoạt.','error');await sb.auth.signOut();return}profile=p;initProfileSettings();$('config').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent=p.role==='admin'?'Xin chào, Quản trị viên Bảo Bình!':'Xin chào, '+p.full_name+'!';$('roleText').textContent=p.role==='admin'?'Quản trị viên toàn hệ thống':'Tài khoản huấn luyện viên';if(p.role==='admin'){$('coachAccountbar').classList.add('hidden');$('adminView').classList.remove('hidden');await loadAdmin()}else{$('coachAccountbar').classList.remove('hidden');$('coachView').classList.remove('hidden');initCoachProfile();initCoachTabs();$('monthPick').value=localDate(new Date()).slice(0,7);await loadCoach();await loadPrivateLessons();await loadCoachAdminMessage()}}
 let coachClassesCache=[];
 
 function scheduledClassSessions(c){
@@ -975,7 +1020,7 @@ function setAdminTab(id){
 }
 function initCoachProfile(){
  const img=$('coachAvatarImage'),fallback=$('coachAvatarFallback'),file=$('coachAvatarFile'),status=$('coachAvatarStatus');
- const title=(typeof COACH_TITLES!=='undefined'&&COACH_TITLES[profile.full_name])||profile.job_title||profile.title||(profile.role==='admin'?'Quản trị viên':'HLV');
+ const title=profile.job_title||((typeof COACH_TITLES!=='undefined'&&COACH_TITLES[profile.full_name])||profile.title)||(profile.role==='admin'?'Quản trị viên':'HLV');
  $('coachProfileName').textContent=profile.full_name||'Huấn luyện viên';
  $('coachProfileTitle').textContent=String(title).toLocaleUpperCase('vi-VN')+' · TRUNG TÂM CẦU LÔNG LINH ĐÀM';
  fallback.textContent=(profile.full_name||'HLV').split(/\\s+/).slice(-2).map(x=>x[0]).join('').toUpperCase();
@@ -997,7 +1042,7 @@ function initCoachProfile(){
 }
 function initAdminAvatar(){
  const img=$('adminAvatarImage'),fallback=$('adminAvatarFallback'),file=$('adminAvatarFile'),status=$('adminAvatarStatus');
- $('adminProfileName').textContent='Quản trị viên Bảo Bình';
+ $('adminProfileName').textContent=profile.full_name||'Quản trị viên';
  const render=()=>{
   if(profile?.avatar_url){img.src=profile.avatar_url;img.classList.remove('hidden');fallback.classList.add('hidden')}
   else{img.removeAttribute('src');img.classList.add('hidden');fallback.classList.remove('hidden')}
