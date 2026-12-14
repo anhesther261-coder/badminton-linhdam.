@@ -832,7 +832,7 @@ function initClient(){
  try{
   sb=window.supabase.createClient(c.url,c.key);
   $('config').style.display='none';$('login').style.display='block';$('login').classList.remove('hidden');
-  sb.auth.getSession().then(({data,error})=>{if(error)console.warn('Kiểm tra phiên đăng nhập:',error);if(data&&data.session)loadProfile()}).catch(error=>console.error('Không thể kiểm tra phiên đăng nhập:',error));
+  sb.auth.getSession().then(({data,error})=>{if(error)console.warn('Kiểm tra phiên đăng nhập:',error);if(data&&data.session)loadProfile(data.session.user)}).catch(error=>console.error('Không thể kiểm tra phiên đăng nhập:',error));
  }catch(error){
   console.error('Lỗi khởi tạo Supabase:',error);
   $('config').style.display='none';$('login').style.display='block';$('login').classList.remove('hidden');
@@ -866,12 +866,12 @@ $('loginForm').onsubmit=async e=>{
  }finally{if(submit){submit.disabled=false;submit.textContent='Đăng nhập'}}
 };
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
-async function loadProfile(){
+async function loadProfile(authUser=null){
  try{
-  const {data:{user:u}={},error:authError}=await sb.auth.getUser();
-  if(authError)throw authError;
+  let u=authUser;
+  if(!u){const {data:{user:currentUser}={},error:authError}=await sb.auth.getUser();if(authError)throw authError;u=currentUser;}
   user=u;
-  if(!user){msg($('loginMsg'),'Không lấy được thông tin phiên đăng nhập. Vui lòng đăng nhập lại.','error');return}
+  if(!user){$('login').classList.remove('hidden');$('login').style.display='block';msg($('loginMsg'),'Không lấy được thông tin phiên đăng nhập. Vui lòng đăng nhập lại.','error');return}
   const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();
   if(error)throw error;
   if(!p||!p.active){msg($('loginMsg'),'Tài khoản chưa được kích hoạt. Vui lòng liên hệ Admin.','error');await sb.auth.signOut();return}
@@ -896,7 +896,7 @@ async function loadProfile(){
   $('config').classList.add('hidden');$('config').style.display='none';
   $('login').classList.add('hidden');$('login').style.display='none';
   $('app').classList.remove('hidden');$('app').style.display='block';
-  msg($('appMsg'),'Đăng nhập thành công nhưng chưa tải được hồ sơ/dữ liệu: '+(error.message||'Lỗi không xác định'),'error');
+  if($('appMsg')){msg($('appMsg'),'Đăng nhập thành công nhưng chưa tải được hồ sơ/dữ liệu: '+(error.message||'Lỗi không xác định'),'error');$('appMsg').classList.remove('hidden');}
  }
 }
 let coachClassesCache=[];
