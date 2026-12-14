@@ -1084,7 +1084,7 @@ function renderCoachPrivateReminders(){
  const names=['chủ nhật','thứ 2','thứ 3','thứ 4','thứ 5','thứ 6','thứ 7'];
  const rows=(privateLessonsCache||[]).filter(l=>['active','planned'].includes(l.status)).map(l=>{
   const text=String(l.schedule_note||'').toLocaleLowerCase('vi');
-  const days=names.map((n,i)=>text.includes(n)?i:-1).filter(i=>i>=0);
+  const days=names.map((n,i)=>text.includes(n)?i:-1).filter(i=>i>=0);text.replace(/\\bT([2-7])\\b/g,(m,n)=>{days.push(Number(n)-1)});if(/\\bCN\\b|chủ nhật/.test(text))days.push(0);
   const time=(String(l.schedule_note||'').match(/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/)||[]).slice(1).join('–');
   return {...l,days,time};
  });
