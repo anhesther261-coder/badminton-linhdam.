@@ -819,16 +819,14 @@ function initProfileSettings(){
 }
 
 function initClient(){
- let c=null;
- try{c=JSON.parse(localStorage.getItem(cfgKey)||'null')}catch(e){try{localStorage.removeItem(cfgKey)}catch(_){}}
- if(!c||typeof c.url!=='string'||typeof c.key!=='string'||!c.url.startsWith('https://')||!c.key.trim()){
-  c={url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY};
-  try{localStorage.setItem(cfgKey,JSON.stringify(c))}catch(e){console.warn('Không thể lưu cấu hình trên trình duyệt:',e)}
- }
+ // Luôn dùng cấu hình Supabase chính thức của trung tâm; không để cấu hình cũ
+ // đã lưu trên trình duyệt ghi đè URL/khóa mặc định.
+ const c={url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY};
+ try{localStorage.setItem(cfgKey,JSON.stringify(c))}catch(e){console.warn('Không thể lưu cấu hình trên trình duyệt:',e)}
  $('sbUrl').value=c.url;$('sbKey').value=c.key;
  if(!window.supabase||!window.supabase.createClient){
-  msg($('config'),'Không tải được thư viện kết nối. Hãy tải lại trang hoặc kiểm tra kết nối mạng.','error');
-  $('config').classList.remove('hidden');$('login').classList.add('hidden');return;
+  $('config').classList.add('hidden');$('login').classList.remove('hidden');
+  msg($('loginMsg'),'Không tải được thư viện kết nối Supabase. Hãy kiểm tra mạng và tải lại trang.','error');return;
  }
  try{
   sb=window.supabase.createClient(c.url,c.key);
@@ -836,8 +834,8 @@ function initClient(){
   sb.auth.getSession().then(({data,error})=>{if(error)console.warn('Kiểm tra phiên đăng nhập:',error);if(data&&data.session)loadProfile()}).catch(error=>console.error('Không thể kiểm tra phiên đăng nhập:',error));
  }catch(error){
   console.error('Lỗi khởi tạo Supabase:',error);
-  msg($('config'),'Không thể khởi tạo kết nối Supabase. Hãy tải lại trang.','error');
-  $('config').classList.remove('hidden');$('login').classList.add('hidden');
+  $('config').classList.add('hidden');$('login').classList.remove('hidden');
+  msg($('loginMsg'),'Không thể khởi tạo kết nối Supabase. Hãy tải lại trang.','error');
  }
 }
 $('saveConfig').onclick=()=>{const url=$('sbUrl').value.trim(),key=$('sbKey').value.trim();if(!url.startsWith('https://')||!key){alert('Vui lòng nhập đúng Project URL và anon/public key.');return}localStorage.setItem(cfgKey,JSON.stringify({url,key}));initClient()};
