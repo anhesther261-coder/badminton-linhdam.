@@ -1100,7 +1100,7 @@ function privateProgressMarkup(done,total){
  return '<div class="private-progress-summary"><div class="private-progress-ring" style="--progress:'+pct+'%"><div class="private-progress-ring-inner"><strong>'+pct+'%</strong><small>HOÀN THÀNH</small></div></div><div class="private-progress-stats"><strong>'+completed+' / '+target+' buổi</strong><span>Còn <b>'+remaining+'</b> buổi</span><small>'+ (remaining===0&&target>0?'Đã hoàn thành số buổi của khóa':'Tiến độ cập nhật theo các buổi đã xác nhận') +'</small></div></div>';
 }
 function isoToDMY(iso){if(!iso)return '';const p=iso.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso}
-function dmyToISO(value){const v=(value||'').trim();if(!v)return null;const m=v.match(/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})$/);if(!m)return false;const d=Number(m[1]),mo=Number(m[2]),y=Number(m[3]),dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return false;return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+function dmyToISO(value){const v=(value||'').trim();if(!v)return null;const m=v.match(/^(\d{1,2})[\\/.-](\d{1,2})[\\/.-](\d{4})$/);if(!m)return false;const d=Number(m[1]),mo=Number(m[2]),y=Number(m[3]),dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return false;return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
 function privateStatusLabel(status){return status==='completed'?'Đã xong khóa':status==='planned'?'Chưa bắt đầu':'Đang học'}
 let privateSelectedCourseByStudent={};
 function renderPrivateLessonRoster(){
@@ -1233,7 +1233,7 @@ function initCoachProfile(){
  const title=profile.job_title||((typeof COACH_TITLES!=='undefined'&&COACH_TITLES[profile.full_name])||profile.title)||(profile.role==='admin'?'Quản trị viên':'HLV');
  $('coachProfileName').textContent=profile.full_name||'Huấn luyện viên';
  $('coachProfileTitle').textContent=String(title).toLocaleUpperCase('vi-VN')+' · TRUNG TÂM CẦU LÔNG LINH ĐÀM';
- fallback.textContent=(profile.full_name||'HLV').split(/\\s+/).slice(-2).map(x=>x[0]).join('').toUpperCase();
+ fallback.textContent=(profile.full_name||'HLV').split(/\s+/).slice(-2).map(x=>x[0]).join('').toUpperCase();
  const render=()=>{if(profile?.avatar_url){img.src=profile.avatar_url;img.classList.remove('hidden');fallback.classList.add('hidden')}else{img.removeAttribute('src');img.classList.add('hidden');fallback.classList.remove('hidden')}};
  render();$('coachAvatarChoose').onclick=()=>file.click();
  file.onchange=async()=>{
@@ -1342,7 +1342,7 @@ function renderAdminPrivateReminders(rows){
  $('adminPrivateReminderStats').innerHTML=[
   ['Lịch hôm nay',todayRows.length],['Sắp tới 7 ngày',upcoming.length],['Quá ngày chưa cập nhật',overdue.length]
  ].map(([label,value])=>'<div class="stat"><span class="muted small">'+label+'</span><b>'+value+'</b></div>').join('');
- const parseTime=value=>{const m=String(value||'').match(/(\\d{1,2}:\\d{2})\\s*[–-]\\s*(\\d{1,2}:\\d{2})/);return m?m[1]+'–'+m[2]:'Chưa rõ giờ'};
+ const parseTime=value=>{const m=String(value||'').match(/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/);return m?m[1]+'–'+m[2]:'Chưa rõ giờ'};
  const card=(x,label)=>'<article class="private-reminder-item"><div><strong>'+escapeMessageHtml(x.lesson.student_name||'Chưa có tên')+'</strong><div class="muted small">'+escapeMessageHtml(x.lesson.profiles?.full_name||'Chưa phân công')+' · Buổi '+x.session_no+' · '+fmtDate(x.session_date)+'</div><div class="muted small">'+escapeMessageHtml(parseTime(x.lesson.schedule_note))+' · '+escapeMessageHtml(x.lesson.venue||'Chưa ghi sân')+'</div></div><span class="tag '+(label==='Quá ngày'?'planned':'')+'">'+label+'</span></article>';
  let html='';
  if(todayRows.length)html+='<h4 class="private-reminder-heading">HÔM NAY</h4>'+todayRows.map(x=>card(x,'Chờ xác nhận')).join('');
