@@ -623,7 +623,7 @@ th{font-weight:800;letter-spacing:.055em}
 </div>
 <div id="adminView" class="hidden">
 <div class="admin-accountbar">
- <div class="admin-account-identity"><div class="admin-avatar-wrap"><img id="adminAvatarImage" class="admin-avatar hidden" alt="Ảnh đại diện quản trị viên"><span id="adminAvatarFallback">QT</span></div><div><strong id="adminProfileName">Quản trị viên Bảo Bình</strong><small>HỒ SƠ QUẢN TRỊ · TRUNG TÂM CẦU LÔNG LINH ĐÀM</small></div></div>
+ <div class="admin-account-identity"><div class="admin-avatar-wrap"><img id="adminAvatarImage" class="admin-avatar hidden" alt="Ảnh đại diện quản trị viên"><span id="adminAvatarFallback">QT</span></div><div><strong id="adminProfileName">Quản trị viên Bảo Bình</strong><small id="adminProfileTitle">QUẢN TRỊ VIÊN · TRUNG TÂM CẦU LÔNG LINH ĐÀM</small></div></div>
  <div class="admin-avatar-actions"><button type="button" class="secondary profile-settings-open" data-open-profile-settings>⚙ Cài đặt tài khoản</button><input id="adminAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="adminAvatarChoose" class="secondary" type="button">＋ Cập nhật ảnh đại diện</button><span id="adminAvatarStatus" class="muted small"></span></div>
 </div>
 <nav class="admin-tabs" aria-label="Điều hướng quản trị">
@@ -718,7 +718,7 @@ function initProfileSettings(){
    $('coachProfileName').textContent=profile.full_name;
    const title=profile.job_title||((typeof COACH_TITLES!=='undefined'&&COACH_TITLES[profile.full_name])||'HLV');
    $('coachProfileTitle').textContent=String(title).toLocaleUpperCase('vi-VN')+' · TRUNG TÂM CẦU LÔNG LINH ĐÀM';$('coachAvatarFallback').textContent=initials;
-  }else{$('adminProfileName').textContent=profile.full_name;$('adminAvatarFallback').textContent=initials}
+  }else{$('adminProfileName').textContent=profile.full_name;$('adminProfileTitle').textContent=String(profile.job_title||'Quản trị viên').toLocaleUpperCase('vi-VN')+' · TRUNG TÂM CẦU LÔNG LINH ĐÀM';$('adminAvatarFallback').textContent=initials}
   status.textContent='Đã lưu thông tin tài khoản.';status.className='notice success';setTimeout(close,850);
  };
 }
@@ -728,7 +728,7 @@ $('saveConfig').onclick=()=>{const url=$('sbUrl').value.trim(),key=$('sbKey').va
 
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginMsg').classList.add('hidden');const {error}=await sb.auth.signInWithPassword({email:$('username').value.trim().toLowerCase()+'@accounts.linhdam.invalid',password:$('password').value});if(error){msg($('loginMsg'),error.message,'error');return}await loadProfile()};
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
-async function loadProfile(){const {data:{user:u}}=await sb.auth.getUser();user=u;if(!user)return;const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error||!p||!p.active){msg($('loginMsg'),error?.message||'Tài khoản chưa được kích hoạt.','error');await sb.auth.signOut();return}profile=p;initProfileSettings();$('config').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent=p.role==='admin'?'Xin chào, Quản trị viên Bảo Bình!':'Xin chào, '+p.full_name+'!';$('roleText').textContent=p.role==='admin'?'Quản trị viên toàn hệ thống':'Tài khoản huấn luyện viên';if(p.role==='admin'){$('coachAccountbar').classList.add('hidden');$('adminView').classList.remove('hidden');await loadAdmin()}else{$('coachAccountbar').classList.remove('hidden');$('coachView').classList.remove('hidden');initCoachProfile();initCoachTabs();$('monthPick').value=localDate(new Date()).slice(0,7);await loadCoach();await loadPrivateLessons();await loadCoachAdminMessage()}}
+async function loadProfile(){const {data:{user:u}}=await sb.auth.getUser();user=u;if(!user)return;const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error||!p||!p.active){msg($('loginMsg'),error?.message||'Tài khoản chưa được kích hoạt.','error');await sb.auth.signOut();return}profile=p;initProfileSettings();$('config').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent='Xin chào, '+p.full_name+'!';$('roleText').textContent=p.role==='admin'?'Quản trị viên toàn hệ thống':'Tài khoản huấn luyện viên';if(p.role==='admin'){$('coachAccountbar').classList.add('hidden');$('adminView').classList.remove('hidden');await loadAdmin()}else{$('coachAccountbar').classList.remove('hidden');$('coachView').classList.remove('hidden');initCoachProfile();initCoachTabs();$('monthPick').value=localDate(new Date()).slice(0,7);await loadCoach();await loadPrivateLessons();await loadCoachAdminMessage()}}
 let coachClassesCache=[];
 
 function scheduledClassSessions(c){
@@ -1042,7 +1042,7 @@ function initCoachProfile(){
 }
 function initAdminAvatar(){
  const img=$('adminAvatarImage'),fallback=$('adminAvatarFallback'),file=$('adminAvatarFile'),status=$('adminAvatarStatus');
- $('adminProfileName').textContent=profile.full_name||'Quản trị viên';
+ $('adminProfileName').textContent=profile.full_name||'Quản trị viên';$('adminProfileTitle').textContent=String(profile.job_title||'Quản trị viên').toLocaleUpperCase('vi-VN')+' · TRUNG TÂM CẦU LÔNG LINH ĐÀM';
  const render=()=>{
   if(profile?.avatar_url){img.src=profile.avatar_url;img.classList.remove('hidden');fallback.classList.add('hidden')}
   else{img.removeAttribute('src');img.classList.add('hidden');fallback.classList.remove('hidden')}
