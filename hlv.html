@@ -650,6 +650,21 @@ th{font-weight:800;letter-spacing:.055em}
 }
 @media(min-width:761px){#adminView>.admin-tabs{align-self:start}}
 
+</style><style id="annual-summary-style">
+.annual-summary-panel{border-color:#dce9de;background:linear-gradient(145deg,#fff,#f8fcf8)}
+.annual-summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.annual-summary-card{border:1px solid #e3ece4;border-radius:14px;padding:16px;background:#fff;min-width:0}
+.annual-summary-card h3{font-size:12px;letter-spacing:.06em;color:#075d32;margin:0 0 12px}
+.annual-mini-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.annual-mini-stats>div{padding:12px 9px;background:#f3f8f3;border-radius:11px}
+.annual-mini-stats strong{display:block;font-size:22px;color:#075d32}
+.annual-mini-stats span{display:block;font-size:10px;color:#718076;line-height:1.4}
+.annual-summary-list p{display:flex;justify-content:space-between;gap:10px;padding:8px 0;margin:0;border-bottom:1px solid #edf2ed;font-size:12px}
+.annual-summary-list strong{color:#075d32;white-space:nowrap}
+.annual-followup-card{margin-top:14px}
+.annual-followup-card .scroll{max-height:430px}
+.annual-followup-card table{min-width:680px}
+@media(max-width:760px){.annual-summary-grid{grid-template-columns:1fr}.annual-mini-stats strong{font-size:19px}}
 </style></head><body>
 <div id="pwaSplash" aria-hidden="true"><div class="pwa-splash-card"><div class="pwa-splash-brand">LINH DAM BADMINTON CENTER</div><div class="pwa-splash-logo-wrap"><img src="/logo.png" alt="Logo chính thức Trung tâm Cầu lông Linh Đàm"></div><h2>Coach - Linh Đàm</h2><p>ĐIỂM DANH · QUẢN LÝ LỊCH DẠY</p><div class="pwa-splash-rule"></div><div class="pwa-splash-loading" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
 <header><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span class="brand-copy"><strong>TRUNG TÂM CẦU LÔNG LINH ĐÀM</strong><small>LINH DAM BADMINTON CENTER</small></span></a><button type="button" id="pwaInstallBtn" class="pwa-install-btn" hidden>＋ Cài ứng dụng</button><a href="index.html">← Về trang chủ</a></header>
@@ -694,6 +709,16 @@ th{font-weight:800;letter-spacing:.055em}
  <div class="admin-account-identity"><div class="admin-avatar-wrap"><img id="adminAvatarImage" class="admin-avatar hidden" alt="Ảnh đại diện quản trị viên"><span id="adminAvatarFallback">QT</span></div><div><strong id="adminProfileName">Quản trị viên Bảo Bình</strong><small id="adminProfileTitle">QUẢN TRỊ VIÊN · TRUNG TÂM CẦU LÔNG LINH ĐÀM</small></div></div>
  <div class="admin-avatar-actions"><button type="button" class="secondary profile-settings-open" data-open-profile-settings>⚙ Cài đặt tài khoản</button><input id="adminAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="adminAvatarChoose" class="secondary" type="button">＋ Cập nhật ảnh đại diện</button><span id="adminAvatarStatus" class="muted small"></span></div>
 </div>
+<section class="panel annual-summary-panel" id="annualSummary">
+ <div class="topline"><div><h2>TỔNG KẾT HOẠT ĐỘNG TRUNG TÂM</h2><p class="muted small">Thống kê từ dữ liệu đăng ký, điểm danh lớp nhóm và lịch sử khóa học 1-1.</p></div><label style="min-width:130px;margin:0">Năm báo cáo<select id="annualYear"><option value="2026">2026</option><option value="2025">2025</option><option value="2027">2027</option></select></label></div>
+ <div id="annualSummaryStats" class="stats" style="margin:16px 0"><div class="stat"><span class="muted small">Đang tải dữ liệu</span><b>—</b></div></div>
+ <div class="annual-summary-grid">
+  <div class="annual-summary-card"><h3>KHÓA HỌC CÁ NHÂN 1-1</h3><div id="annualPrivateStats" class="annual-mini-stats"></div><div id="annualPrivateCoaches" class="annual-summary-list"></div></div>
+  <div class="annual-summary-card"><h3>ĐĂNG KÝ LỚP NHÓM</h3><div id="annualGroupStats" class="annual-mini-stats"></div><p class="muted small" id="annualGroupNote"></p></div>
+ </div>
+ <div class="annual-summary-card annual-followup-card"><div class="topline"><div><h3>THEO DÕI TÌNH HÌNH HỌC VIÊN LỚP NHÓM</h3><p class="muted small">Gợi ý dựa trên điểm danh đã ghi nhận; Admin có thể kiểm tra lý do trước khi liên hệ.</p></div><span class="tag">Dữ liệu điểm danh</span></div><div id="annualStudentCare"></div></div>
+ <p class="muted small" id="annualDataNote" style="margin:12px 0 0"></p>
+</section>
 <nav class="admin-tabs" aria-label="Điều hướng quản trị">
  <button type="button" class="admin-tab active" data-admin-tab="overview">Tổng quan</button>
   <button type="button" class="admin-tab" data-admin-tab="students">Học viên & đăng ký</button>
@@ -1177,7 +1202,7 @@ async function loadAdmin(){
  $('assignments').innerHTML=(ass||[]).map(a=>'<p class="small">• '+a.coach.full_name+' — '+a.classes.title+' ('+a.classes.venue+' · '+fmtTime(a.classes.start_time)+'–'+fmtTime(a.classes.end_time)+')</p>').join('')||'<p class="muted small">Chưa có phân công.</p>';
  await loadPrivateRoster();await loadAdminEnrollments()
 }
-let adminEnrollmentCache=[];
+let adminEnrollmentCache=[];\nlet adminGroupAttendanceCache=[];
 function enrollmentStatusLabel(status){return status==='active'?'Đang học':status==='paused'?'Tạm dừng':status==='completed'?'Hoàn tất':'Đã hủy'}
 function renderAdminEnrollments(){
  const host=$('adminEnrollmentList');if(!host)return;
@@ -1190,10 +1215,10 @@ function renderAdminEnrollments(){
 }
 async function loadAdminEnrollments(){
  const host=$('adminEnrollmentList');if(!host)return;host.innerHTML='<p class="muted small">Đang tải danh sách đăng ký...</p>';
- const {data,error}=await sb.from('course_enrollments').select('id,student_id,class_id,course_name,package_name,package_sessions,package_price,paid_amount,start_date,end_date,status,notes,students(full_name,phone,parent_phone),classes(title,venue)').order('created_at',{ascending:false});
+ const {data,error}=await sb.from('course_enrollments').select('id,student_id,class_id,course_name,package_name,package_sessions,package_price,paid_amount,start_date,end_date,status,notes,created_at,students(full_name,phone,parent_phone),classes(title,venue)').order('created_at',{ascending:false});
  if(error){host.innerHTML='<p class="notice error">Không tải được danh sách đăng ký: '+escapeMessageHtml(error.message)+'</p>';return}
  const ids=(data||[]).map(e=>e.id);let marks=[];
- if(ids.length){const result=await sb.from('student_attendance').select('enrollment_id,attendance_code').in('enrollment_id',ids);if(result.error){host.innerHTML='<p class="notice error">Không tải được tiến độ điểm danh: '+escapeMessageHtml(result.error.message)+'</p>';return}marks=result.data||[]}
+ if(ids.length){const result=await sb.from('student_attendance').select('enrollment_id,student_id,session_date,attendance_code').in('enrollment_id',ids);if(result.error){host.innerHTML='<p class="notice error">Không tải được tiến độ điểm danh: '+escapeMessageHtml(result.error.message)+'</p>';return}marks=result.data||[]}
  const used=new Map();marks.forEach(m=>{if(m.attendance_code==='X'||m.attendance_code==='x')used.set(m.enrollment_id,(used.get(m.enrollment_id)||0)+1)});
  adminEnrollmentCache=(data||[]).map(e=>({...e,used_sessions:used.get(e.id)||0}));renderAdminEnrollments();
 }
@@ -1203,7 +1228,7 @@ let privateRosterCache=[];
 async function loadPrivateRoster(){
  const host=$('privateRoster');
  host.innerHTML='<p class="muted small">Đang tải danh sách học viên 1-1 toàn trung tâm...</p>';
- const {data:lessons,error}=await sb.from('private_lessons').select('id,student_name,coach_id,venue,schedule_note,session_target,status,profiles(full_name)').order('created_at');
+ const {data:lessons,error}=await sb.from('private_lessons').select('id,student_name,coach_id,venue,schedule_note,session_target,status,created_at,profiles(full_name)').order('created_at');
  if(error){host.innerHTML='<p class="notice error">'+error.message+'</p>';return}
  const ids=(lessons||[]).map(x=>x.id);
  let sessions=[];
@@ -1239,6 +1264,34 @@ async function loadPrivateRoster(){
  };
  coachFilter.onchange=render;render();
 }
+function renderAnnualSummary(){
+ const year=String($('annualYear')?.value||new Date().getFullYear()),yearStart=year+'-01-01',yearEnd=year+'-12-31';
+ const inYear=value=>String(value||'').slice(0,4)===year;
+ const privateRows=privateRosterCache.filter(l=>l.sessions?.some(s=>inYear(s.session_date))||(!l.sessions?.some(s=>s.session_date)&&inYear(l.created_at)));
+ const privateDone=privateRows.filter(l=>l.status==='completed'),privateActive=privateRows.filter(l=>l.status==='active');
+ const groupRows=adminEnrollmentCache.filter(e=>inYear(e.start_date)||(!e.start_date&&inYear(e.created_at)));
+ const groupDone=groupRows.filter(e=>e.status==='completed'),groupActive=groupRows.filter(e=>e.status==='active');
+ const groupMarks=adminGroupAttendanceCache.filter(m=>inYear(m.session_date));
+ const attended=groupMarks.filter(m=>['X','x','D','TRIAL','1','1.0'].includes(String(m.attendance_code||''))).length;
+ const absences=groupMarks.filter(m=>String(m.attendance_code||'').toUpperCase()==='N').length;
+ const revenue=groupRows.reduce((n,e)=>n+Number(e.paid_amount||0),0);
+ $('annualSummaryStats').innerHTML=[
+  ['Khóa 1-1 hoàn thành',privateDone.length],['Khóa 1-1 ghi nhận',privateRows.length],['Lượt đăng ký lớp nhóm',groupRows.length],['Học viên đăng ký nhóm',new Set(groupRows.map(e=>e.student_id).filter(Boolean)).size],['Buổi nhóm có mặt / học lẻ',attended],['Buổi vắng ghi nhận',absences]
+ ].map(([label,value])=>'<div class="stat"><span class="muted small">'+label+'</span><b>'+Number(value).toLocaleString('vi-VN')+'</b></div>').join('');
+ const coachMap=new Map();privateDone.forEach(l=>{const name=l.profiles?.full_name||'Chưa phân công';coachMap.set(name,(coachMap.get(name)||0)+1)});
+ $('annualPrivateStats').innerHTML='<div><strong>'+privateDone.length+'</strong><span>Hoàn thành</span></div><div><strong>'+privateActive.length+'</strong><span>Đang học</span></div><div><strong>'+privateRows.length+'</strong><span>Tổng khóa có hoạt động trong năm</span></div>';
+ $('annualPrivateCoaches').innerHTML=coachMap.size?[...coachMap].sort((a,b)=>b[1]-a[1]).map(([name,count])=>'<p><span>'+escapeMessageHtml(name)+'</span><strong>'+count+' khóa</strong></p>').join(''):'<p class="muted small">Chưa có khóa 1-1 hoàn thành được ghi nhận trong năm này.</p>';
+ $('annualGroupStats').innerHTML='<div><strong>'+groupRows.length+'</strong><span>Lượt đăng ký</span></div><div><strong>'+groupActive.length+'</strong><span>Đang học</span></div><div><strong>'+groupDone.length+'</strong><span>Hoàn tất</span></div>';
+ $('annualGroupNote').textContent='Đã thu theo các lượt đăng ký trong năm: '+moneyVnd(revenue)+'. Số buổi có mặt gồm X và D; các buổi thử được thống kê theo mã điểm danh.';
+ const students=new Map();
+ groupRows.forEach(e=>{const key=e.student_id||e.id,person=e.students||{},entry=students.get(key)||{name:person.full_name||'Chưa có tên',phone:person.parent_phone||person.phone||'',enrollments:[],present:0,absent:0,lastDate:null};entry.enrollments.push(e);students.set(key,entry)});
+ const relevantIds=new Set(groupRows.map(e=>e.id));
+ adminGroupAttendanceCache.filter(m=>relevantIds.has(m.enrollment_id)&&inYear(m.session_date)).forEach(m=>{const key=m.student_id||adminEnrollmentCache.find(e=>e.id===m.enrollment_id)?.student_id||m.enrollment_id;const entry=students.get(key);if(!entry)return;const code=String(m.attendance_code||'').toUpperCase();if(['X','D','TRIAL','1','1.0'].includes(code))entry.present++;if(code==='N')entry.absent++;if(m.session_date&&(!entry.lastDate||m.session_date>entry.lastDate))entry.lastDate=m.session_date});
+ const care=[...students.values()].map(s=>{const total=s.present+s.absent,rate=total?s.present/total:0;let label='Theo dõi';if(s.absent>=2||total>=3&&rate<.7)label='Cần quan tâm';else if(total>=4&&rate>=.8)label='Chăm học';else if(total>=2&&rate<.8)label='Học chưa đều';return {...s,label,total,rate}}).sort((a,b)=>({ 'Cần quan tâm':0,'Học chưa đều':1,'Theo dõi':2,'Chăm học':3}[a.label]-({ 'Cần quan tâm':0,'Học chưa đều':1,'Theo dõi':2,'Chăm học':3}[b.label])||a.name.localeCompare(b.name,'vi'));
+ $('annualStudentCare').innerHTML=care.length?'<div class="scroll"><table><thead><tr><th>Học viên</th><th>Điện thoại</th><th>Buổi có mặt</th><th>Vắng</th><th>Tỷ lệ có mặt</th><th>Lần học gần nhất</th><th>Gợi ý theo dõi</th></tr></thead><tbody>'+care.map(s=>'<tr><td><strong>'+escapeMessageHtml(s.name)+'</strong></td><td>'+escapeMessageHtml(s.phone||'—')+'</td><td>'+s.present+'</td><td>'+s.absent+'</td><td>'+(s.total?Math.round(s.rate*100)+'%':'—')+'</td><td>'+(s.lastDate?fmtDate(s.lastDate):'—')+'</td><td><span class="tag '+(s.label==='Cần quan tâm'?'planned':'')+'">'+s.label+'</span></td></tr>').join('')+'</tbody></table></div>':'<p class="muted small">Chưa có dữ liệu điểm danh lớp nhóm trong năm này.</p>';
+ $('annualDataNote').textContent='Báo cáo '+year+'. Chỉ tính dữ liệu có ngày/đợt đăng ký trong năm được chọn; khóa 1-1 dựa trên ngày các buổi đã ghi nhận hoặc ngày tạo hồ sơ nếu chưa có ngày buổi học. Nhãn chăm học/cần quan tâm là gợi ý từ điểm danh, không phải đánh giá tính cách học viên.';
+}
+$('annualYear').onchange=renderAnnualSummary;
 $('refreshPrivateRoster').onclick=loadPrivateRoster;
 $('refreshAdmin').onclick=loadAdmin;syncTeachingType();$('adminMonth').value='2026-11';$('adminMonth').onchange=loadAdmin;$('adminClassFilter').onchange=renderAdminAttendance;$('payrollCoachFilter').onchange=renderPayroll;
 function populateVenuePicker(selectId,inputId,names){const select=$(selectId),input=$(inputId);if(!select||!input)return;const current=input.value;select.innerHTML='<option value="">Chọn sân đã có</option>'+names.map(n=>'<option value="'+n.replaceAll('&','&amp;').replaceAll('"','&quot;')+'">'+n+'</option>').join('')+'<option value="__custom__">＋ Nhập sân mới…</option>';select.onchange=()=>{const custom=select.value==='__custom__';input.classList.toggle('hidden',!custom);input.required=custom;if(custom){input.value='';input.focus()}else{input.value=select.value}};if(current&&names.includes(current)){select.value=current;input.value=current;input.classList.add('hidden');input.required=false}else{select.value='';input.value='';input.classList.add('hidden');input.required=false}}
