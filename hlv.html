@@ -319,6 +319,81 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .pwa-splash-loading i:nth-child(2){animation-delay:.2s}.pwa-splash-loading i:nth-child(3){animation-delay:.4s}
 @keyframes splashPulse{to{opacity:.25;transform:translateY(-3px)}}
 @media(max-width:640px){header{flex-wrap:wrap}.pwa-install-btn{order:2}header>a:last-child{order:3}}
+
+/* ===== USABILITY UPDATE · COACH + ADMIN WORKSPACE ===== */
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+#coachView,#adminView{min-width:0}
+#coachView>.panel,#adminView .admin-tab-panel>.panel{scroll-margin-top:92px}
+.coach-quick-nav{
+ display:flex;gap:8px;align-items:center;position:sticky;top:8px;z-index:40;
+ padding:8px;margin:0 0 14px;border:1px solid #e0e9e1;border-radius:14px;
+ background:rgba(255,255,255,.94);backdrop-filter:blur(14px);
+ box-shadow:0 6px 20px rgba(18,62,32,.06)
+}
+.coach-nav-btn{
+ flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+ min-height:42px;padding:8px 12px;border:1px solid transparent;border-radius:10px;
+ background:transparent;color:#496451;font-weight:800;font-size:12px;cursor:pointer
+}
+.coach-nav-btn span{font-size:17px;line-height:1;color:#0b7540}
+.coach-nav-btn small{font:inherit;font-size:12px}
+.coach-nav-btn:hover{background:#f3f8f3}
+.coach-nav-btn.active{background:#eaf4ec;border-color:#d6e8d9;color:#075d32}
+#coachSchedulePanel .topline{align-items:flex-start}
+#coachSchedulePanel .class-picker,#coachPrivatePanel .class-picker{width:100%;max-width:100%}
+#coachClasses .session-strip,#privateLessonCoach .session-strip{padding:4px 2px 10px;scroll-snap-type:x proximity}
+#coachClasses .session-cell,#privateLessonCoach .lesson-session{scroll-snap-align:start}
+#coachClasses .session-cell button,#privateLessonCoach .lesson-session button{width:100%;min-height:42px}
+#coachClasses .session-cell.done{border-color:#b9dec2;background:#f0f8f1}
+#coachClasses .session-cell .state{min-height:38px}
+#groupRoster,.horizontal-scroll,.scroll{max-width:100%;overscroll-behavior-x:contain}
+#coachView table,#adminView table{border-collapse:separate;border-spacing:0}
+#coachView th,#coachView td,#adminView th,#adminView td{vertical-align:middle}
+#coachPrivatePanel .class{padding:15px}
+#coachPrivatePanel [data-save-session]{margin-top:8px}
+#coachPrivatePanel input[type=date]{min-width:0;width:100%;min-height:44px}
+#coachPrivatePanel .lesson-session{min-width:145px}
+#coachMessagePanel{border-left:4px solid #0b7a43}
+#coachSummaryPanel .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+#adminView>.admin-tabs{position:sticky;top:8px;z-index:45;background:rgba(244,248,244,.94);backdrop-filter:blur(12px);border:1px solid #e1eae2;border-radius:14px}
+.admin-tab-panel{min-width:0;animation:workspaceIn .18s ease both}
+.admin-tab-panel>.panel{min-width:0}
+.admin-tab-panel .topline{align-items:flex-start}
+#adminView .admin-filter-row label{max-width:100%}
+#adminView .admin-class-table,#adminView .scroll{max-width:100%;overscroll-behavior-x:contain}
+#adminView button:disabled,#coachView button:disabled{opacity:.62;cursor:not-allowed}
+#coachView button:focus-visible,#adminView button:focus-visible{outline:3px solid #8bc69a;outline-offset:2px}
+@keyframes workspaceIn{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media(max-width:760px){
+ .coach-quick-nav{gap:3px;padding:6px}
+ .coach-nav-btn{flex-direction:column;gap:3px;min-width:0;padding:7px 3px}
+ .coach-nav-btn span{font-size:18px}
+ .coach-nav-btn small{font-size:10px;white-space:nowrap}
+ #coachSchedulePanel .topline,#coachPrivatePanel .topline{flex-wrap:wrap}
+ #coachSchedulePanel .topline>input{width:100%;max-width:none!important}
+ #coachSummaryPanel .stats{grid-template-columns:1fr 1fr}
+ #coachView{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ #coachView .coach-quick-nav{
+  position:fixed;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));
+  left:10px;right:10px;margin:0;z-index:1000;
+  border-radius:16px;padding:6px;
+  box-shadow:0 10px 32px rgba(15,55,28,.18)
+ }
+ #coachView>.panel{scroll-margin-top:18px}
+ #adminView>.admin-tabs{top:4px}
+ #adminView .admin-tab{min-height:42px}
+ .admin-tab-panel>.panel{overflow:hidden}
+ #coachClasses .session-cell{flex-basis:145px;min-width:145px}
+ #privateLessonCoach .lesson-session{flex-basis:145px;min-width:145px}
+}
+@media(max-width:420px){
+ .coach-nav-btn small{font-size:9px}
+ .coach-quick-nav{left:7px;right:7px}
+ #coachSummaryPanel .stat{padding:12px}
+ #coachSummaryPanel .stat b{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.admin-tab-panel{animation:none}}
+
 </style></head><body>
 <div id="pwaSplash" aria-hidden="true"><div class="pwa-splash-card"><div class="pwa-splash-brand">LINH DAM BADMINTON CENTER</div><div class="pwa-splash-logo-wrap"><img src="/logo.png" alt="Logo chính thức Trung tâm Cầu lông Linh Đàm"></div><h2>Coach - Linh Đàm</h2><p>ĐIỂM DANH · QUẢN LÝ LỊCH DẠY</p><div class="pwa-splash-rule"></div><div class="pwa-splash-loading" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
 <header><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span class="brand-copy"><strong>TRUNG TÂM CẦU LÔNG LINH ĐÀM</strong><small>LINH DAM BADMINTON CENTER</small></span></a><button type="button" id="pwaInstallBtn" class="pwa-install-btn" hidden>＋ Cài ứng dụng</button><a href="index.html">← Về trang chủ</a></header>
@@ -342,14 +417,20 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 </section>
 <section id="app" class="hidden">
 <div class="panel topline"><div><h1 id="welcome">Xin chào</h1><p class="muted" id="roleText">Cổng quản lý lịch dạy</p></div><button id="logout" class="secondary">Đăng xuất</button></div>
-<div class="coach-accountbar">
+<div id="coachAccountbar" class="coach-accountbar">
  <div class="coach-account-identity"><div class="coach-avatar-wrap"><img id="coachAvatarImage" class="coach-avatar hidden" alt="Ảnh đại diện HLV"><span id="coachAvatarFallback">HLV</span></div><div><strong id="coachProfileName">Huấn luyện viên</strong><small id="coachProfileTitle">HUẤN LUYỆN VIÊN · TRUNG TÂM CẦU LÔNG LINH ĐÀM</small></div></div>
  <div class="coach-avatar-actions"><input id="coachAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="coachAvatarChoose" class="secondary" type="button">＋ Cập nhật ảnh đại diện</button><span id="coachAvatarStatus" class="muted small"></span></div>
 </div>
 <div id="coachView" class="hidden">
-<div class="panel"><div class="topline"><div><h2>Lịch dạy của tôi</h2><p class="muted small">Chỉ hiển thị các lớp ADMIN đã phân công cho tài khoản này.</p></div><input id="monthPick" type="month" style="max-width:190px"></div><label for="coachClassSelect">Chọn lớp đang phụ trách</label><select id="coachClassSelect" class="class-picker"></select><div id="coachClasses"></div><div class="group-roster-inline"><div class="topline" style="margin:16px 0 8px"><div><h3 style="margin:0;color:var(--g)">BẢNG ĐIỂM DANH LỚP ĐANG MỞ</h3><p class="muted small" style="margin:4px 0 0">Điểm danh theo tháng của lớp đang chọn · tối đa 8 buổi/tháng</p></div><span class="tag">THEO THÁNG · 8 BUỔI</span></div><div id="groupRoster"><p class="muted small">Chọn lớp để tải danh sách học viên.</p></div></div></div>
-<div class="panel coach-message-card" id="coachAdminMessagePanel"><h2>💬 LỜI NHẮN TỪ ADMIN ĐẾN BẠN</h2><div id="coachAdminMessageText" class="message-body">Chưa có lời nhắn từ Admin.</div><div id="coachAdminMessageMeta" class="message-meta"></div></div><div class="panel"><h2>Tổng hợp công dạy</h2><div class="stats"><div class="stat"><span class="muted small">Số ca đã xác nhận</span><b id="monthCount">0</b></div><div class="stat"><span class="muted small">Tháng đang xem</span><b id="monthLabel">—</b></div></div><div id="coachHistory" class="scroll"></div></div>
-<div class="panel"><div class="topline"><div><h2>ĐIỂM DANH & TIẾN TRÌNH HỌC VIÊN 1-1</h2><p class="muted small">Thầy chọn học viên, mở bảng buổi học, cập nhật ngày học và đánh dấu đã dạy sau mỗi buổi.</p></div><button id="togglePrivateRoster" class="secondary">Mở điểm danh 1-1</button></div><div id="privateLessonRosterWrap" class="hidden"><label for="privateLessonFilter">Lọc lớp / học viên</label><select id="privateLessonFilter" class="class-picker"><option value="all">Tất cả học viên được phân công</option></select><div id="privateLessonCoach"></div></div></div>
+<nav class="coach-quick-nav" aria-label="Điều hướng nhanh HLV">
+ <button type="button" class="coach-nav-btn active" data-coach-target="coachSchedulePanel"><span>▦</span><small>Lịch & điểm danh</small></button>
+ <button type="button" class="coach-nav-btn" data-coach-target="coachMessagePanel"><span>✉</span><small>Lời nhắn</small></button>
+ <button type="button" class="coach-nav-btn" data-coach-target="coachSummaryPanel"><span>◷</span><small>Công dạy</small></button>
+ <button type="button" class="coach-nav-btn" data-coach-target="coachPrivatePanel"><span>◎</span><small>Lớp 1-1</small></button>
+</nav>
+<div id="coachSchedulePanel" class="panel"><div class="topline"><div><h2>Lịch dạy của tôi</h2><p class="muted small">Chỉ hiển thị các lớp ADMIN đã phân công cho tài khoản này.</p></div><input id="monthPick" type="month" style="max-width:190px"></div><label for="coachClassSelect">Chọn lớp đang phụ trách</label><select id="coachClassSelect" class="class-picker"></select><div id="coachClasses"></div><div class="group-roster-inline"><div class="topline" style="margin:16px 0 8px"><div><h3 style="margin:0;color:var(--g)">BẢNG ĐIỂM DANH LỚP ĐANG MỞ</h3><p class="muted small" style="margin:4px 0 0">Điểm danh theo tháng của lớp đang chọn · tối đa 8 buổi/tháng</p></div><span class="tag">THEO THÁNG · 8 BUỔI</span></div><div id="groupRoster"><p class="muted small">Chọn lớp để tải danh sách học viên.</p></div></div></div>
+<div id="coachMessagePanel" class="panel coach-message-card"><h2>💬 LỜI NHẮN TỪ ADMIN ĐẾN BẠN</h2><div id="coachAdminMessageText" class="message-body">Chưa có lời nhắn từ Admin.</div><div id="coachAdminMessageMeta" class="message-meta"></div></div><div id="coachSummaryPanel" class="panel"><h2>Tổng hợp công dạy</h2><div class="stats"><div class="stat"><span class="muted small">Số ca đã xác nhận</span><b id="monthCount">0</b></div><div class="stat"><span class="muted small">Tháng đang xem</span><b id="monthLabel">—</b></div></div><div id="coachHistory" class="scroll"></div></div>
+<div id="coachPrivatePanel" class="panel"><div class="topline"><div><h2>ĐIỂM DANH & TIẾN TRÌNH HỌC VIÊN 1-1</h2><p class="muted small">Thầy chọn học viên, mở bảng buổi học, cập nhật ngày học và đánh dấu đã dạy sau mỗi buổi.</p></div><button id="togglePrivateRoster" class="secondary">Mở điểm danh 1-1</button></div><div id="privateLessonRosterWrap" class="hidden"><label for="privateLessonFilter">Lọc lớp / học viên</label><select id="privateLessonFilter" class="class-picker"><option value="all">Tất cả học viên được phân công</option></select><div id="privateLessonCoach"></div></div></div>
 </div>
 <div id="adminView" class="hidden">
 <div class="admin-accountbar">
@@ -423,7 +504,7 @@ $('saveConfig').onclick=()=>{const url=$('sbUrl').value.trim(),key=$('sbKey').va
 
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginMsg').classList.add('hidden');const {error}=await sb.auth.signInWithPassword({email:$('username').value.trim().toLowerCase()+'@accounts.linhdam.invalid',password:$('password').value});if(error){msg($('loginMsg'),error.message,'error');return}await loadProfile()};
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
-async function loadProfile(){const {data:{user:u}}=await sb.auth.getUser();user=u;if(!user)return;const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error||!p||!p.active){msg($('loginMsg'),error?.message||'Tài khoản chưa được kích hoạt.','error');await sb.auth.signOut();return}profile=p;$('config').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent=p.role==='admin'?'Xin chào, Quản trị viên Bảo Bình!':'Xin chào, '+p.full_name+'!';$('roleText').textContent=p.role==='admin'?'Quản trị viên toàn hệ thống':'Tài khoản huấn luyện viên';if(p.role==='admin'){ $('adminView').classList.remove('hidden');await loadAdmin()}else{$('coachView').classList.remove('hidden');initCoachProfile();$('monthPick').value=localDate(new Date()).slice(0,7);await loadCoach();await loadPrivateLessons();await loadCoachAdminMessage()}}
+async function loadProfile(){const {data:{user:u}}=await sb.auth.getUser();user=u;if(!user)return;const {data:p,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error||!p||!p.active){msg($('loginMsg'),error?.message||'Tài khoản chưa được kích hoạt.','error');await sb.auth.signOut();return}profile=p;$('config').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent=p.role==='admin'?'Xin chào, Quản trị viên Bảo Bình!':'Xin chào, '+p.full_name+'!';$('roleText').textContent=p.role==='admin'?'Quản trị viên toàn hệ thống':'Tài khoản huấn luyện viên';if(p.role==='admin'){$('coachAccountbar').classList.add('hidden');$('adminView').classList.remove('hidden');await loadAdmin()}else{$('coachAccountbar').classList.remove('hidden');$('coachView').classList.remove('hidden');initCoachProfile();$('monthPick').value=localDate(new Date()).slice(0,7);await loadCoach();await loadPrivateLessons();await loadCoachAdminMessage()}}
 let coachClassesCache=[];
 
 function scheduledClassSessions(c){
@@ -615,6 +696,7 @@ $('privateLessonFilter').onchange=()=>{privateExpandedId=null;renderPrivateLesso
 $('togglePrivateRoster').onclick=()=>{const wrap=$('privateLessonRosterWrap'),opening=wrap.classList.contains('hidden');wrap.classList.toggle('hidden');$('togglePrivateRoster').textContent=opening?'Đóng danh sách học viên':'Mở danh sách học viên'};
 
 $('monthPick').onchange=loadCoach;
+document.querySelectorAll('[data-coach-target]').forEach(btn=>btn.addEventListener('click',()=>{const target=$(btn.dataset.coachTarget);if(!target)return;document.querySelectorAll('.coach-nav-btn').forEach(x=>x.classList.toggle('active',x===btn));target.scrollIntoView({behavior:'smooth',block:'start'});}));
 const COACH_PAY_RATES={'Thầy Hiếu':300000,'Thầy Hùng':250000,'Thầy Bách':200000,'Thầy Nghĩa':200000,'Thầy Lâm':350000};
 const COACH_TITLES={'Thầy Hiếu':'HLV','Thầy Hùng':'HLV','Thầy Bách':'HLV','Thầy Nghĩa':'HLV','Thầy Lâm':'HLV Trưởng'};
 let adminCoaches=[],adminClasses=[];
