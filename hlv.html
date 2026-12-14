@@ -687,6 +687,7 @@ th{font-weight:800;letter-spacing:.055em}
 </section>
 </section>
 <section id="app" class="hidden">
+<div id="appMsg" class="notice hidden" role="status" aria-live="polite"></div>
 <div id="profileSettingsModal" class="profile-settings-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profileSettingsTitle"><div class="profile-settings-card"><div class="profile-settings-heading"><div><span class="tag">HỒ SƠ CÁ NHÂN</span><h2 id="profileSettingsTitle">Cài đặt tài khoản</h2><p class="muted small">Thông tin này chỉ áp dụng cho tài khoản đang đăng nhập.</p></div><button type="button" id="profileSettingsClose" class="secondary profile-settings-close" aria-label="Đóng">✕</button></div><form id="profileSettingsForm"><div class="profile-settings-grid"><label>Họ và tên<input id="settingsFullName" type="text" maxlength="120" required placeholder="Nhập họ và tên"></label><label>Ngày sinh<input id="settingsBirthDate" type="date"></label><label>Số điện thoại<input id="settingsPhone" type="tel" maxlength="20" placeholder="Nhập số điện thoại"></label><label>Chức vụ<input id="settingsJobTitle" type="text" maxlength="120" placeholder="Ví dụ: Huấn luyện viên"></label></div><div class="profile-settings-avatar"><div><strong>Ảnh đại diện</strong><p class="muted small">JPG, PNG hoặc WEBP · tối đa 5 MB</p></div><button type="button" id="settingsChangeAvatar" class="secondary">＋ Đổi ảnh đại diện</button></div><p id="profileSettingsStatus" class="notice hidden" aria-live="polite"></p><div class="profile-settings-actions"><button type="button" id="profileSettingsCancel" class="secondary">Hủy</button><button type="submit" id="profileSettingsSave">Lưu thay đổi</button></div></form></div></div>
 <div class="panel topline"><div><h1 id="welcome">Xin chào</h1><p class="muted" id="roleText">Cổng quản lý lịch dạy</p></div><button id="logout" class="secondary">Đăng xuất</button></div>
 <div id="coachAccountbar" class="coach-accountbar">
@@ -842,7 +843,28 @@ function initClient(){
 try{initClient()}catch(error){console.error('Portal bootstrap failed:',error);$('config').style.display='none';$('login').style.display='block';msg($('loginMsg'),'Không thể khởi tạo cổng HLV. Vui lòng tải lại trang.','error')}
 $('saveConfig').onclick=()=>{const url=$('sbUrl').value.trim(),key=$('sbKey').value.trim();if(!url.startsWith('https://')||!key){alert('Vui lòng nhập đúng Project URL và anon/public key.');return}localStorage.setItem(cfgKey,JSON.stringify({url,key}));initClient()};
 
-$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginMsg').classList.add('hidden');const {error}=await sb.auth.signInWithPassword({email:$('username').value.trim().toLowerCase()+'@accounts.linhdam.invalid',password:$('password').value});if(error){msg($('loginMsg'),error.message,'error');return}await loadProfile()};
+$('loginForm').onsubmit=async e=>{
+ e.preventDefault();
+ const form=e.currentTarget,submit=form.querySelector('button[type="submit"],button:not([type])');
+ if(submit){submit.disabled=true;submit.textContent='Đang đăng nhập...'}
+ $('loginMsg').classList.add('hidden');
+ try{
+  if(!sb)throw new Error('Chưa khởi tạo được kết nối hệ thống. Vui lòng tải lại trang.');
+  const {error}=await sb.auth.signInWithPassword({email:$('username').value.trim().toLowerCase()+'@accounts.linhdam.invalid',password:$('password').value});
+  if(error)throw error;
+  // Chuyển khỏi màn hình đăng nhập ngay khi Supabase xác thực thành công.
+  $('config').classList.add('hidden');$('config').style.display='none';
+  $('login').classList.add('hidden');$('login').style.display='none';
+  $('app').classList.remove('hidden');$('app').style.display='block';
+  let status=$('appMsg');if(status){status.textContent='Đang tải hồ sơ và dữ liệu...';status.className='notice'}
+  await loadProfile();
+ }catch(error){
+  console.error('Lỗi đăng nhập:',error);
+  $('app').classList.add('hidden');$('app').style.display='none';
+  $('login').classList.remove('hidden');$('login').style.display='block';
+  msg($('loginMsg'),error.message||'Không thể đăng nhập. Vui lòng thử lại.','error');
+ }finally{if(submit){submit.disabled=false;submit.textContent='Đăng nhập'}}
+};
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
 async function loadProfile(){
  try{
@@ -871,7 +893,10 @@ async function loadProfile(){
   }
  }catch(error){
   console.error('Lỗi sau khi xác thực / tải hồ sơ:',error);
-  msg($('loginMsg'),'Xác thực thành công nhưng chưa tải được hồ sơ: '+(error.message||'Lỗi không xác định'),'error');
+  $('config').classList.add('hidden');$('config').style.display='none';
+  $('login').classList.add('hidden');$('login').style.display='none';
+  $('app').classList.remove('hidden');$('app').style.display='block';
+  msg($('appMsg'),'Đăng nhập thành công nhưng chưa tải được hồ sơ/dữ liệu: '+(error.message||'Lỗi không xác định'),'error');
  }
 }
 let coachClassesCache=[];
