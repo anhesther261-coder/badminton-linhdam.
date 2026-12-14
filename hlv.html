@@ -1082,7 +1082,7 @@ async function loadPrivateLessons(){
 function renderCoachPrivateReminders(){
  const today=new Date(),todayIso=localDate(today);
  const names=['chủ nhật','thứ 2','thứ 3','thứ 4','thứ 5','thứ 6','thứ 7'];
- const rows=(privateLessonsCache||[]).filter(l=>['active','planned'].includes(l.status)).map(l=>{
+ const source=[...(privateLessonsCache||[])];if(profile?.full_name==='Thầy Lâm')source.push({student_name:'Lớp kèm riêng theo nhóm',schedule_note:'T4/T6 · 16:00–17:30',venue:'Sân cầu lông 286 Nguyễn Xiển',status:'active',course_label:'Kèm nhóm'});\n const rows=source.filter(l=>['active','planned'].includes(l.status)).map(l=>{
   const text=String(l.schedule_note||'').toLocaleLowerCase('vi');
   const days=names.map((n,i)=>text.includes(n)?i:-1).filter(i=>i>=0);text.replace(/\\bT([2-7])\\b/g,(m,n)=>{days.push(Number(n)-1)});if(/\\bCN\\b|chủ nhật/.test(text))days.push(0);
   const time=(String(l.schedule_note||'').match(/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/)||[]).slice(1).join('–');
