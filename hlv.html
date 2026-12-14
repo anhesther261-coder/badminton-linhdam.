@@ -1297,7 +1297,7 @@ async function loadAdminEnrollments(){
  const ids=(data||[]).map(e=>e.id);let marks=[];
  if(ids.length){const result=await sb.from('student_attendance').select('enrollment_id,student_id,session_date,attendance_code').in('enrollment_id',ids);if(result.error){host.innerHTML='<p class="notice error">Không tải được tiến độ điểm danh: '+escapeMessageHtml(result.error.message)+'</p>';return}marks=result.data||[]}
  const used=new Map();marks.forEach(m=>{if(m.attendance_code==='X'||m.attendance_code==='x')used.set(m.enrollment_id,(used.get(m.enrollment_id)||0)+1)});
- adminEnrollmentCache=(data||[]).map(e=>({...e,used_sessions:used.get(e.id)||0}));renderAdminEnrollments();
+ adminEnrollmentCache=(data||[]).map(e=>({...e,used_sessions:used.get(e.id)||0}));adminGroupAttendanceCache=marks;renderAdminEnrollments();renderAnnualSummary();
 }
 $('refreshEnrollmentList').onclick=loadAdminEnrollments;$('enrollmentSearch').oninput=renderAdminEnrollments;$('enrollmentStatusFilter').onchange=renderAdminEnrollments;
 
@@ -1353,11 +1353,11 @@ function renderAnnualSummary(){
  const absences=groupMarks.filter(m=>String(m.attendance_code||'').toUpperCase()==='N').length;
  const revenue=groupRows.reduce((n,e)=>n+Number(e.paid_amount||0),0);
  $('annualSummaryStats').innerHTML=[
-  ['Khóa 1-1 hoàn thành',privateDone.length],['Khóa 1-1 ghi nhận',privateRows.length],['Lượt đăng ký lớp nhóm',groupRows.length],['Học viên đăng ký nhóm',new Set(groupRows.map(e=>e.student_id).filter(Boolean)).size],['Buổi nhóm có mặt / học lẻ',attended],['Buổi vắng ghi nhận',absences]
+  ['Khóa 1-1 hoàn thành',privateDone.length],['Khóa 1-1 đang học',privateActive.length],['Tổng khóa 1-1',privateRows.length],['Lượt đăng ký lớp nhóm',groupRows.length],['Học viên nhóm',new Set(groupRows.map(e=>e.student_id).filter(Boolean)).size],['Buổi nhóm có mặt',attended],['Buổi nhóm vắng',absences]
  ].map(([label,value])=>'<div class="stat"><span class="muted small">'+label+'</span><b>'+Number(value).toLocaleString('vi-VN')+'</b></div>').join('');
- const coachMap=new Map();privateDone.forEach(l=>{const name=l.profiles?.full_name||'Chưa phân công';coachMap.set(name,(coachMap.get(name)||0)+1)});
+ const coachMap=new Map();privateRows.forEach(l=>{const name=l.profiles?.full_name||'Chưa phân công',entry=coachMap.get(name)||{total:0,done:0,active:0,sessions:0};entry.total++;if(l.status==='completed')entry.done++;if(l.status==='active')entry.active++;entry.sessions+=(l.sessions||[]).filter(s=>s.status==='completed'&&inYear(s.session_date)).length;coachMap.set(name,entry)});
  $('annualPrivateStats').innerHTML='<div><strong>'+privateDone.length+'</strong><span>Hoàn thành</span></div><div><strong>'+privateActive.length+'</strong><span>Đang học</span></div><div><strong>'+privateRows.length+'</strong><span>Tổng khóa có hoạt động trong năm</span></div>';
- $('annualPrivateCoaches').innerHTML=coachMap.size?[...coachMap].sort((a,b)=>b[1]-a[1]).map(([name,count])=>'<p><span>'+escapeMessageHtml(name)+'</span><strong>'+count+' khóa</strong></p>').join(''):'<p class="muted small">Chưa có khóa 1-1 hoàn thành được ghi nhận trong năm này.</p>';
+  $('annualPrivateCoaches').innerHTML=coachMap.size?'<div class="scroll"><table><thead><tr><th>HLV</th><th>Tổng khóa</th><th>Đang học</th><th>Hoàn thành</th><th>Buổi đã học trong năm</th></tr></thead><tbody>'+[...coachMap].sort((a,b)=>b[1].total-a[1].total).map(([name,v])=>'<tr><td>'+escapeMessageHtml(name)+'</td><td>'+v.total+'</td><td>'+v.active+'</td><td>'+v.done+'</td><td>'+v.sessions+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted small">Chưa có khóa 1-1 được ghi nhận trong năm này.</p>';
  $('annualGroupStats').innerHTML='<div><strong>'+groupRows.length+'</strong><span>Lượt đăng ký</span></div><div><strong>'+groupActive.length+'</strong><span>Đang học</span></div><div><strong>'+groupDone.length+'</strong><span>Hoàn tất</span></div>';
  $('annualGroupNote').textContent='Đã thu theo các lượt đăng ký trong năm: '+moneyVnd(revenue)+'. Số buổi có mặt gồm X và D; các buổi thử được thống kê theo mã điểm danh.';
  const students=new Map();
