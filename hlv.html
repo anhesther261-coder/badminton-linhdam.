@@ -670,14 +670,14 @@ th{font-weight:800;letter-spacing:.055em}
 <header><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span class="brand-copy"><strong>TRUNG TÂM CẦU LÔNG LINH ĐÀM</strong><small>LINH DAM BADMINTON CENTER</small></span></a><button type="button" id="pwaInstallBtn" class="pwa-install-btn" hidden>＋ Cài ứng dụng</button><a href="index.html">← Về trang chủ</a></header>
 <section class="portal-hero"><div class="portal-hero-inner"><div class="hero-copy"><span class="hero-kicker">TRUNG TÂM CẦU LÔNG LINH ĐÀM · LINH DAM BADMINTON CENTER</span><h1>Hệ thống quản lý đào tạo</h1><p>Quản lý lịch giảng dạy của đội ngũ huấn luyện viên.</p></div><div class="hero-gallery"><img class="hero-main-photo" src="giai1.jpg" alt="Hoạt động tập luyện tại Trung tâm Cầu lông Linh Đàm"><div class="hero-side-photos"><img src="giai3.jpg" alt="Học viên tại trung tâm"><img src="chuyensau5.jpg" alt="Hoạt động cầu lông của trung tâm"></div></div></div></section>
 <main class="wrap">
-<section id="config" class="panel narrow">
+<section id="config" class="panel narrow" hidden>
 <h1>Kết nối hệ thống HLV</h1><p class="muted">Nhập URL và khóa anon/public của dự án Supabase. Thông tin này chỉ lưu trên trình duyệt đang dùng.</p>
 <div class="notice">Không nhập Service Role Key tại đây. Chỉ dùng khóa anon/public.</div>
 <label>Supabase Project URL</label><input id="sbUrl" placeholder="https://xxxxxxxx.supabase.co">
 <label>Supabase anon/public key</label><input id="sbKey" placeholder="eyJ...">
 <button id="saveConfig" style="width:100%;margin-top:14px">Lưu cấu hình và tiếp tục</button>
 </section>
-<section id="login" class="panel narrow hidden">
+<section id="login" class="panel narrow">
 <h1>Đăng nhập HLV / ADMIN</h1><p class="muted">Sử dụng tài khoản được trung tâm cấp.</p>
 <form id="loginForm"><label>Tên đăng nhập</label><input id="username" type="text" required autocomplete="username"><label>Mật khẩu</label><input id="password" type="password" required autocomplete="current-password"><button style="width:100%;margin-top:16px">Đăng nhập</button></form>
 <div id="loginMsg" class="notice hidden"></div>
