@@ -650,6 +650,27 @@ th{font-weight:800;letter-spacing:.055em}
 }
 @media(min-width:761px){#adminView>.admin-tabs{align-self:start}}
 
+
+/* PRIVATE COURSE DASHBOARD FOR COACHES */
+.private-coach-overview{margin:14px 0 18px}.private-coach-overview .stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}
+.private-course-tabs{display:flex;gap:8px;flex-wrap:wrap;padding:7px;background:#f3f8f3;border:1px solid #e2ece3;border-radius:14px}
+.private-course-tab{background:transparent;color:#52685a;box-shadow:none;border:1px solid transparent;padding:9px 13px;min-height:38px;font-size:12px}
+.private-course-tab.active{background:#075d32;color:#fff;box-shadow:0 4px 12px #075d3220}
+.private-course-tab span{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:#ffffff35;margin-left:4px}
+.private-course-section{margin:18px 0 22px}.private-course-section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#075d32}
+.private-course-section-title h3{font-size:14px;margin:0}.private-course-section-title span{font-size:11px;color:#728176}
+.private-course-card{border:1px solid #e0eae1;border-radius:16px;background:#fff;margin:11px 0;overflow:hidden}
+.private-course-card-head{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:16px;background:linear-gradient(120deg,#fbfdfb,#f3f8f3)}
+.private-course-card-head h3{font-size:16px;color:#173c27;margin:8px 0 3px}.private-course-card-head p{margin:2px 0}
+.private-course-card-head .private-progress-summary{margin:0;flex:0 0 auto}.private-course-card-head .private-progress-ring{width:64px;height:64px;flex-basis:64px}
+.private-course-status{display:inline-flex;border-radius:30px;padding:5px 9px;font-size:10px;font-weight:900;background:#edf5ef;color:#52685a}
+.private-course-status.planned{background:#fff3d7;color:#805d0c}.private-course-status.active{background:#e8f5eb;color:#126b30}.private-course-status.completed{background:#eaf0ff;color:#3155a5}
+.private-course-actions{display:grid;grid-template-columns:minmax(145px,.8fr) minmax(180px,1.5fr) auto;gap:10px;align-items:end;padding:13px 16px}
+.private-course-actions label{margin:0}.private-course-actions input,.private-course-actions select{margin-top:5px}
+.private-course-actions button{white-space:nowrap}
+.private-course-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 16px 14px}
+.private-session-editor{border-top:1px solid #e7eee8;padding:12px 15px 15px;background:#fbfdfb}
+@media(max-width:700px){.private-coach-overview .stats{grid-template-columns:1fr 1fr}.private-course-card-head{align-items:flex-start;flex-direction:column}.private-course-card-head .private-progress-summary{align-self:flex-start}.private-course-actions{grid-template-columns:1fr}.private-course-footer{align-items:flex-start;flex-direction:column}.private-course-tabs{display:grid;grid-template-columns:1fr 1fr}.private-course-tab{justify-content:center}}
 </style><style id="annual-summary-style">
 .annual-summary-panel{border-color:#dce9de;background:linear-gradient(145deg,#fff,#f8fcf8)}
 .annual-summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
@@ -1084,25 +1105,29 @@ function privateProgressMarkup(done,total){
 function isoToDMY(iso){if(!iso)return '';const p=iso.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso}
 function dmyToISO(value){const v=(value||'').trim();if(!v)return null;const m=v.match(/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})$/);if(!m)return false;const d=Number(m[1]),mo=Number(m[2]),y=Number(m[3]),dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return false;return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
 function privateStatusLabel(status){return status==='completed'?'Đã xong khóa':status==='planned'?'Chưa bắt đầu':'Đang học'}
-let privateSelectedCourseByStudent={};
+let privateStatusView='overview';
+function privateEscape(value){return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")}
 function renderPrivateLessonRoster(){
  const host=$('privateLessonCoach'),filter=$('privateLessonFilter').value;
- const learners=[...new Set(privateLessonsCache.filter(l=>filter==='all'||l.student_name===filter).map(l=>l.student_name))];
- host.innerHTML=learners.map(name=>{
-  const courses=privateLessonsCache.filter(l=>l.student_name===name).sort((a,b)=>String(a.course_label||'').localeCompare(String(b.course_label||''),undefined,{numeric:true}));
-  const selectedId=privateSelectedCourseByStudent[name]&&courses.some(l=>l.id===privateSelectedCourseByStudent[name])?privateSelectedCourseByStudent[name]:courses[courses.length-1].id;
-  privateSelectedCourseByStudent[name]=selectedId;
-  const l=courses.find(x=>x.id===selectedId),ss=privateSessionsCache.filter(x=>x.lesson_id===l.id);
+ const rows=privateLessonsCache.filter(l=>filter==='all'||l.student_name===filter);
+ const planned=rows.filter(l=>l.status==='planned'),active=rows.filter(l=>l.status==='active'),completed=rows.filter(l=>l.status==='completed');
+ const tabs=[['overview','Tổng quan',rows.length],['planned','Lớp dự kiến',planned.length],['active','Đang học',active.length],['completed','Đã hoàn thành',completed.length]];
+ const selectedRows=privateStatusView==='overview'?rows:rows.filter(l=>l.status===privateStatusView);
+ const section=(label,list,empty)=>list.length?'<section class="private-course-section"><div class="private-course-section-title"><h3>'+label+'</h3><span>'+list.length+' khóa</span></div>'+list.map(courseCard).join('')+'</section>':(empty?'<p class="muted small">'+empty+'</p>':'');
+ function courseCard(l){
+  const ss=privateSessionsCache.filter(x=>x.lesson_id===l.id).sort((a,b)=>a.session_no-b.session_no);
   const done=ss.filter(x=>x.status==='completed').length,remaining=Math.max(0,Number(l.session_target||0)-done);
   const isOpen=privateExpandedId===l.id;
-  return '<div class="class"><div class="topline"><div><strong>'+name+'</strong><div class="muted small">'+courses.length+' khóa học đã ghi nhận</div></div><span class="tag">'+courses.filter(x=>x.status==='completed').length+' khóa hoàn thành</span></div>'+
-  '<div class="row" style="margin-top:12px;align-items:end"><div><label>Chọn khóa học</label><select data-learner-course="'+name.replaceAll('"','&quot;')+'">'+courses.map(c=>'<option value="'+c.id+'" '+(c.id===selectedId?'selected':'')+'>'+(c.course_label||'Khóa học')+' · '+privateStatusLabel(c.status)+'</option>').join('')+'</select></div><div class="muted small">'+(l.schedule_note||'Chưa có lịch')+' · '+(l.venue||'Chưa ghi sân')+'</div></div>'+
-  privateProgressMarkup(done,l.session_target)+'<div class="muted small" style="margin-top:5px">Tiến độ '+(l.course_label||'khóa')+': '+done+'/'+l.session_target+' buổi · Còn '+remaining+' buổi</div>'+
-  '<div class="row" style="align-items:end;margin-top:12px"><div><label>Trạng thái khóa học</label><select data-lesson-status="'+l.id+'"><option value="active" '+(l.status==='active'?'selected':'')+'>Đang học</option><option value="completed" '+(l.status==='completed'?'selected':'')+'>Đã xong khóa</option><option value="planned" '+(l.status==='planned'?'selected':'')+'>Chưa bắt đầu</option></select></div><div><label>Ghi chú của HLV</label><input data-lesson-note="'+l.id+'" value="'+String(l.notes||'').replaceAll('&','&amp;').replaceAll('"','&quot;')+'" placeholder="Ghi chú khóa học..."></div><div style="flex:0 0 auto"><button class="secondary" data-save-lesson="'+l.id+'">Lưu trạng thái</button></div></div>'+
-  '<div class="topline" style="margin-top:12px"><span class="muted small">Đang xem '+(l.course_label||'khóa học')+'</span><button class="secondary" data-open-sessions="'+l.id+'">'+(isOpen?'Đóng bảng buổi học':'Mở bảng buổi học')+'</button></div>'+
-  (isOpen?'<p class="muted small">Cập nhật ngày và trạng thái từng buổi.</p><div class="horizontal-scroll"><div class="session-strip">'+ss.map(x=>'<div class="lesson-session '+(x.status==='completed'?'done':'')+'"><div class="day">BUỔI '+x.session_no+'</div><label>Ngày học</label><input type="date" data-date="'+x.id+'" value="'+(x.session_date||'')+'"><select data-status="'+x.id+'" style="font-size:11px;padding:7px;margin-top:7px"><option value="pending" '+(x.status==='pending'?'selected':'')+'>Chưa học</option><option value="completed" '+(x.status==='completed'?'selected':'')+'>Đã dạy</option><option value="cancelled" '+(x.status==='cancelled'?'selected':'')+'>Nghỉ / không học</option></select><button class="secondary" data-save-session="'+x.id+'">Lưu buổi</button></div>').join('')+'</div></div>':'')+'</div>';
- }).join('');
- host.querySelectorAll('[data-learner-course]').forEach(sel=>sel.onchange=()=>{privateSelectedCourseByStudent[sel.dataset.learnerCourse]=sel.value;privateExpandedId=null;renderPrivateLessonRoster()});
+  const label=l.status==='planned'?'Lớp dự kiến':l.status==='completed'?'Đã hoàn thành':'Đang học';
+  const badge=l.status==='planned'?'planned':l.status==='completed'?'completed':'active';
+  return '<article class="private-course-card"><div class="private-course-card-head"><div><span class="private-course-status '+badge+'">'+label+'</span><h3>'+privateEscape(l.student_name)+'</h3><p class="muted small">'+privateEscape(l.course_label||'Khóa học')+' · '+privateEscape(l.schedule_note||'Chưa có lịch')+'</p><p class="muted small">'+privateEscape(l.venue||'Chưa ghi sân')+'</p></div>'+privateProgressMarkup(done,l.session_target)+'</div>'+
+  '<div class="private-course-actions"><label>Trạng thái khóa học<select data-lesson-status="'+l.id+'"><option value="planned" '+(l.status==='planned'?'selected':'')+'>Dự kiến</option><option value="active" '+(l.status==='active'?'selected':'')+'>Đang học</option><option value="completed" '+(l.status==='completed'?'selected':'')+'>Đã hoàn thành</option></select></label><label class="private-course-note">Ghi chú<input data-lesson-note="'+l.id+'" value="'+privateEscape(l.notes||'')+'" placeholder="Ghi chú khóa học..."></label><button class="secondary" data-save-lesson="'+l.id+'">Lưu cập nhật</button></div>'+
+  '<div class="private-course-footer"><span class="muted small">Đã dạy '+done+'/'+l.session_target+' buổi · Còn '+remaining+' buổi</span><button class="secondary" data-open-sessions="'+l.id+'">'+(isOpen?'Thu gọn buổi học':'Xem / cập nhật buổi học')+'</button></div>'+
+  (isOpen?'<div class="private-session-editor"><p class="muted small">Chọn ngày và trạng thái cho từng buổi. Buổi đã dạy cần có ngày học.</p><div class="horizontal-scroll"><div class="session-strip">'+ss.map(x=>'<div class="lesson-session '+(x.status==='completed'?'done':'')+'"><div class="day">BUỔI '+x.session_no+'</div><label>Ngày học</label><input type="date" data-date="'+x.id+'" value="'+(x.session_date||'')+'"><select data-status="'+x.id+'" style="font-size:11px;padding:7px;margin-top:7px"><option value="pending" '+(x.status==='pending'?'selected':'')+'>Chưa học</option><option value="completed" '+(x.status==='completed'?'selected':'')+'>Đã dạy</option><option value="cancelled" '+(x.status==='cancelled'?'selected':'')+'>Nghỉ / không học</option></select><button class="secondary" data-save-session="'+x.id+'">Lưu buổi</button></div>').join('')+'</div></div></div>':'')+'</article>';
+ }
+ host.innerHTML='<div class="private-coach-overview"><div class="stats">'+[['Tổng số khóa',rows.length],['Lớp dự kiến',planned.length],['Đang học',active.length],['Đã hoàn thành',completed.length]].map(x=>'<div class="stat"><span class="muted small">'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div><nav class="private-course-tabs">'+tabs.map(t=>'<button type="button" class="private-course-tab '+(privateStatusView===t[0]?'active':'')+'" data-private-view="'+t[0]+'">'+t[1]+' <span>'+t[2]+'</span></button>').join('')+'</nav></div>'+
+ (privateStatusView==='overview'?section('LỚP DỰ KIẾN',planned,'Chưa có lớp dự kiến.')+section('ĐANG HỌC',active,'Chưa có khóa đang học.')+section('ĐÃ HOÀN THÀNH',completed,'Chưa có khóa đã hoàn thành.'):section(tabs.find(t=>t[0]===privateStatusView)?.[1]||'Khóa học',selectedRows,'Không có khóa học trong mục này.'));
+ host.querySelectorAll('[data-private-view]').forEach(btn=>btn.onclick=()=>{privateStatusView=btn.dataset.privateView;privateExpandedId=null;renderPrivateLessonRoster()});
  host.querySelectorAll('[data-open-sessions]').forEach(btn=>btn.onclick=()=>{privateExpandedId=privateExpandedId===btn.dataset.openSessions?null:btn.dataset.openSessions;renderPrivateLessonRoster()});
  host.querySelectorAll('[data-save-lesson]').forEach(btn=>btn.onclick=async()=>{const id=btn.dataset.saveLesson,status=host.querySelector('[data-lesson-status="'+id+'"]').value,notes=host.querySelector('[data-lesson-note="'+id+'"]').value.trim();btn.disabled=true;const {error}=await sb.from('private_lessons').update({status,notes}).eq('id',id).eq('coach_id',user.id);if(error){alert(error.message);btn.disabled=false;return}await loadPrivateLessons()});
  host.querySelectorAll('[data-save-session]').forEach(btn=>btn.onclick=async()=>{const id=btn.dataset.saveSession,date=host.querySelector('[data-date="'+id+'"]').value||null,status=host.querySelector('[data-status="'+id+'"]').value;if(status==='completed'&&!date){alert('Buổi đã dạy cần chọn ngày học.');return}btn.disabled=true;const patch={session_date:date,status,confirmed_by:status==='completed'?user.id:null,confirmed_at:status==='completed'?new Date().toISOString():null,updated_at:new Date().toISOString()};const {error}=await sb.from('private_lesson_sessions').update(patch).eq('id',id);if(error){alert(error.message);btn.disabled=false;return}await loadPrivateLessons()});
