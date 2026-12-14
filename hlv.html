@@ -696,12 +696,14 @@ th{font-weight:800;letter-spacing:.055em}
 </div>
 <nav class="admin-tabs" aria-label="Điều hướng quản trị">
  <button type="button" class="admin-tab active" data-admin-tab="overview">Tổng quan</button>
+  <button type="button" class="admin-tab" data-admin-tab="students">Học viên & đăng ký</button>
  <button type="button" class="admin-tab" data-admin-tab="messages">Lời nhắn HLV</button>
  <button type="button" class="admin-tab" data-admin-tab="centers">Cơ sở & lớp học</button>
  <button type="button" class="admin-tab" data-admin-tab="private">Theo dõi lịch 1-1</button>
  <button type="button" class="admin-tab" data-admin-tab="payroll">Chấm công & bảng lương</button>
 </nav>
-<div class="panel"><h2>Tổng quan toàn trung tâm</h2><div class="stats"><div class="stat"><span class="muted small">HLV đang hoạt động</span><b id="coachCount">0</b></div><div class="stat"><span class="muted small">Lớp đang hoạt động</span><b id="classCount">0</b></div><div class="stat"><span class="muted small">Ca đã xác nhận trong tháng</span><b id="adminCount">0</b></div></div></div>
+<div class="panel admin-work-panel"><div class="topline"><div><h2>HỌC VIÊN & ĐĂNG KÝ KHÓA HỌC</h2><p class="muted small">Danh sách tổng hợp theo từng lần đăng ký, số buổi đã học, còn lại và học phí.</p></div><button id="refreshEnrollmentList" type="button" class="secondary">Làm mới</button></div><div class="row" style="margin:12px 0"><label style="flex:2;min-width:220px">Tìm học viên<input id="enrollmentSearch" type="search" placeholder="Nhập tên hoặc số điện thoại..."></label><label style="min-width:160px">Trạng thái<select id="enrollmentStatusFilter"><option value="all">Tất cả trạng thái</option><option value="active">Đang học</option><option value="paused">Tạm dừng</option><option value="completed">Hoàn tất</option><option value="cancelled">Đã hủy</option></select></label></div><div id="enrollmentStats" class="stats"></div><div id="adminEnrollmentList" class="scroll"><p class="muted small">Đang tải danh sách đăng ký...</p></div><p id="enrollmentDataNote" class="muted small" style="margin-top:10px"></p></div>
+ <div class="panel"><h2>Tổng quan toàn trung tâm</h2><div class="stats"><div class="stat"><span class="muted small">HLV đang hoạt động</span><b id="coachCount">0</b></div><div class="stat"><span class="muted small">Lớp đang hoạt động</span><b id="classCount">0</b></div><div class="stat"><span class="muted small">Ca đã xác nhận trong tháng</span><b id="adminCount">0</b></div></div></div>
 <div class="panel"><div class="topline"><div><h2>THEO DÕI HỌC VIÊN 1-1 TOÀN TRUNG TÂM</h2><p class="muted small">Theo dõi theo từng học viên và từng ngày học. Có dấu x là đã học; ô trống là chưa học hoặc chưa xác nhận.</p></div><div class="row" style="align-items:end;gap:10px"><label style="min-width:190px;margin:0">Lọc theo HLV<select id="privateRosterCoachFilter"><option value="all">Tất cả HLV</option></select></label><button id="refreshPrivateRoster" class="secondary">Làm mới</button></div></div><div class="stats" style="margin-bottom:15px"><div class="stat"><span class="muted small">Đang học</span><b id="privateActiveCount">0</b></div><div class="stat"><span class="muted small">Học xong rồi</span><b id="privateCompletedCount">0</b></div><div class="stat"><span class="muted small">Tổng học viên</span><b id="privateTotalCount">0</b></div></div><p class="muted small" style="margin:0 0 10px">Quy ước: <strong style="color:#08713d">x</strong> = đã học · ô trống = chưa học / chưa xác nhận.</p><div id="privateRoster"><p class="muted small">Đang tải danh mục...</p></div></div>
 
 <div class="panel"><h2>💬 LỜI NHẮN TỪ ADMIN ĐẾN TỪNG HLV</h2><p class="muted small">Mỗi HLV chỉ nhìn thấy lời nhắn dành riêng cho mình. Admin có thể chỉnh sửa và lưu bất cứ lúc nào.</p><div id="adminCoachMessages"><p class="muted small">Đang tải lời nhắn...</p></div></div><div class="panel"><h2>Danh sách lớp</h2><p class="muted small">Danh mục được sắp xếp theo cơ sở; lớp cuối tuần tại 918 và Đại Thanh là cùng một lớp kế thừa, dùng chung mã lớp.</p><div id="classDirectory"></div></div>
@@ -1079,6 +1081,7 @@ function organizeAdminWorkspace(){
  const nodes=[...root.querySelectorAll(':scope > .panel')];
  const tabs=[
   {id:'overview',match:'#coachCount'},
+   {id:'students',match:'#adminEnrollmentList'},
   {id:'messages',match:'#adminCoachMessages'},
   {id:'centers',match:'#classDirectory'},
   {id:'private',match:'#privateRoster'},
@@ -1172,8 +1175,30 @@ async function loadAdmin(){
  renderAdminAttendance();renderPayroll();await loadAdminCoachMessages();await loadAdminGroupRoster();
  const {data:ass}=await sb.from('coach_assignments').select('id,classes(title,venue),profiles(full_name)').order('created_at');
  $('assignments').innerHTML=(ass||[]).map(a=>'<p class="small">• '+a.coach.full_name+' — '+a.classes.title+' ('+a.classes.venue+' · '+fmtTime(a.classes.start_time)+'–'+fmtTime(a.classes.end_time)+')</p>').join('')||'<p class="muted small">Chưa có phân công.</p>';
- await loadPrivateRoster()
+ await loadPrivateRoster();await loadAdminEnrollments()
 }
+let adminEnrollmentCache=[];
+function enrollmentStatusLabel(status){return status==='active'?'Đang học':status==='paused'?'Tạm dừng':status==='completed'?'Hoàn tất':'Đã hủy'}
+function renderAdminEnrollments(){
+ const host=$('adminEnrollmentList');if(!host)return;
+ const query=($('enrollmentSearch')?.value||'').trim().toLocaleLowerCase('vi-VN'),status=$('enrollmentStatusFilter')?.value||'all';
+ const rows=adminEnrollmentCache.filter(e=>{const s=e.students||{},hay=[s.full_name,s.phone,s.parent_phone,e.course_name,e.package_name,e.classes?.title].join(' ').toLocaleLowerCase('vi-VN');return(!query||hay.includes(query))&&(status==='all'||e.status===status)});
+ const active=adminEnrollmentCache.filter(e=>e.status==='active').length,tuition=adminEnrollmentCache.reduce((n,e)=>n+Number(e.package_price||0),0),paid=adminEnrollmentCache.reduce((n,e)=>n+Number(e.paid_amount||0),0);
+ $('enrollmentStats').innerHTML='<div class="stat"><span class="muted small">Lượt đăng ký</span><b>'+adminEnrollmentCache.length+'</b></div><div class="stat"><span class="muted small">Đang học</span><b>'+active+'</b></div><div class="stat"><span class="muted small">Tổng học phí</span><b>'+moneyVnd(tuition)+'</b></div><div class="stat"><span class="muted small">Đã thu</span><b>'+moneyVnd(paid)+'</b></div>';
+ host.innerHTML=rows.length?'<table><thead><tr><th>STT</th><th>HỌC VIÊN</th><th>SĐT</th><th>LỚP / CƠ SỞ</th><th>GÓI ĐĂNG KÝ</th><th>ĐÃ HỌC</th><th>CÒN LẠI</th><th>HỌC PHÍ</th><th>ĐÃ THU</th><th>TRẠNG THÁI</th><th>GHI CHÚ</th></tr></thead><tbody>'+rows.map((e,i)=>{const used=e.used_sessions||0,target=Number(e.package_sessions||0),remaining=target?Math.max(0,target-used):null,s=e.students||{},cl=e.classes||{};return '<tr><td>'+(i+1)+'</td><td><strong>'+escapeMessageHtml(s.full_name||'Chưa có tên')+'</strong></td><td>'+escapeMessageHtml(s.parent_phone||s.phone||'—')+'</td><td>'+escapeMessageHtml(e.course_name||cl.title||'—')+'<small style="display:block;color:#718075">'+escapeMessageHtml(cl.venue||'Chưa gắn lớp')+'</small></td><td>'+escapeMessageHtml(e.package_name||(target?target+' buổi':'—'))+'</td><td>'+used+'</td><td>'+(remaining===null?'—':remaining)+'</td><td>'+moneyVnd(e.package_price||0)+'</td><td>'+moneyVnd(e.paid_amount||0)+'</td><td><span class="tag">'+enrollmentStatusLabel(e.status)+'</span></td><td>'+escapeMessageHtml(e.notes||'')+'</td></tr>'}).join('')+'</tbody></table>':'<p class="muted small">Không tìm thấy lượt đăng ký phù hợp.</p>';
+ $('enrollmentDataNote').textContent='Dữ liệu hiện tại lấy từ các lượt đăng ký đã lưu trên website. Bảng tổng hợp Excel lịch sử chưa nhập tự động để tránh ghép nhầm học viên hoặc ghi đè.';
+}
+async function loadAdminEnrollments(){
+ const host=$('adminEnrollmentList');if(!host)return;host.innerHTML='<p class="muted small">Đang tải danh sách đăng ký...</p>';
+ const {data,error}=await sb.from('course_enrollments').select('id,student_id,class_id,course_name,package_name,package_sessions,package_price,paid_amount,start_date,end_date,status,notes,students(full_name,phone,parent_phone),classes(title,venue)').order('created_at',{ascending:false});
+ if(error){host.innerHTML='<p class="notice error">Không tải được danh sách đăng ký: '+escapeMessageHtml(error.message)+'</p>';return}
+ const ids=(data||[]).map(e=>e.id);let marks=[];
+ if(ids.length){const result=await sb.from('student_attendance').select('enrollment_id,attendance_code').in('enrollment_id',ids);if(result.error){host.innerHTML='<p class="notice error">Không tải được tiến độ điểm danh: '+escapeMessageHtml(result.error.message)+'</p>';return}marks=result.data||[]}
+ const used=new Map();marks.forEach(m=>{if(m.attendance_code==='X'||m.attendance_code==='x')used.set(m.enrollment_id,(used.get(m.enrollment_id)||0)+1)});
+ adminEnrollmentCache=(data||[]).map(e=>({...e,used_sessions:used.get(e.id)||0}));renderAdminEnrollments();
+}
+$('refreshEnrollmentList').onclick=loadAdminEnrollments;$('enrollmentSearch').oninput=renderAdminEnrollments;$('enrollmentStatusFilter').onchange=renderAdminEnrollments;
+
 let privateRosterCache=[];
 async function loadPrivateRoster(){
  const host=$('privateRoster');
