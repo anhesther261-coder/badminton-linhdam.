@@ -697,11 +697,12 @@ th{font-weight:800;letter-spacing:.055em}
 <div id="coachView" class="hidden">
 <nav class="coach-quick-nav" aria-label="Điều hướng nhanh HLV">
  <button type="button" class="coach-nav-btn active" data-coach-target="coachSchedulePanel"><span>▦</span><small>Lịch & điểm danh</small></button>
+ <button type="button" class="coach-nav-btn" data-coach-target="coachReminderPanel"><span>◷</span><small>Nhắc lịch</small></button>
  <button type="button" class="coach-nav-btn" data-coach-target="coachMessagePanel"><span>✉</span><small>Thông báo</small><i class="coach-nav-dot hidden" id="coachNavMessageDot"></i></button>
  <button type="button" class="coach-nav-btn" data-coach-target="coachSummaryPanel"><span>◷</span><small>Công dạy</small></button>
  <button type="button" class="coach-nav-btn" data-coach-target="coachPrivatePanel"><span>◎</span><small>Lớp 1-1</small></button>
 </nav>
-<div id="coachSchedulePanel" class="panel"><div class="topline"><div><h2>Lịch dạy của tôi</h2><p class="muted small">Chỉ hiển thị các lớp ADMIN đã phân công cho tài khoản này.</p></div><input id="monthPick" type="month" style="max-width:190px"></div><label for="coachClassSelect">Chọn lớp đang phụ trách</label><select id="coachClassSelect" class="class-picker"></select><div id="coachClasses"></div><div class="group-roster-inline"><div class="topline" style="margin:16px 0 8px"><div><h3 style="margin:0;color:var(--g)">BẢNG ĐIỂM DANH LỚP ĐANG MỞ</h3><p class="muted small" style="margin:4px 0 0">Điểm danh theo tháng của lớp đang chọn · tối đa 8 buổi/tháng</p></div><span class="tag">THEO THÁNG · 8 BUỔI</span></div><div id="groupRoster"><p class="muted small">Chọn lớp để tải danh sách học viên.</p></div></div></div>
+<div id="coachReminderPanel" class="panel coach-tab-panel"><div class="topline"><div><h2>🔔 THÔNG BÁO & NHẮC LỊCH DẠY</h2><p class="muted small">Lịch kèm riêng được phân công cho HLV đang đăng nhập.</p></div><button type="button" class="secondary" id="refreshCoachReminders">Làm mới</button></div><div id="coachReminderToday"><p class="muted small">Đang kiểm tra lịch dạy...</p></div><div id="coachReminderUpcoming" style="margin-top:14px"></div></div><div id="coachSchedulePanel" class="panel"><div class="topline"><div><h2>Lịch dạy của tôi</h2><p class="muted small">Chỉ hiển thị các lớp ADMIN đã phân công cho tài khoản này.</p></div><input id="monthPick" type="month" style="max-width:190px"></div><label for="coachClassSelect">Chọn lớp đang phụ trách</label><select id="coachClassSelect" class="class-picker"></select><div id="coachClasses"></div><div class="group-roster-inline"><div class="topline" style="margin:16px 0 8px"><div><h3 style="margin:0;color:var(--g)">BẢNG ĐIỂM DANH LỚP ĐANG MỞ</h3><p class="muted small" style="margin:4px 0 0">Điểm danh theo tháng của lớp đang chọn · tối đa 8 buổi/tháng</p></div><span class="tag">THEO THÁNG · 8 BUỔI</span></div><div id="groupRoster"><p class="muted small">Chọn lớp để tải danh sách học viên.</p></div></div></div>
 <div id="coachMessagePanel" class="panel coach-message-card"><h2>💬 LỜI NHẮN TỪ ADMIN ĐẾN BẠN</h2><div id="coachAdminMessageText" class="message-body">Chưa có lời nhắn từ Admin.</div><div id="coachAdminMessageMeta" class="message-meta"></div></div><div id="coachSummaryPanel" class="panel"><h2>Tổng hợp công dạy</h2><div class="stats"><div class="stat"><span class="muted small">Số ca đã xác nhận</span><b id="monthCount">0</b></div><div class="stat"><span class="muted small">Tháng đang xem</span><b id="monthLabel">—</b></div></div><div id="coachHistory" class="scroll"></div></div>
 <div id="coachPrivatePanel" class="panel"><div class="topline"><div><h2>ĐIỂM DANH & TIẾN TRÌNH HỌC VIÊN 1-1</h2><p class="muted small">Thầy chọn học viên, mở bảng buổi học, cập nhật ngày học và đánh dấu đã dạy sau mỗi buổi.</p></div><button id="togglePrivateRoster" class="secondary">Mở điểm danh 1-1</button></div><div id="privateLessonRosterWrap" class="hidden"><label for="privateLessonFilter">Lọc lớp / học viên</label><select id="privateLessonFilter" class="class-picker"><option value="all">Tất cả học viên được phân công</option></select><div id="privateLessonCoach"></div></div></div>
 </div>
@@ -1070,12 +1071,29 @@ async function loadPrivateLessons(){
  const {data:sessions,error:sError}=await sb.from('private_lesson_sessions').select('*').in('lesson_id',ids).order('session_no');
  if(sError){host.innerHTML='<p class="notice error">'+sError.message+'</p>';return}
  privateSessionsCache=sessions||[];
+ renderCoachPrivateReminders();
  const filter=$('privateLessonFilter');
  const previous=filter.value||'all';
  const learnerNames=[...new Set(privateLessonsCache.map(l=>l.student_name))];
  filter.innerHTML='<option value="all">Tất cả học viên được phân công</option>'+learnerNames.map(n=>'<option value="'+String(n).replaceAll('&','&amp;').replaceAll('"','&quot;')+'">'+n+'</option>').join('');
  filter.value=learnerNames.includes(previous)?previous:'all';
  renderPrivateLessonRoster();
+}
+function renderCoachPrivateReminders(){
+ const today=new Date(),todayIso=localDate(today);
+ const names=['chủ nhật','thứ 2','thứ 3','thứ 4','thứ 5','thứ 6','thứ 7'];
+ const rows=(privateLessonsCache||[]).filter(l=>['active','planned'].includes(l.status)).map(l=>{
+  const text=String(l.schedule_note||'').toLocaleLowerCase('vi');
+  const days=names.map((n,i)=>text.includes(n)?i:-1).filter(i=>i>=0);
+  const time=(String(l.schedule_note||'').match(/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/)||[]).slice(1).join('–');
+  return {...l,days,time};
+ });
+ const todayRows=rows.filter(l=>l.days.includes(today.getDay()));
+ const card=l=>'<div class="class"><div class="topline"><strong>'+escapeMessageHtml(l.student_name||'Lớp kèm riêng')+'</strong><span class="tag">'+(l.time||'Chưa có giờ')+'</span></div><div class="muted small">'+escapeMessageHtml(l.schedule_note||'')+' · '+escapeMessageHtml(l.venue||'Chưa có sân')+'</div></div>';
+ $('coachReminderToday').innerHTML=todayRows.length?'<div class="notice success"><strong>Hôm nay bạn có '+todayRows.length+' lịch dạy kèm.</strong></div>'+todayRows.map(card).join(''):'<div class="notice">Hôm nay bạn chưa có lịch dạy kèm riêng được ghi nhận.</div>';
+ const upcoming=rows.map(l=>{let delta=8;for(let i=1;i<=7;i++){if(l.days.includes((today.getDay()+i)%7)){delta=i;break}}return {...l,delta}}).filter(l=>l.delta<=7).sort((a,b)=>a.delta-b.delta);
+ $('coachReminderUpcoming').innerHTML='<h3 style="font-size:13px;color:var(--g)">LỊCH KÈM RIÊNG SẮP TỚI</h3>'+(upcoming.length?upcoming.map(l=>'<div class="class"><div class="topline"><strong>'+escapeMessageHtml(l.student_name||'Lớp kèm riêng')+'</strong><span class="tag">'+(l.delta===1?'Ngày mai':'Sau '+l.delta+' ngày')+'</span></div><div class="muted small">'+escapeMessageHtml(l.schedule_note||'')+' · '+escapeMessageHtml(l.venue||'Chưa có sân')+'</div></div>').join(''):'<p class="muted small">Chưa có lịch kèm riêng định kỳ trong 7 ngày tới.</p>');
+ const btn=$('refreshCoachReminders');if(btn)btn.onclick=renderCoachPrivateReminders;
 }
 function privateProgressMarkup(done,total){
  const target=Math.max(0,Number(total)||0),completed=Math.min(target,Math.max(0,Number(done)||0)),remaining=Math.max(0,target-completed),pct=target?Math.round(completed/target*100):0;
