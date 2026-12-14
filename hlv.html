@@ -492,6 +492,72 @@ header{
   body::before{background-position:58% center}
 }
 
+
+/* LINH DAM — AMBIENT BACKGROUND & TYPOGRAPHY */
+:root{
+ --ink:#193126;--muted:#718077;--line:#e3ebe4;--bg:#f2f6f1;
+ --surface:rgba(255,255,255,.91);--surface-strong:rgba(255,255,255,.96);
+}
+html{scroll-behavior:smooth}
+body{
+ position:relative;isolation:isolate;
+ background:#f2f6f1;
+ color:#193126;
+ font-family:'Be Vietnam Pro',system-ui,sans-serif;
+ font-size:14px;line-height:1.62;
+ letter-spacing:-.012em;
+}
+body:before,body:after{
+ content:"";position:fixed;inset:-18px;z-index:-1;pointer-events:none;
+ background-position:center;background-size:cover;background-repeat:no-repeat;
+ filter:blur(9px) saturate(.72);
+ transform:scale(1.035);
+}
+body:before{
+ background-image:linear-gradient(rgba(244,249,244,.91),rgba(244,249,244,.93)),
+ url('/949e439fd0bf44339d6214b549e8279c.jpg');
+ opacity:1;
+}
+body:after{
+ background-image:linear-gradient(rgba(244,249,244,.94),rgba(244,249,244,.94)),
+ url('/a6fcf82fbaa86f5a854a42632e3c62e3.jpg');
+ opacity:.42;
+ mix-blend-mode:multiply;
+}
+h1,h2,h3,h4,strong,b,button,label{
+ font-family:'Be Vietnam Pro',system-ui,sans-serif;
+}
+h1{font-size:clamp(23px,2.3vw,29px);font-weight:800;letter-spacing:-.045em;line-height:1.28}
+h2{font-size:19px;font-weight:800;letter-spacing:-.025em;line-height:1.4}
+h3{font-size:16px;font-weight:750;letter-spacing:-.02em}
+p,.muted{line-height:1.68}
+.panel{
+ background:var(--surface);
+ border:1px solid rgba(220,232,222,.9);
+ box-shadow:0 12px 34px rgba(25,62,38,.065);
+ backdrop-filter:blur(13px);
+ -webkit-backdrop-filter:blur(13px);
+}
+.class,.session-cell,.lesson-session,.stat,.private-progress-card{
+ background:rgba(255,255,255,.88);
+ border-color:rgba(220,232,222,.92);
+ box-shadow:0 5px 18px rgba(27,65,39,.035);
+}
+input,select{
+ font-size:14px;border-color:#dce7de;background:rgba(255,255,255,.96);
+}
+button{font-weight:750;letter-spacing:-.01em}
+table{font-size:13px}
+th{font-weight:800;letter-spacing:.055em}
+.brand-copy strong{font-weight:850;letter-spacing:-.025em}
+@media(max-width:650px){
+ body{font-size:13.5px}
+ .panel{backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+ h1{font-size:23px}
+ h2{font-size:18px}
+ body:before,body:after{filter:blur(7px) saturate(.68)}
+}
+
 </style></head><body>
 <div id="pwaSplash" aria-hidden="true"><div class="pwa-splash-card"><div class="pwa-splash-brand">LINH DAM BADMINTON CENTER</div><div class="pwa-splash-logo-wrap"><img src="/logo.png" alt="Logo chính thức Trung tâm Cầu lông Linh Đàm"></div><h2>Coach - Linh Đàm</h2><p>ĐIỂM DANH · QUẢN LÝ LỊCH DẠY</p><div class="pwa-splash-rule"></div><div class="pwa-splash-loading" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
 <header><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span class="brand-copy"><strong>TRUNG TÂM CẦU LÔNG LINH ĐÀM</strong><small>LINH DAM BADMINTON CENTER</small></span></a><button type="button" id="pwaInstallBtn" class="pwa-install-btn" hidden>＋ Cài ứng dụng</button><a href="index.html">← Về trang chủ</a></header>
