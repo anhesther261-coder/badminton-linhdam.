@@ -665,7 +665,7 @@ th{font-weight:800;letter-spacing:.055em}
 .annual-followup-card .scroll{max-height:430px}
 .annual-followup-card table{min-width:680px}
 @media(max-width:760px){.annual-summary-grid{grid-template-columns:1fr}.annual-mini-stats strong{font-size:19px}}
-</style></head><body>
+.private-admin-reminders{margin:18px 0 20px;padding:17px;border:1px solid #e8dfb8;border-radius:17px;background:linear-gradient(135deg,#fff9e6,#fffdf7)}.private-admin-reminders h3{margin:0;color:#745711}.private-admin-reminders>.stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}.private-admin-reminders .stat{background:rgba(255,255,255,.82);border-color:#eee2b8}.private-reminder-heading{margin:17px 0 8px;color:#6e571b;font-size:11px;letter-spacing:.06em}.private-reminder-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 13px;margin:7px 0;border:1px solid #eee7d0;border-radius:12px;background:rgba(255,255,255,.86)}.private-reminder-item strong{font-size:13px;color:#244333}.private-reminder-item .tag{white-space:nowrap;margin:0}@media(max-width:650px){.private-admin-reminders>.stats{grid-template-columns:1fr 1fr}.private-reminder-item{align-items:flex-start;flex-direction:column}.private-reminder-item .tag{align-self:flex-start}}</style></head><body>
 <div id="pwaSplash" aria-hidden="true"><div class="pwa-splash-card"><div class="pwa-splash-brand">LINH DAM BADMINTON CENTER</div><div class="pwa-splash-logo-wrap"><img src="/logo.png" alt="Logo chính thức Trung tâm Cầu lông Linh Đàm"></div><h2>Coach - Linh Đàm</h2><p>ĐIỂM DANH · QUẢN LÝ LỊCH DẠY</p><div class="pwa-splash-rule"></div><div class="pwa-splash-loading" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
 <header><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span class="brand-copy"><strong>TRUNG TÂM CẦU LÔNG LINH ĐÀM</strong><small>LINH DAM BADMINTON CENTER</small></span></a><button type="button" id="pwaInstallBtn" class="pwa-install-btn" hidden>＋ Cài ứng dụng</button><a href="index.html">← Về trang chủ</a></header>
 <section class="portal-hero"><div class="portal-hero-inner"><div class="hero-copy"><span class="hero-kicker">TRUNG TÂM CẦU LÔNG LINH ĐÀM · LINH DAM BADMINTON CENTER</span><h1>Hệ thống quản lý đào tạo</h1><p>Quản lý lịch giảng dạy của đội ngũ huấn luyện viên.</p></div><div class="hero-gallery"><img class="hero-main-photo" src="giai1.jpg" alt="Hoạt động tập luyện tại Trung tâm Cầu lông Linh Đàm"><div class="hero-side-photos"><img src="giai3.jpg" alt="Học viên tại trung tâm"><img src="chuyensau5.jpg" alt="Hoạt động cầu lông của trung tâm"></div></div></div></section>
@@ -731,7 +731,7 @@ th{font-weight:800;letter-spacing:.055em}
 </nav>
 <div class="panel admin-work-panel"><div class="topline"><div><h2>HỌC VIÊN & ĐĂNG KÝ KHÓA HỌC</h2><p class="muted small">Danh sách tổng hợp theo từng lần đăng ký, số buổi đã học, còn lại và học phí.</p></div><button id="refreshEnrollmentList" type="button" class="secondary">Làm mới</button></div><div class="row" style="margin:12px 0"><label style="flex:2;min-width:220px">Tìm học viên<input id="enrollmentSearch" type="search" placeholder="Nhập tên hoặc số điện thoại..."></label><label style="min-width:160px">Trạng thái<select id="enrollmentStatusFilter"><option value="all">Tất cả trạng thái</option><option value="active">Đang học</option><option value="paused">Tạm dừng</option><option value="completed">Hoàn tất</option><option value="cancelled">Đã hủy</option></select></label></div><div id="enrollmentStats" class="stats"></div><div id="adminEnrollmentList" class="scroll"><p class="muted small">Đang tải danh sách đăng ký...</p></div><p id="enrollmentDataNote" class="muted small" style="margin-top:10px"></p></div>
  <div class="panel"><h2>Tổng quan toàn trung tâm</h2><div class="stats"><div class="stat"><span class="muted small">HLV đang hoạt động</span><b id="coachCount">0</b></div><div class="stat"><span class="muted small">Lớp đang hoạt động</span><b id="classCount">0</b></div><div class="stat"><span class="muted small">Ca đã xác nhận trong tháng</span><b id="adminCount">0</b></div></div></div>
-<div class="panel"><div class="topline"><div><h2>THEO DÕI HỌC VIÊN 1-1 TOÀN TRUNG TÂM</h2><p class="muted small">Theo dõi theo từng học viên và từng ngày học. Có dấu x là đã học; ô trống là chưa học hoặc chưa xác nhận.</p></div><div class="row" style="align-items:end;gap:10px"><label style="min-width:190px;margin:0">Lọc theo HLV<select id="privateRosterCoachFilter"><option value="all">Tất cả HLV</option></select></label><button id="refreshPrivateRoster" class="secondary">Làm mới</button></div></div><div class="stats" style="margin-bottom:15px"><div class="stat"><span class="muted small">Đang học</span><b id="privateActiveCount">0</b></div><div class="stat"><span class="muted small">Học xong rồi</span><b id="privateCompletedCount">0</b></div><div class="stat"><span class="muted small">Tổng học viên</span><b id="privateTotalCount">0</b></div></div><p class="muted small" style="margin:0 0 10px">Quy ước: <strong style="color:#08713d">x</strong> = đã học · ô trống = chưa học / chưa xác nhận.</p><div id="privateRoster"><p class="muted small">Đang tải danh mục...</p></div></div>
+<div class="panel"><div class="topline"><div><h2>THEO DÕI HỌC VIÊN 1-1 TOÀN TRUNG TÂM</h2><p class="muted small">Theo dõi theo từng học viên và từng ngày học. Có dấu x là đã học; ô trống là chưa học hoặc chưa xác nhận.</p></div><div class="row" style="align-items:end;gap:10px"><label style="min-width:190px;margin:0">Lọc theo HLV<select id="privateRosterCoachFilter"><option value="all">Tất cả HLV</option></select></label><button id="refreshPrivateRoster" class="secondary">Làm mới</button></div></div><div class="stats" style="margin-bottom:15px"><div class="stat"><span class="muted small">Đang học</span><b id="privateActiveCount">0</b></div><div class="stat"><span class="muted small">Học xong rồi</span><b id="privateCompletedCount">0</b></div><div class="stat"><span class="muted small">Tổng học viên</span><b id="privateTotalCount">0</b></div></div><section class="private-admin-reminders" id="adminPrivateReminder"><div class="topline"><div><h3>🔔 NHẮC LỊCH DẠY 1-1 TOÀN TRUNG TÂM</h3><p class="muted small">Admin theo dõi lịch hôm nay, 7 ngày tới và các buổi đã qua nhưng HLV chưa cập nhật kết quả.</p></div><span class="tag">THEO DÕI ADMIN</span></div><div id="adminPrivateReminderStats" class="stats"></div><div id="adminPrivateReminderList"><p class="muted small">Đang tổng hợp lịch dạy...</p></div></section><p class="muted small" style="margin:0 0 10px">Quy ước: <strong style="color:#08713d">x</strong> = đã học · ô trống = chưa học / chưa xác nhận.</p><div id="privateRoster"><p class="muted small">Đang tải danh mục...</p></div></div>
 
 <div class="panel"><h2>💬 LỜI NHẮN TỪ ADMIN ĐẾN TỪNG HLV</h2><p class="muted small">Mỗi HLV chỉ nhìn thấy lời nhắn dành riêng cho mình. Admin có thể chỉnh sửa và lưu bất cứ lúc nào.</p><div id="adminCoachMessages"><p class="muted small">Đang tải lời nhắn...</p></div></div><div class="panel"><h2>Danh sách lớp</h2><p class="muted small">Danh mục được sắp xếp theo cơ sở; lớp cuối tuần tại 918 và Đại Thanh là cùng một lớp kế thừa, dùng chung mã lớp.</p><div id="classDirectory"></div></div>
 <div class="panel"><h2>Thêm lịch giảng dạy</h2><p class="muted small">Chọn loại hình trước khi nhập. Lớp nhóm cơ bản và lớp 1-1 được lưu ở hai danh mục riêng để không gộp công và lương.</p><form id="classForm">
@@ -1329,6 +1329,27 @@ async function loadAdminEnrollments(){
 $('refreshEnrollmentList').onclick=loadAdminEnrollments;$('enrollmentSearch').oninput=renderAdminEnrollments;$('enrollmentStatusFilter').onchange=renderAdminEnrollments;
 
 let privateRosterCache=[];
+function renderAdminPrivateReminders(rows){
+ const today=localDate(new Date()),limit=new Date();limit.setDate(limit.getDate()+7);const end=localDate(limit);
+ const pending=[];
+ (rows||[]).forEach(lesson=>(lesson.sessions||[]).forEach(session=>{
+  if(session.status!=='pending'||!session.session_date)return;
+  pending.push({...session,lesson});
+ }));
+ const overdue=pending.filter(x=>x.session_date<today).sort((a,b)=>a.session_date.localeCompare(b.session_date));
+ const todayRows=pending.filter(x=>x.session_date===today);
+ const upcoming=pending.filter(x=>x.session_date>today&&x.session_date<=end).sort((a,b)=>a.session_date.localeCompare(b.session_date));
+ $('adminPrivateReminderStats').innerHTML=[
+  ['Lịch hôm nay',todayRows.length],['Sắp tới 7 ngày',upcoming.length],['Quá ngày chưa cập nhật',overdue.length]
+ ].map(([label,value])=>'<div class="stat"><span class="muted small">'+label+'</span><b>'+value+'</b></div>').join('');
+ const parseTime=value=>{const m=String(value||'').match(/(\\d{1,2}:\\d{2})\\s*[–-]\\s*(\\d{1,2}:\\d{2})/);return m?m[1]+'–'+m[2]:'Chưa rõ giờ'};
+ const card=(x,label)=>'<article class="private-reminder-item"><div><strong>'+escapeMessageHtml(x.lesson.student_name||'Chưa có tên')+'</strong><div class="muted small">'+escapeMessageHtml(x.lesson.profiles?.full_name||'Chưa phân công')+' · Buổi '+x.session_no+' · '+fmtDate(x.session_date)+'</div><div class="muted small">'+escapeMessageHtml(parseTime(x.lesson.schedule_note))+' · '+escapeMessageHtml(x.lesson.venue||'Chưa ghi sân')+'</div></div><span class="tag '+(label==='Quá ngày'?'planned':'')+'">'+label+'</span></article>';
+ let html='';
+ if(todayRows.length)html+='<h4 class="private-reminder-heading">HÔM NAY</h4>'+todayRows.map(x=>card(x,'Chờ xác nhận')).join('');
+ if(upcoming.length)html+='<h4 class="private-reminder-heading">7 NGÀY TỚI</h4>'+upcoming.map(x=>card(x,'Sắp diễn ra')).join('');
+ if(overdue.length)html+='<h4 class="private-reminder-heading">CẦN ADMIN NHẮC HLV CẬP NHẬT</h4>'+overdue.map(x=>card(x,'Quá ngày')).join('');
+ $('adminPrivateReminderList').innerHTML=html||'<p class="muted small">Không có buổi 1-1 nào cần nhắc trong thời điểm này.</p>';
+}
 async function loadPrivateRoster(){
  const host=$('privateRoster');
  host.innerHTML='<p class="muted small">Đang tải danh sách học viên 1-1 toàn trung tâm...</p>';
@@ -1356,6 +1377,7 @@ async function loadPrivateRoster(){
  const render=()=>{
   const selected=coachFilter.value;
   const rows=privateRosterCache.filter(l=>selected==='all'||l.profiles?.full_name===selected);
+  renderAdminPrivateReminders(rows);
   $('privateActiveCount').textContent=rows.filter(x=>!x.finished).length;
   $('privateCompletedCount').textContent=rows.filter(x=>x.finished).length;
   $('privateTotalCount').textContent=rows.length;
