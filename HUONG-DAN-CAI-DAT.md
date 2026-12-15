@@ -27,7 +27,9 @@ Thay chuỗi `DAN_URL_WEB_APP_APPS_SCRIPT_SAU_KHI_DEPLOY` bằng URL /exec vừa
 Commit các thay đổi lên nhánh main. Vercel sẽ tự triển khai nếu đang kết nối với nhánh này.
 
 ## 5. Kiểm tra trước khi công bố
-- Gửi một hồ sơ thử nghiệm, kiểm tra mã LDNV27-0001 (hoặc mã tiếp theo) xuất hiện trong Sheet.
+- Gửi một hồ sơ thử nghiệm có thể chọn cả đơn và đôi; kiểm tra lệ phí = 200.000đ × số nội dung đã chọn.
+- Gửi hồ sơ đồng đội thứ hai với tên/số điện thoại đối ứng; kiểm tra cột MaCapDoi và TrangThaiCapDoi chuyển thành “Đã ghép cặp”.
+- Thử một cặp khai sai số điện thoại hoặc tên để chắc chắn không tự ghép nhầm.
 - Mở `tra-cuu.html`, tra cứu bằng mã và số điện thoại tương ứng.
 - Mở `quan-tri.html`, nhập ADMIN_KEY, cập nhật trạng thái thanh toán và trạng thái đăng ký.
 - Tra cứu lại để chắc chắn thay đổi được hiển thị.
@@ -38,5 +40,7 @@ Commit các thay đổi lên nhánh main. Vercel sẽ tự triển khai nếu đ
 - Trang quản trị yêu cầu khóa mỗi lần tải danh sách/cập nhật.
 - Dữ liệu vận động viên gồm số điện thoại; chỉ người được BTC phân công mới được truy cập Sheet.
 - Ảnh QR và lệ phí hiện chưa được cấu hình. Không thông báo chuyển khoản cho đến khi BTC xác nhận thông tin chính thức.
-- Hệ thống hiện lưu nội dung đăng ký và trạng thái; chưa tích hợp tải ảnh minh chứng giao dịch. Có thể bổ sung trường tải minh chứng sau khi thống nhất cách lưu trữ an toàn.
+- Mỗi vận động viên có một hồ sơ; nội dung đơn và đôi được lưu cùng hồ sơ. Phí được tính 200.000đ cho mỗi nội dung.
+- Cặp đôi chỉ chuyển sang “Đã ghép cặp” khi hai vận động viên đăng ký đối ứng bằng đúng họ tên, số điện thoại, nội dung đôi và nhóm tuổi.
+- Nếu một bên chưa đăng ký hoặc thông tin không khớp, trạng thái giữ “Chờ đồng đội đăng ký”.
 - Sau khi đổi quyền truy cập hoặc phiên bản Apps Script, cần kiểm tra lại deployment URL.
