@@ -21,7 +21,7 @@ form.addEventListener('submit',e=>{
     msg.textContent='';
     const r=data.record;
     document.getElementById('status').textContent=r.status||'Chờ duyệt';
-    const fields=[['Mã đăng ký',r.code],['Vận động viên',r.name],['Nội dung thi đấu',r.event],['Đồng đội',r.partner||'Chưa cập nhật'],['Trình độ',r.level||'Chưa cập nhật'],['Câu lạc bộ',r.club||'Chưa cập nhật'],['Thanh toán',r.payment||'Chưa cập nhật'],['Ngày đăng ký',r.date?new Date(r.date).toLocaleString('vi-VN'):'']];
+    const fields=[['Mã đăng ký',r.code],['Vận động viên',r.name],['Nội dung thi đấu',r.event],['Đồng đội',r.partner||'Chưa cập nhật'],['Trạng thái ghép cặp',r.pairStatus||'Không áp dụng'],['Nhóm tuổi',r.ageGroup||'—'],['Câu lạc bộ',r.club||'Chưa cập nhật'],['Thanh toán',r.payment||'Chưa cập nhật'],['Ngày đăng ký',r.date?new Date(r.date).toLocaleString('vi-VN'):'']];
     document.getElementById('details').innerHTML=fields.map(x=>'<div class="detail"><small>'+x[0]+'</small><b></b></div>').join('');
     [...document.querySelectorAll('.detail b')].forEach((el,i)=>el.textContent=fields[i][1]||'—');
     result.style.display='block';
