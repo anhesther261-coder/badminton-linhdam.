@@ -113,7 +113,7 @@ function register_(p) {
     if(doubles.length && (!partner||partnerPhone.length<9||partnerPhone.length>15)) throw new Error('Nội dung đôi cần có họ tên và số điện thoại đồng đội để BTC ghép cặp.');
     if(doubles.length && partnerPhone===phone) throw new Error('Số điện thoại đồng đội phải khác số điện thoại của bạn.');
     if(!doubles.length && (partner||partnerPhone)) throw new Error('Chỉ nhập thông tin đồng đội khi đăng ký nội dung đôi.');
-    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error('Vui lòng nhập email hợp lệ để nhận xác nhận đăng ký.');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Vui lòng nhập email hợp lệ để nhận xác nhận đăng ký.');
     const existingRows=sh.getDataRange().getValues();
     for(let i=1;i<existingRows.length;i++){
       const old=readRecord_(existingRows[i],map);
@@ -122,7 +122,7 @@ function register_(p) {
         throw new Error('Số điện thoại này đã có hồ sơ đăng ký. Hãy dùng chức năng tra cứu hoặc liên hệ BTC để bổ sung nội dung, tránh tạo hồ sơ trùng.');
     }
     const data=String(p.fileData||'');
-    const m=data.match(/^data:(image\\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+    const m=data.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
     if(!m) throw new Error('Vui lòng tải ảnh minh chứng JPG, PNG hoặc WEBP trước khi gửi đăng ký.');
     const bytes=Utilities.base64Decode(m[2]);
     if(!bytes.length||bytes.length>4*1024*1024) throw new Error('Ảnh minh chứng không hợp lệ hoặc vượt quá dung lượng 4 MB.');
