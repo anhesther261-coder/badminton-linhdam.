@@ -72,6 +72,12 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <div class="back"><a href="giai-dau-2027.html"><i class="fa-solid fa-arrow-left"></i> Quay lại thông tin giải đấu</a></div>
 </main>
 <script>
+const API_URL='https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec';
+const regForm=document.getElementById('registrationForm');
+const regResult=document.getElementById('regResult');
+const eventSelect=document.getElementById('event');
+const feePreview=document.getElementById('feePreview');
+const groupSize=document.getElementById('groupSize');
 const ageGroupSelect=document.getElementById('ageGroup');
 const birthYearInput=document.getElementById('birthYear');
 const eventOptionsByAge={
@@ -88,12 +94,7 @@ function refreshEventOptions(){
 }
 ageGroupSelect.addEventListener('change',refreshEventOptions);
 refreshEventOptions();
-const API_URL='https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec';
-const regForm=document.getElementById('registrationForm');
-const regResult=document.getElementById('regResult');
-const eventSelect=document.getElementById('event');
-const feePreview=document.getElementById('feePreview');
-const groupSize=document.getElementById('groupSize');
+
 function updateGroupRoute(){
   document.getElementById('participantCountInput').value=groupSize.value;
   const group=groupSize.value==='3';
