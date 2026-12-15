@@ -93,7 +93,23 @@ nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}nav a{font-size:13px
 .score-item span{font-size:10px;color:#667168}
 @media(max-width:760px){.competition-details{grid-template-columns:1fr}.fee-panel,.format-panel{padding:20px}.fee-options,.score-grid{grid-template-columns:1fr}.match-promise{align-items:flex-start;flex-direction:column;gap:4px}}
 
-</style></head>
+
+/* Nền tổng thể: sắc xanh sân đấu, ánh sáng vàng nhẹ và họa tiết cầu lông tinh tế */
+body{background:radial-gradient(ellipse at 8% 18%,rgba(22,130,58,.10),transparent 34%),radial-gradient(ellipse at 92% 48%,rgba(189,16,16,.055),transparent 30%),linear-gradient(180deg,#f5f8f2 0%,#f8f7f1 48%,#f2f6f1 100%);background-attachment:fixed}
+.wrap{position:relative}
+.wrap:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;background-image:radial-gradient(circle,rgba(7,98,35,.11) 1px,transparent 1.5px);background-size:26px 26px;opacity:.22}
+.hero{background:linear-gradient(105deg,rgba(3,43,19,.91) 0%,rgba(7,98,35,.78) 52%,rgba(126,8,8,.64) 100%),url('https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=2000&q=85') center 44%/cover}
+.fact,.detail-card,.info-panel,.fee-panel,.format-panel{backdrop-filter:blur(7px)}
+.format-panel-full{grid-column:1/-1;background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(246,251,244,.96));border-color:#dce9dc}
+.round-list{display:grid;gap:11px;margin:16px 0 18px}
+.round-item{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:start;padding:14px;border:1px solid #e4ece2;border-radius:14px;background:#ffffffd9}
+.round-no{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#eaf4e9;color:#17622d;font-size:13px;font-weight:900}
+.round-item b{display:block;color:#1d4729;font-size:13px}
+.round-item p{margin:4px 0 0;color:#647064;font-size:11px;line-height:1.75}
+.format-warning{background:#fff8e8;color:#775d24}
+.format-warning i{margin-right:6px;color:#b18420}
+@media(max-width:760px){.round-item{grid-template-columns:36px 1fr;padding:12px}.round-no{width:34px;height:34px}}
+\n</style></head>
 <body>
 <div class="top">TRUNG TÂM CẦU LÔNG LINH ĐÀM • KẾT NỐI ĐAM MÊ – LAN TỎA TINH THẦN THỂ THAO</div>
 <header><a class="brand" href="index.html"><img src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span>TRUNG TÂM CẦU LÔNG LINH ĐÀM</span></a><nav><a href="index.html">Trang chủ</a><a href="giai-dau-2027.html">Giải đấu 2027</a><a href="dieu-le-2027.html">Điều lệ giải</a><a href="dang-ky.html">Đăng ký tham gia</a><a href="index.html#khoahoc">Chương trình đào tạo</a></nav></header>
@@ -136,14 +152,20 @@ nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}nav a{font-size:13px
 </div>
 <p class="fee-note"><i class="fa-regular fa-circle-info"></i> Mỗi vận động viên có thể đăng ký 01 nội dung đơn và 01 nội dung đôi. Nếu tham gia cả hai nội dung, lệ phí dự kiến là 400.000đ/người. Thông tin tài khoản và mã QR sẽ được cập nhật khi Ban tổ chức công bố chính thức.</p>
 </article>
-<article class="format-panel">
-<div class="format-heading"><span class="format-symbol"><i class="fa-solid fa-shuttlecock"></i></span><div><small>THỂ THỨC THI ĐẤU</small><h3>Cách thức thi đấu & tính điểm</h3></div></div>
-<div class="match-promise"><strong>Ít nhất 02 trận</strong><span>Mỗi vận động viên dự kiến được thi đấu tối thiểu 2 trận.</span></div>
-<div class="score-grid">
-<div class="score-item"><small>VÒNG 1 & PLAYOFF</small><strong>21 điểm</strong><span>Cách 2 điểm · tối đa 25</span></div>
-<div class="score-item"><small>TỪ VÒNG 3 ĐẾN CHUNG KẾT</small><strong>25 điểm</strong><span>Cách 2 điểm · tối đa 30</span></div>
+<article class="format-panel format-panel-full">
+<div class="format-heading"><span class="format-symbol"><i class="fa-solid fa-shuttlecock"></i></span><div><small>THỂ THỨC THI ĐẤU</small><h3>Thi đấu 2 cơ hội</h3></div></div>
+<div class="match-promise"><strong>Ít nhất 02 trận</strong><span>Mỗi đội có cơ hội thi đấu tối thiểu 2 trận. Đội thua ở lượt đầu vẫn được tiếp tục thi đấu tại vòng Play-off.</span></div>
+<div class="round-list">
+<div class="round-item"><span class="round-no">01</span><div><b>Vòng 1 – Lượt đấu đầu tiên</b><p>32 đội thi đấu loại trực tiếp. 16 đội thắng đi tiếp vào vòng 3; 16 đội thua chuyển sang vòng Play-off để có thêm cơ hội.</p></div></div>
+<div class="round-item"><span class="round-no">02</span><div><b>Vòng 2 – Play-off (lượt đấu cơ hội thứ hai)</b><p>16 đội thua ở vòng 1 tiếp tục thi đấu loại trực tiếp. 08 đội thắng được trở lại nhánh tranh chức vô địch ở vòng 3; 08 đội thua dừng thi đấu.</p></div></div>
+<div class="round-item"><span class="round-no">03</span><div><b>Vòng 3 – Tiếp tục tranh chức vô địch</b><p>Gồm 24 đội: 16 đội thắng vòng 1 và 08 đội thắng vòng Play-off. Các đội tiếp tục thi đấu để chọn ra những đội đi tiếp.</p></div></div>
 </div>
-<p class="format-note">Mỗi nội dung được tổ chức khi có đủ 16 vận động viên hoặc 16 cặp vận động viên đăng ký.</p>
+<div class="score-grid">
+<div class="score-item"><small>VÒNG 1 VÀ VÒNG PLAY-OFF</small><strong>21 điểm</strong><span>Thi đấu 01 hiệp; phải hơn 2 điểm, điểm tối đa 25.</span></div>
+<div class="score-item"><small>TỪ VÒNG 3 ĐẾN CHUNG KẾT</small><strong>25 điểm</strong><span>Thi đấu 01 hiệp; phải hơn 2 điểm, điểm tối đa 30.</span></div>
+</div>
+<p class="format-note"><b>Trường hợp số đội ở vòng Play-off bị lẻ:</b> Ban tổ chức sẽ xét đội có thành tích thi đấu tốt nhất để vào vòng 3. Nếu có từ 2–3 đội có thành tích bằng nhau, Ban tổ chức sẽ bốc thăm chọn 01 đội đi tiếp.</p>
+<p class="format-note format-warning"><i class="fa-solid fa-circle-info"></i> “Play-off” là lượt đấu bổ sung dành cho các đội thua ở vòng đầu, giúp các đội có thêm cơ hội thi đấu. Thể thức và lịch đấu cụ thể sẽ được Ban tổ chức công bố theo từng nội dung.</p>
 </article>
 </section>
 <div class="section-head"><span>TRƯỚC KHI ĐĂNG KÝ</span><h2>ĐỌC ĐIỀU LỆ GIẢI ĐẤU</h2><p>Vui lòng kiểm tra kỹ điều kiện tham gia, nhóm tuổi, thể thức, lệ phí và các quy định của Ban tổ chức.</p><a class="btn gold" style="background:#FFDE17;color:#173b20;margin-top:14px" href="dieu-le-2027.html">XEM ĐIỀU LỆ CHI TIẾT</a></div>
