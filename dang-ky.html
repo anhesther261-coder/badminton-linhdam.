@@ -28,7 +28,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 <header><a class="brand" href="index.html"><img src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span>TRUNG TÂM CẦU LÔNG LINH ĐÀM</span></a><nav><a href="index.html">Trang chủ</a><a href="giai-dau-2027.html">Thông tin giải đấu</a><a href="dieu-le-2027.html">Điều lệ giải</a><a href="dang-ky.html">Đăng ký</a><a href="tra-cuu.html">Tra cứu hồ sơ</a></nav></header>
 <main class="wrap">
 <section class="intro"><span>OFFICIAL REGISTRATION</span><h1>ĐĂNG KÝ THAM GIA<br>BADMINTON 2027</h1><p>Giải cầu lông Linh Đàm – Ngọc Vân 2027 – Tranh Cúp Ngọc Vân. Điền thông tin bên dưới để Ban tổ chức tiếp nhận nguyện vọng tham gia.</p><div class="info"><span><i class="fa-regular fa-calendar"></i>17/01/2027</span><span><i class="fa-solid fa-location-dot"></i>Sân cầu lông Ngọc Vân</span></div></section>
-<section class="form-card"><div style="padding:13px 15px;margin-bottom:18px;border:1px solid #e8d99a;border-radius:12px;background:#fff9df;font-size:12px;color:#5b4a18">Trước khi đăng ký, vui lòng <a href="dieu-le-2027.html" style="color:#8f0909;font-weight:900">đọc Điều lệ Giải cầu lông Linh Đàm 2027</a> để kiểm tra nhóm tuổi, nội dung thi đấu, điều kiện tham gia và thể thức.</div><h2>Thông tin đăng ký</h2><p class="sub">Chọn nhóm tuổi, năm sinh và nội dung thi đấu theo điều lệ. Mỗi vận động viên tạo một hồ sơ và có thể chọn 01 nội dung đơn cùng 01 nội dung đôi; nhóm từ 3 vận động viên vui lòng liên hệ Ban tổ chức qua Zalo. Lệ phí: 200.000đ/người (nội dung đơn) hoặc 400.000đ/cặp (nội dung đôi).</p>
+<section class="form-card"><div style="padding:13px 15px;margin-bottom:18px;border:1px solid #e8d99a;border-radius:12px;background:#fff9df;font-size:12px;color:#5b4a18">Trước khi đăng ký, vui lòng <a href="dieu-le-2027.html" style="color:#8f0909;font-weight:900">đọc Điều lệ Giải cầu lông Linh Đàm 2027</a> để kiểm tra nhóm tuổi, nội dung thi đấu, điều kiện tham gia và thể thức.</div><h2>Thông tin đăng ký</h2><p class="sub">Chọn nhóm tuổi, ngày sinh và nội dung thi đấu theo điều lệ. Mỗi vận động viên tạo một hồ sơ, có thể chọn tối đa 01 nội dung đơn và 01 nội dung đôi. Nếu chọn nội dung đôi, cần nhập họ tên và số điện thoại đồng đội; đồng đội cũng cần gửi hồ sơ riêng để BTC xác nhận ghép cặp. Lệ phí: 200.000đ/người (nội dung đơn) hoặc 400.000đ/cặp (nội dung đôi).</p>
 <div class="group-route"><label for="groupSize">Số lượng vận động viên đăng ký <em>*</em></label><select id="groupSize" name="So_luong_vdv" required><option value="1" selected>01 vận động viên (có thể chọn đơn và đôi)</option><option value="3">Từ 03 vận động viên trở lên</option></select><div id="groupNotice" class="group-notice"><b>Đăng ký nhóm từ 3 người</b><p>Để Ban tổ chức sắp xếp nội dung, đồng đội và tiếp nhận danh sách chính xác, vui lòng nhắn trực tiếp qua Zalo. Không cần điền biểu mẫu cá nhân bên dưới.</p><a class="zalo-link" href="https://zalo.me/0981473028" target="_blank" rel="noopener"><i class="fa-solid fa-comment-dots"></i>&nbsp; Liên hệ Ban tổ chức qua Zalo</a></div></div>
 <h2>Thông tin vận động viên</h2><p class="sub">Các mục có dấu * là thông tin bắt buộc. Nội dung thi đấu sẽ hiển thị theo nhóm tuổi đã chọn.</p>
 <form id="registrationForm" action="https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec" method="POST" target="submitFrame">
@@ -81,6 +81,7 @@ const eventChoices=document.getElementById('eventChoices');
 const groupSize=document.getElementById('groupSize');
 const ageGroupSelect=document.getElementById('ageGroup');
 const birthDateInput=document.getElementById('birthDate');
+const ageGroupHidden=document.createElement('input');ageGroupHidden.type='hidden';ageGroupHidden.name='Nhom_tuoi';regForm.appendChild(ageGroupHidden);
 const eventOptionsByAge={
  U14:['Đơn nam'],
  U16:['Đơn nam','Đơn nữ','Đôi nam'],
@@ -121,6 +122,8 @@ function updateFee(){
   const partnerInput=document.getElementById('partner');
   partnerField.style.display=hasDoubles?'flex':'none';
   partnerInput.required=hasDoubles;
+  document.getElementById('partnerPhone').required=hasDoubles;
+  ageGroupHidden.value=ageGroupSelect.value;
   eventSelect.value=chosen.join(' + ');
   if(count==='3'){feePreview.value='Liên hệ Ban tổ chức';feeAmount.value='';return;}
   const total=chosen.length*200000;
@@ -188,7 +191,7 @@ function showRegistration(d){
   const meta=document.createElement('div');
   meta.style.cssText='padding:14px;background:#fff;border:1px solid #e8e2d8;border-radius:12px;font-size:13px;line-height:1.9;color:#334155';
   const fee=Number(d.fee||0).toLocaleString('vi-VN')+'đ';
-  [['Vận động viên',d.name||''],['Nội dung đăng ký',d.event||''],['Đồng đội',d.partner||'Không áp dụng'],['Lệ phí đăng ký',fee],['Trạng thái thanh toán',d.payment||'Chờ đối soát']].forEach(([label,value])=>{
+  [['Vận động viên',d.name||''],['Nội dung đăng ký',d.event||''],['Đồng đội',d.partner||'Không áp dụng'],['Ghép cặp đôi',d.pairStatus||'—'],['Lệ phí đăng ký',fee],['Trạng thái thanh toán',d.payment||'Chờ đối soát']].forEach(([label,value])=>{
     const row=document.createElement('p');const bold=document.createElement('b');bold.textContent=label+': ';
     row.append(bold,document.createTextNode(value));meta.appendChild(row);
   });
@@ -213,6 +216,9 @@ regForm.addEventListener('submit',e=>{
   if(!count||count==='3'){
     alert('Vui lòng chọn số lượng vận động viên. Với nhóm từ 03 người, hãy liên hệ Ban tổ chức qua Zalo.');
     return;
+  }
+  if(chosenEvents.some(v=>v.startsWith('Đôi')) && (!document.getElementById('partner').value.trim() || !document.getElementById('partnerPhone').value.trim())){
+    alert('Vui lòng nhập cả họ tên và số điện thoại đồng đội để Ban tổ chức xác nhận cặp đôi.');document.getElementById('partner').focus();return;
   }
   if(!chosenEvents.length){
     alert('Vui lòng chọn ít nhất một nội dung thi đấu.');
