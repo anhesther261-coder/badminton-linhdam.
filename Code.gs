@@ -3,7 +3,7 @@
  * Web App: Execute as Me; access Anyone.
  */
 const SHEET_NAME = 'DangKy2027';
-const HEADERS = ['MaDangKy','ThoiGian','HoVaTen','SoDienThoai','NoiDung','TrinhDo','DongDoi','DonVi','GhiChu','ThanhToan','TrangThai','GhiChuBTC','AnhMinhChung','Email','LePhi','EmailXacNhanLuc'];
+const HEADERS = ['MaDangKy','ThoiGian','HoVaTen','SoDienThoai','NoiDung','TrinhDo','DongDoi','DonVi','GhiChu','ThanhToan','TrangThai','GhiChuBTC','AnhMinhChung','Email','LePhi','EmailXacNhanLuc','NgaySinh','NhomTuoi','SDTDongDoi','MaCapDoi','TrangThaiCapDoi'];
 const CODE_PREFIX = 'LDNV27-';
 const CODE_PATTERN = /^LDNV27-[A-Z0-9]{8}$/;
 
@@ -70,7 +70,7 @@ function readRecord_(row, map) {
     event:v('NoiDung'), level:v('TrinhDo'), partner:v('DongDoi'), club:v('DonVi'),
     note:v('GhiChuBTC'), payment:v('ThanhToan'), status:v('TrangThai'),
     proofUrl:v('AnhMinhChung'), email:v('Email'), fee:Number(v('LePhi')||0),
-    emailSentAt:v('EmailXacNhanLuc')
+    emailSentAt:v('EmailXacNhanLuc'), birthDate:v('NgaySinh'), ageGroup:v('NhomTuoi'), partnerPhone:v('SDTDongDoi'), pairCode:v('MaCapDoi'), pairStatus:v('TrangThaiCapDoi')
   };
 }
 function writeRecord_(sh, map, rowNumber, record) {
@@ -95,17 +95,34 @@ function register_(p) {
     const sh=sheet_(), map=headerMap_(sh);
     const phone=String(p.So_dien_thoai||'').replace(/[^0-9+]/g,'');
     const name=String(p.Ho_va_ten||'').trim();
-    const event=String(p.Noi_dung_thi_dau||'').trim();
+    const events=String(p.Noi_dung_thi_dau||'').split(' + ').map(x=>x.trim()).filter(Boolean);
+    const event=events.join(' + ');
     const email=String(p.Email||'').trim();
-    const isDoubles=event.indexOf('Đôi')===0;
-    const participantCount=String(p.So_luong_vdv||(isDoubles?'2':'1'));
-    if(!name||phone.length<9||phone.length>15||!event) throw new Error('Vui lòng kiểm tra họ tên, số điện thoại và nội dung thi đấu.');
-    if(participantCount!=='1'&&participantCount!=='2') throw new Error('Vui lòng chọn số lượng vận động viên là 01 hoặc 02 người.');
-    if((isDoubles&&participantCount!=='2')||(!isDoubles&&participantCount!=='1')) throw new Error('Số lượng vận động viên chưa khớp với nội dung thi đấu.');
-    if(isDoubles&&!String(p.Dong_doi||'').trim()) throw new Error('Vui lòng nhập họ tên đồng đội cho nội dung đôi.');
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Vui lòng nhập email hợp lệ để nhận xác nhận đăng ký.');
+    const birthDate=String(p.Ngay_sinh||'').trim();
+    const ageGroup=String(p.Nhom_tuoi||'').trim();
+    const partner=String(p.Dong_doi||'').trim();
+    const partnerPhone=String(p.SDT_dong_doi||'').replace(/[^0-9+]/g,'');
+    const singles=events.filter(x=>x.startsWith('Đơn'));
+    const doubles=events.filter(x=>x.startsWith('Đôi'));
+    if(!name||phone.length<9||phone.length>15||!events.length) throw new Error('Vui lòng kiểm tra họ tên, số điện thoại và nội dung thi đấu.');
+    if(events.length>2||singles.length>1||doubles.length>1) throw new Error('Mỗi vận động viên chỉ được đăng ký tối đa 01 nội dung đơn và 01 nội dung đôi.');
+    if(!birthDate||!ageGroup) throw new Error('Thiếu ngày sinh hoặc nhóm tuổi.');
+    const year=Number(birthDate.slice(0,4));
+    const validAge={U14:year>=2013,U16:year>=2011&&year<=2014,U19:year>=2008&&year<=2011};
+    if(!validAge[ageGroup]) throw new Error('Ngày sinh chưa khớp nhóm tuổi đã chọn. Vui lòng kiểm tra lại.');
+    if(doubles.length && (!partner||partnerPhone.length<9||partnerPhone.length>15)) throw new Error('Nội dung đôi cần có họ tên và số điện thoại đồng đội để BTC ghép cặp.');
+    if(doubles.length && partnerPhone===phone) throw new Error('Số điện thoại đồng đội phải khác số điện thoại của bạn.');
+    if(!doubles.length && (partner||partnerPhone)) throw new Error('Chỉ nhập thông tin đồng đội khi đăng ký nội dung đôi.');
+    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error('Vui lòng nhập email hợp lệ để nhận xác nhận đăng ký.');
+    const existingRows=sh.getDataRange().getValues();
+    for(let i=1;i<existingRows.length;i++){
+      const old=readRecord_(existingRows[i],map);
+      if(String(old.phone||'').replace(/[^0-9+]/g,'')===phone &&
+         normalizeDuplicateText_(old.name)===normalizeDuplicateText_(name))
+        throw new Error('Số điện thoại này đã có hồ sơ đăng ký. Hãy dùng chức năng tra cứu hoặc liên hệ BTC để bổ sung nội dung, tránh tạo hồ sơ trùng.');
+    }
     const data=String(p.fileData||'');
-    const m=data.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+    const m=data.match(/^data:(image\\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
     if(!m) throw new Error('Vui lòng tải ảnh minh chứng JPG, PNG hoặc WEBP trước khi gửi đăng ký.');
     const bytes=Utilities.base64Decode(m[2]);
     if(!bytes.length||bytes.length>4*1024*1024) throw new Error('Ảnh minh chứng không hợp lệ hoặc vượt quá dung lượng 4 MB.');
@@ -117,22 +134,51 @@ function register_(p) {
     const code=nextRegistrationCode_(sh,map);
     const ext=m[1]==='image/png'?'png':(m[1]==='image/webp'?'webp':'jpg');
     proofFile=folder.createFile(Utilities.newBlob(bytes,m[1],code+'-'+Date.now()+'.'+ext));
-    const fee=participantCount==='2'?400000:200000;
+    const fee=events.length*200000;
+    let pairCode='',pairStatus=doubles.length?'Chờ đồng đội đăng ký':'Không tham gia nội dung đôi';
+    if(doubles.length){
+      const wantedEvent=doubles[0];
+      for(let i=1;i<existingRows.length;i++){
+        const old=readRecord_(existingRows[i],map);
+        const oldEvents=String(old.event||'').split(' + ').map(x=>x.trim());
+        const reciprocal=String(old.phone||'').replace(/[^0-9+]/g,'')===partnerPhone &&
+          String(old.partnerPhone||'').replace(/[^0-9+]/g,'')===phone &&
+          normalizeDuplicateText_(old.name)===normalizeDuplicateText_(partner) &&
+          normalizeDuplicateText_(old.partner)===normalizeDuplicateText_(name) &&
+          oldEvents.includes(wantedEvent) && old.ageGroup===ageGroup;
+        if(reciprocal && old.pairCode){
+          pairCode=old.pairCode; pairStatus='Đã ghép cặp';
+          sh.getRange(i+1,col_(map,'TrangThaiCapDoi')).setValue(pairStatus);
+          break;
+        }
+        if(reciprocal){
+          pairCode=nextPairCode_(); pairStatus='Đã ghép cặp';
+          sh.getRange(i+1,col_(map,'MaCapDoi')).setValue(pairCode);
+          sh.getRange(i+1,col_(map,'TrangThaiCapDoi')).setValue(pairStatus);
+          break;
+        }
+      }
+    }
     const rowNumber=sh.getLastRow()+1;
     const record={
       MaDangKy:code,ThoiGian:new Date(),HoVaTen:name,SoDienThoai:phone,NoiDung:event,
-      TrinhDo:p.Trinh_do||'',DongDoi:p.Dong_doi||'',DonVi:p.Don_vi_cau_lac_bo||'',
+      TrinhDo:'',DongDoi:partner,DonVi:p.Don_vi_cau_lac_bo||'',
       GhiChu:p.Ghi_chu||'',ThanhToan:'Chờ đối soát',TrangThai:'Đã tiếp nhận',
       GhiChuBTC:'',AnhMinhChung:proofFile.getUrl(),Email:email,LePhi:fee,
-      EmailXacNhanLuc:''
+      EmailXacNhanLuc:'',NgaySinh:birthDate,NhomTuoi:ageGroup,SDTDongDoi:partnerPhone,
+      MaCapDoi:pairCode,TrangThaiCapDoi:pairStatus
     };
     writeRecord_(sh,map,rowNumber,record);
     SpreadsheetApp.flush();
-    return publicRecord_({...readRecord_(sh.getRange(rowNumber,1,1,sh.getLastColumn()).getValues()[0],map)});
+    const saved=readRecord_(sh.getRange(rowNumber,1,1,sh.getLastColumn()).getValues()[0],map);
+    return {...publicRecord_(saved),pairCode:saved.pairCode,pairStatus:saved.pairStatus,birthDate:saved.birthDate,ageGroup:saved.ageGroup};
   } catch(err) {
     if(proofFile) { try { proofFile.setTrashed(true); } catch(cleanErr) {} }
     throw err;
   } finally { lock.releaseLock(); }
+}
+function nextPairCode_(){
+  return 'PAIR27-'+Utilities.getUuid().replace(/-/g,'').slice(0,8).toUpperCase();
 }
 
 function nextRegistrationCode_(sh,map) {
@@ -180,7 +226,7 @@ function lookupByPhone_(phone) {
   for(let i=rows.length-1;i>=1;i--) {
     const r=readRecord_(rows[i],map);
     if(String(r.phone||'').replace(/[^0-9+]/g,'')===phone)
-      records.push({code:r.code,date:formatDate_(r.date),name:r.name,event:r.event,level:r.level,partner:r.partner,club:r.club,payment:r.payment,status:r.status,note:r.note,fee:r.fee});
+      records.push({code:r.code,date:formatDate_(r.date),name:r.name,event:r.event,level:r.level,partner:r.partner,partnerPhone:r.partnerPhone,club:r.club,payment:r.payment,status:r.status,note:r.note,fee:r.fee,birthDate:r.birthDate,ageGroup:r.ageGroup,pairCode:r.pairCode,pairStatus:r.pairStatus});
   }
   return records.length?{ok:true,records}: {ok:false,message:'Không tìm thấy hồ sơ theo số điện thoại này. Vui lòng kiểm tra lại hoặc liên hệ Ban tổ chức.'};
 }
@@ -234,7 +280,7 @@ function lookup_(code,phone) {
   for(let i=1;i<rows.length;i++) {
     const r=readRecord_(rows[i],map);
     if(String(r.code||'').toUpperCase()===code&&String(r.phone||'').replace(/[^0-9+]/g,'')===phone)
-      return {ok:true,record:{code:r.code,date:formatDate_(r.date),name:r.name,event:r.event,level:r.level,partner:r.partner,club:r.club,payment:r.payment,status:r.status,note:r.note,fee:r.fee}};
+      return {ok:true,record:{code:r.code,date:formatDate_(r.date),name:r.name,event:r.event,level:r.level,partner:r.partner,partnerPhone:r.partnerPhone,club:r.club,payment:r.payment,status:r.status,note:r.note,fee:r.fee,birthDate:r.birthDate,ageGroup:r.ageGroup,pairCode:r.pairCode,pairStatus:r.pairStatus}};
   }
   return {ok:false,message:'Không tìm thấy hồ sơ phù hợp. Hãy kiểm tra lại mã đăng ký và số điện thoại.'};
 }
@@ -243,7 +289,7 @@ function adminList_() {
   const sh=sheet_(),map=headerMap_(sh),rows=sh.getDataRange().getValues();
   return {ok:true,headers:HEADERS,rows:rows.slice(1).map(row=>{
     const r=readRecord_(row,map);
-    return {code:r.code,date:formatDate_(r.date),name:r.name,phone:r.phone,event:r.event,payment:r.payment,status:r.status,note:r.note,proofUrl:r.proofUrl,email:r.email,fee:r.fee};
+    return {code:r.code,date:formatDate_(r.date),name:r.name,phone:r.phone,event:r.event,partner:r.partner,partnerPhone:r.partnerPhone,ageGroup:r.ageGroup,birthDate:r.birthDate,pairCode:r.pairCode,pairStatus:r.pairStatus,payment:r.payment,status:r.status,note:r.note,proofUrl:r.proofUrl,email:r.email,fee:r.fee};
   })};
 }
 function adminUpdate_(p) {
