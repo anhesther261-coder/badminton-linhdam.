@@ -729,13 +729,14 @@ th{font-weight:800;letter-spacing:.055em}
 </div>
 <div id="managerView" class="hidden">
  <div class="panel topline"><div><h1>Xin chào, Cẩm Nhung!</h1><p class="muted" id="managerRoleText">Quản lý lớp · Theo dõi hoạt động toàn trung tâm</p></div><button id="managerLogout" class="secondary">Đăng xuất</button></div>
- <nav class="admin-tabs" style="margin:12px 0"><button type="button" class="admin-tab active" data-manager-tab="classes">Lớp học & học viên</button><button type="button" class="admin-tab" data-manager-tab="messages">Lời nhắn HLV</button></nav>
+ <nav class="admin-tabs" style="margin:12px 0"><button type="button" class="admin-tab active" data-manager-tab="classes">Lớp học & học viên</button><button type="button" class="admin-tab" data-manager-tab="private">Lịch dạy 1-1</button><button type="button" class="admin-tab" data-manager-tab="messages">Lời nhắn HLV</button></nav>
  <section id="managerClassesPanel" class="panel">
   <div class="topline"><div><h2>THEO DÕI CÁC LỚP TOÀN TRUNG TÂM</h2><p class="muted small">Được xem lịch, HLV phụ trách, điểm danh và tiến độ học viên ở tất cả các lớp.</p></div><button type="button" class="secondary" id="managerRefresh">↻ Làm mới</button></div>
   <label>Chọn lớp<select id="managerClassSelect" class="class-picker"></select></label>
   <div id="managerClassMeta" style="margin:12px 0"></div>
   <div id="managerGroupRoster"><p class="muted small">Chọn lớp để xem danh sách học viên.</p></div>
  </section>
+ <section id="managerPrivatePanel" class="panel hidden"><div class="topline"><div><h2>LỊCH DẠY KÈM RIÊNG 1-1 TOÀN TRUNG TÂM</h2><p class="muted small">Theo dõi các khóa 1-1 đang hoạt động của tất cả HLV; chỉ xem, không chỉnh sửa.</p></div><button type="button" class="secondary" id="managerRefreshPrivate">↻ Làm mới</button></div><div id="managerPrivateSchedule"><p class="muted small">Đang tải lịch 1-1...</p></div></section>
  <section id="managerMessagesPanel" class="panel hidden">
   <div class="topline"><div><h2>GỬI LỜI NHẮN NHẮC NHỞ HLV</h2><p class="muted small">Tin nhắn hiển thị trong mục Thông báo của tài khoản HLV được chọn.</p></div><button type="button" class="secondary" id="managerRefreshMessages">↻ Làm mới</button></div>
   <div id="managerCoachMessages"><p class="muted small">Đang tải danh sách HLV...</p></div>
@@ -1137,11 +1138,46 @@ async function loadManager(){
  document.querySelectorAll('[data-manager-tab]').forEach(btn=>btn.onclick=()=>{
   document.querySelectorAll('[data-manager-tab]').forEach(x=>x.classList.toggle('active',x===btn));
   $('managerClassesPanel').classList.toggle('hidden',btn.dataset.managerTab!=='classes');
+  $('managerPrivatePanel').classList.toggle('hidden',btn.dataset.managerTab!=='private');
   $('managerMessagesPanel').classList.toggle('hidden',btn.dataset.managerTab!=='messages');
+  if(btn.dataset.managerTab==='private')loadManagerPrivateSchedule();
  });
  $('managerRefreshMessages').onclick=loadManagerCoachMessages;
+ $('managerRefreshPrivate').onclick=loadManagerPrivateSchedule;
  await renderManagerClass();
  await loadManagerCoachMessages();
+ await loadManagerPrivateSchedule();
+}
+async function loadManagerPrivateSchedule(){
+ const host=$('managerPrivateSchedule');if(!host)return;
+ host.innerHTML='<p class="muted small">Đang tải lịch dạy 1-1 của tất cả HLV...</p>';
+ const {data:lessons,error}=await sb.from('private_lessons')
+  .select('id,student_name,coach_id,venue,schedule_note,session_target,status,profiles(full_name)')
+  .eq('status','active').order('student_name');
+ if(error){host.innerHTML='<p class="notice error">'+escapeMessageHtml(error.message)+'</p>';return}
+ const ids=(lessons||[]).map(x=>x.id);let sessions=[];
+ if(ids.length){
+  const result=await sb.from('private_lesson_sessions')
+   .select('lesson_id,session_no,session_date,status').in('lesson_id',ids)
+   .order('session_date',{ascending:true});
+  if(result.error){host.innerHTML='<p class="notice error">'+escapeMessageHtml(result.error.message)+'</p>';return}
+  sessions=result.data||[];
+ }
+ const today=localDate(new Date());
+ const rows=(lessons||[]).map(l=>{
+  const own=sessions.filter(x=>x.lesson_id===l.id);
+  const upcoming=own.filter(x=>x.status==='pending'&&x.session_date&&x.session_date>=today);
+  const done=own.filter(x=>x.status==='completed').length;
+  return {...l,upcoming,done};
+ });
+ const coaches=[...new Set(rows.map(x=>x.profiles?.full_name||'Chưa phân công'))].sort((a,b)=>a.localeCompare(b,'vi'));
+ host.innerHTML='<div class="stats" style="margin:12px 0"><div class="stat"><span class="muted small">Khóa 1-1 đang hoạt động</span><b>'+rows.length+'</b></div><div class="stat"><span class="muted small">HLV đang có học viên 1-1</span><b>'+coaches.length+'</b></div><div class="stat"><span class="muted small">Buổi sắp tới đã lên ngày</span><b>'+rows.reduce((n,x)=>n+x.upcoming.length,0)+'</b></div></div>'+
+ (rows.length?coaches.map(coach=>{
+  const items=rows.filter(x=>(x.profiles?.full_name||'Chưa phân công')===coach);
+  return '<section class="private-progress-card"><h3 style="margin:0 0 10px;color:var(--g)">'+escapeMessageHtml(coach)+'</h3>'+
+  items.map(l=>'<div class="private-progress-card" style="margin:9px 0;background:#fbfdfb"><div class="private-progress-heading"><div><strong>'+escapeMessageHtml(l.student_name||'Chưa có tên')+'</strong><div class="muted small">'+escapeMessageHtml(l.schedule_note||'Chưa ghi lịch cố định')+' · '+escapeMessageHtml(l.venue||'Chưa ghi sân')+'</div></div><span class="tag">'+l.done+'/'+Number(l.session_target||0)+' buổi</span></div>'+
+  (l.upcoming.length?'<div class="small" style="margin-top:8px"><strong>Buổi sắp tới:</strong> '+l.upcoming.map(x=>'Buổi '+x.session_no+' · '+fmtDate(x.session_date)).join(' | ')+'</div>':'<div class="muted small" style="margin-top:8px">Chưa có ngày cho buổi tiếp theo.</div>')+'</div>').join('')+'</section>';
+ }).join(''):'<p class="muted small">Hiện chưa có khóa 1-1 đang hoạt động.</p>');
 }
 async function renderManagerClass(){
  const classId=$('managerClassSelect').value,host=$('managerClassMeta');
