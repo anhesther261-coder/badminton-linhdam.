@@ -730,12 +730,21 @@ th{font-weight:800;letter-spacing:.055em}
 <div id="coachView" class="hidden">
 <nav class="coach-quick-nav" aria-label="Điều hướng nhanh HLV">
  <button type="button" class="coach-nav-btn active" data-coach-target="coachSchedulePanel"><span>▦</span><small>Lịch & điểm danh</small></button>
+ <button type="button" class="coach-nav-btn" data-coach-target="coachProgressPanel"><span>◷</span><small>Tiến độ học viên</small></button>
  <button type="button" class="coach-nav-btn" data-coach-target="coachMessagePanel"><span>✉</span><small>Thông báo</small><i class="coach-nav-dot hidden" id="coachNavMessageDot"></i></button>
  <button type="button" class="coach-nav-btn" data-coach-target="coachSummaryPanel"><span>◷</span><small>Công dạy</small></button>
  <button type="button" class="coach-nav-btn" data-coach-target="coachPrivatePanel"><span>◎</span><small>Lớp 1-1</small></button>
  <button type="button" class="coach-nav-btn" data-coach-target="coachPrivateReminderPanel"><span>🔔</span><small>Nhắc dạy 1-1</small></button>
 </nav>
 <div id="coachSchedulePanel" class="panel"><div class="topline"><div><h2>Lịch dạy của tôi</h2><p class="muted small">Chỉ hiển thị các lớp ADMIN đã phân công cho tài khoản này.</p></div><input id="monthPick" type="month" style="max-width:190px"></div><label for="coachClassSelect">Chọn lớp đang phụ trách</label><select id="coachClassSelect" class="class-picker"></select><div id="coachClasses"></div><div class="group-roster-inline"><div class="topline" style="margin:16px 0 8px"><div><h3 style="margin:0;color:var(--g)">BẢNG ĐIỂM DANH LỚP ĐANG MỞ</h3><p class="muted small" style="margin:4px 0 0">Điểm danh theo từng buổi học của lớp đang chọn; khóa theo gói hiển thị đủ số buổi đã đăng ký.</p></div><span class="tag">ĐIỂM DANH THEO BUỔI</span></div><div id="groupRoster"><p class="muted small">Chọn lớp để tải danh sách học viên.</p></div></div></div>
+<div id="coachProgressPanel" class="panel">
+ <div class="topline"><div><h2>BÁO CÁO TIẾN ĐỘ HỌC VIÊN</h2><p class="muted small">Tra cứu theo tháng hoặc lũy kế từ ngày bắt đầu đăng ký khóa học đến hiện tại.</p></div><button type="button" class="secondary" id="refreshStudentProgress">↻ Tra cứu</button></div>
+ <div class="row" style="align-items:end;gap:12px;flex-wrap:wrap;margin:12px 0">
+  <label style="min-width:190px;flex:1">Phạm vi báo cáo<select id="progressMode"><option value="month">Theo tháng</option><option value="all">Từ ngày bắt đầu học đến hiện tại</option></select></label>
+  <label id="progressMonthWrap" style="min-width:170px">Tháng báo cáo<input id="progressMonth" type="month"></label>
+ </div>
+ <div id="studentProgressReport"><p class="muted small">Chọn lớp đang phụ trách rồi nhấn Tra cứu.</p></div>
+</div>
 <div id="coachMessagePanel" class="panel coach-message-card"><h2>💬 LỜI NHẮN TỪ ADMIN ĐẾN BẠN</h2><div id="coachAdminMessageText" class="message-body">Chưa có lời nhắn từ Admin.</div><div id="coachAdminMessageMeta" class="message-meta"></div></div><div id="coachSummaryPanel" class="panel"><h2>Tổng hợp công dạy</h2><div class="stats"><div class="stat"><span class="muted small">Số ca đã xác nhận</span><b id="monthCount">0</b></div><div class="stat"><span class="muted small">Tháng đang xem</span><b id="monthLabel">—</b></div></div><div id="coachHistory" class="scroll"></div></div>
 <div id="coachPrivatePanel" class="panel"><div class="topline"><div><h2>ĐIỂM DANH & TIẾN TRÌNH HỌC VIÊN 1-1</h2><p class="muted small">Thầy chọn học viên, mở bảng buổi học, cập nhật ngày học và đánh dấu đã dạy sau mỗi buổi.</p></div><button id="togglePrivateRoster" class="secondary">Mở điểm danh 1-1</button></div><div id="privateLessonRosterWrap" class="hidden"><label for="privateLessonFilter">Lọc lớp / học viên</label><select id="privateLessonFilter" class="class-picker"><option value="all">Tất cả học viên được phân công</option></select><div id="privateLessonCoach"></div></div></div>
 <div id="coachPrivateReminderPanel" class="panel"><div class="topline"><div><h2>🔔 LỊCH NHẮC DẠY 1-1</h2><p class="muted small">Lịch riêng dành cho các khóa dự kiến và đang học, tự lặp theo thứ/ngày và khung giờ đã lưu trong hồ sơ.</p></div><button type="button" class="secondary" id="refreshPrivateReminders">↻ Làm mới</button></div><div id="privateReminderDashboard"><p class="muted small">Đang tải lịch nhắc...</p></div></div>
@@ -1545,4 +1554,55 @@ $('adminView').querySelectorAll('[data-admin-tab]').forEach(btn=>btn.addEventLis
   setTimeout(()=>{if(document.getElementById('pwaSplash')){splash.classList.add('hide');setTimeout(()=>splash.remove(),600)}},7000);
  }
 })();
+
+async function loadStudentProgressReport(){
+ const host=$('studentProgressReport'),classId=$('coachClassSelect')?.value;
+ if(!host)return;
+ if(!classId){host.innerHTML='<p class="muted small">Tài khoản chưa được phân công lớp.</p>';return}
+ const mode=$('progressMode')?.value||'month';
+ const month=$('progressMonth')?.value||localDate(new Date()).slice(0,7);
+ const today=localDate(new Date());
+ host.innerHTML='<p class="muted small">Đang tổng hợp tiến độ học viên...</p>';
+ const {data:enrollments,error:eErr}=await sb.from('course_enrollments')
+  .select('id,student_id,course_name,package_name,package_sessions,start_date,status,students(full_name)')
+  .eq('class_id',classId).in('status',['active','completed','paused']).order('created_at');
+ if(eErr){host.innerHTML='<p class="notice error">'+escapeMessageHtml(eErr.message)+'</p>';return}
+ const ids=(enrollments||[]).map(e=>e.id);
+ let marks=[];
+ if(ids.length){
+  const {data,error}=await sb.from('student_attendance')
+   .select('enrollment_id,session_date,attendance_code,session_no')
+   .in('enrollment_id',ids).lte('session_date',today).order('session_date');
+  if(error){host.innerHTML='<p class="notice error">'+escapeMessageHtml(error.message)+'</p>';return}
+  marks=data||[];
+ }
+ const startMonth=month+'-01',endMonth=lastDayOfMonth(month);
+ const rows=(enrollments||[]).map(e=>{
+  const start=e.start_date||'';
+  const selected=(marks||[]).filter(m=>m.enrollment_id===e.id&&m.session_date&&(
+   mode==='month'?(m.session_date>=startMonth&&m.session_date<=endMonth):
+   (!start||m.session_date>=start)&&m.session_date<=today
+  ));
+  const present=selected.filter(m=>['X','D'].includes(m.attendance_code)).length;
+  const absent=selected.filter(m=>['N','ABSENT','EXCUSED'].includes(m.attendance_code)).length;
+  const trial=selected.filter(m=>m.attendance_code==='TRIAL').length;
+  const recorded=present+absent;
+  const rate=recorded?Math.round(present/recorded*100):0;
+  return {name:e.students?.full_name||'Chưa có tên',start,course:e.course_name||e.package_name||'Khóa học',packageSessions:e.package_sessions||0,present,absent,trial,recorded,rate};
+ });
+ const sum=k=>rows.reduce((n,r)=>n+r[k],0);
+ const title=mode==='month'?'Tháng '+month:'Từ ngày bắt đầu học đến '+fmtDate(today);
+ const cards='<div class="stats" style="margin:12px 0"><div class="stat"><span class="muted small">Học viên</span><b>'+rows.length+'</b></div><div class="stat"><span class="muted small">Có mặt</span><b>'+sum('present')+'</b></div><div class="stat"><span class="muted small">Vắng</span><b>'+sum('absent')+'</b></div><div class="stat"><span class="muted small">Học thử</span><b>'+sum('trial')+'</b></div></div>';
+ const table=rows.length?'<div class="scroll"><table><thead><tr><th>Học viên</th><th>Bắt đầu</th><th>Đã học</th><th>Vắng</th><th>Học thử</th><th>Chuyên cần</th><th>Tiến độ gói</th></tr></thead><tbody>'+rows.map(r=>{
+  const packageProgress=r.packageSessions?Math.min(100,Math.round(r.present/r.packageSessions*100)):0;
+  return '<tr><td><strong>'+escapeMessageHtml(r.name)+'</strong><div class="muted small">'+escapeMessageHtml(r.course)+'</div></td><td>'+ (r.start?fmtDate(r.start):'—')+'</td><td>'+r.present+'</td><td>'+r.absent+'</td><td>'+r.trial+'</td><td>'+r.rate+'%</td><td>'+(r.packageSessions?r.present+'/'+r.packageSessions+' ('+packageProgress+'%)':'—')+'</td></tr>';
+ }).join('')+'</tbody></table></div>':'<p class="muted small">Chưa có học viên trong lớp này.</p>';
+ host.innerHTML='<p class="muted small">Phạm vi: '+title+'. Chỉ tính các lượt điểm danh đã được ghi nhận; học thử được tách riêng và không trừ gói.</p>'+cards+table;
+}
+$('refreshStudentProgress')?.addEventListener('click',loadStudentProgressReport);
+$('progressMode')?.addEventListener('change',()=>{
+ const all=$('progressMode').value==='all';
+ $('progressMonthWrap').style.display=all?'none':'block';
+});
+$('progressMonth').value=localDate(new Date()).slice(0,7);
 </script></body></html>
