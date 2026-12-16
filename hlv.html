@@ -727,6 +727,20 @@ th{font-weight:800;letter-spacing:.055em}
  <div class="coach-account-identity"><div class="coach-avatar-wrap"><img id="coachAvatarImage" class="coach-avatar hidden" alt="Ảnh đại diện HLV"><span id="coachAvatarFallback">HLV</span></div><div><strong id="coachProfileName">Huấn luyện viên</strong><small id="coachProfileTitle">HUẤN LUYỆN VIÊN · TRUNG TÂM CẦU LÔNG LINH ĐÀM</small></div></div>
  <div class="coach-avatar-actions"><button type="button" class="secondary profile-settings-open" data-open-profile-settings>⚙ Cài đặt tài khoản</button><button id="coachInboxButton" type="button" class="coach-inbox-button" aria-label="Mở thông báo hộp thư"><span aria-hidden="true">✉</span> Thông báo <i id="coachInboxDot" class="coach-inbox-dot hidden" aria-label="Có thông báo mới"></i></button><input id="coachAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="coachAvatarChoose" class="secondary" type="button">＋ Cập nhật ảnh đại diện</button><span id="coachAvatarStatus" class="muted small"></span></div>
 </div>
+<div id="managerView" class="hidden">
+ <div class="panel topline"><div><h1>Xin chào, Cẩm Nhung!</h1><p class="muted" id="managerRoleText">Quản lý lớp · Theo dõi hoạt động toàn trung tâm</p></div><button id="managerLogout" class="secondary">Đăng xuất</button></div>
+ <nav class="admin-tabs" style="margin:12px 0"><button type="button" class="admin-tab active" data-manager-tab="classes">Lớp học & học viên</button><button type="button" class="admin-tab" data-manager-tab="messages">Lời nhắn HLV</button></nav>
+ <section id="managerClassesPanel" class="panel">
+  <div class="topline"><div><h2>THEO DÕI CÁC LỚP TOÀN TRUNG TÂM</h2><p class="muted small">Được xem lịch, HLV phụ trách, điểm danh và tiến độ học viên ở tất cả các lớp.</p></div><button type="button" class="secondary" id="managerRefresh">↻ Làm mới</button></div>
+  <label>Chọn lớp<select id="managerClassSelect" class="class-picker"></select></label>
+  <div id="managerClassMeta" style="margin:12px 0"></div>
+  <div id="managerGroupRoster"><p class="muted small">Chọn lớp để xem danh sách học viên.</p></div>
+ </section>
+ <section id="managerMessagesPanel" class="panel hidden">
+  <div class="topline"><div><h2>GỬI LỜI NHẮN NHẮC NHỞ HLV</h2><p class="muted small">Tin nhắn hiển thị trong mục Thông báo của tài khoản HLV được chọn.</p></div><button type="button" class="secondary" id="managerRefreshMessages">↻ Làm mới</button></div>
+  <div id="managerCoachMessages"><p class="muted small">Đang tải danh sách HLV...</p></div>
+ </section>
+</div>
 <div id="coachView" class="hidden">
 <nav class="coach-quick-nav" aria-label="Điều hướng nhanh HLV">
  <button type="button" class="coach-nav-btn active" data-coach-target="coachSchedulePanel"><span>▦</span><small>Lịch & điểm danh</small></button>
@@ -946,6 +960,10 @@ async function loadProfile(authUser=null){
   if(p.role==='admin'){
    $('coachAccountbar').classList.add('hidden');$('adminView').classList.remove('hidden');
    try{await loadAdmin()}catch(loadError){console.error('Lỗi tải khu vực Admin:',loadError);msg($('loginMsg'),'Đã vào hệ thống nhưng có lỗi khi tải dữ liệu quản trị: '+loadError.message,'error')}
+  }else if(p.role==='manager'){
+   $('coachAccountbar').classList.add('hidden');$('coachView').classList.add('hidden');$('adminView').classList.add('hidden');$('managerView').classList.remove('hidden');
+   $('managerLogout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+   try{await loadManager()}catch(loadError){console.error('Lỗi tải khu vực quản lý lớp:',loadError);$('managerClassMeta').innerHTML='<p class="notice error">'+escapeMessageHtml(loadError.message)+'</p>'}
   }else{
    $('coachAccountbar').classList.remove('hidden');$('coachView').classList.remove('hidden');
    try{initCoachProfile();initCoachTabs();$('monthPick').value=localDate(new Date()).slice(0,7);await loadCoach();await loadPrivateLessons();await loadCoachAdminMessage()}
@@ -989,6 +1007,8 @@ function monthlyEightSessions(c,month){
 async function loadGroupRoster(classId,hostId,readOnly=false){
  const host=$(hostId);if(!host)return;
  const isAdmin=hostId==='adminGroupRoster';
+ const managerCanManage=profile?.role!=='manager'||classId==='43e32928-f94a-4ac6-8733-36e98cb1da23';
+ const managerReadOnly=profile?.role==='manager'&&!managerCanManage;
  const monthlyClass=classId===MONTHLY_8_CLASS_ID;
  const selectedMonth=monthlyClass?(host.dataset.rosterMonth||(isAdmin?$('adminMonth')?.value:$('monthPick')?.value)||localDate(new Date()).slice(0,7)):null;
  host.innerHTML='<p class="muted small">Đang tải danh sách học viên...</p>';
@@ -1031,7 +1051,7 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
    if(isBeforeStart)return '<td class="att-empty">—</td>';
    const statusLabel=m?(m.attendance_code==='TRIAL'||m.attendance_code==='1'?'1':m.attendance_code==='N'?'N':m.attendance_code==='D'?'D':'X'):'—';
    const markedTrial=m&&(m.attendance_code==='TRIAL'||m.attendance_code==='1');
-   if(isAdmin)return '<td class="'+cls+(m?(m.attendance_code==='N'?'att-absent':markedTrial?'att-trial':m.attendance_code==='D'?'att-dropin':'att-mark'):'att-empty')+'" title="'+(markedTrial?'Học thử':m?.attendance_code==='D'?'Buổi lẻ':m?'Cập nhật bởi '+profileName(m.recorded_by):'Chưa ghi nhận')+'">'+statusLabel+(m?'<small style="display:block;font-size:9px;color:#607568">'+escapeMessageHtml(profileName(m.recorded_by).replace('Thầy ',''))+'</small>':'')+'</td>';
+   if(isAdmin||managerReadOnly)return '<td class="'+cls+(m?(m.attendance_code==='N'?'att-absent':markedTrial?'att-trial':m.attendance_code==='D'?'att-dropin':'att-mark'):'att-empty')+'" title="'+(markedTrial?'Học thử':m?.attendance_code==='D'?'Buổi lẻ':m?'Cập nhật bởi '+profileName(m.recorded_by):'Chưa ghi nhận')+'">'+statusLabel+(m?'<small style="display:block;font-size:9px;color:#607568">'+escapeMessageHtml(profileName(m.recorded_by).replace('Thầy ',''))+'</small>':'')+'</td>';
    return '<td class="'+cls+'"><select class="roster-status-select '+(m?(m.attendance_code==='N'?'is-absent':markedTrial?'is-trial':m.attendance_code==='D'?'is-dropin':'is-present'):'')+'" data-roster-en="'+en.id+'" data-roster-student="'+en.student_id+'" data-roster-session="'+sessionNo+'" data-roster-date="'+date+'" aria-label="Điểm danh buổi '+(j+1)+'"><option value="">—</option>'+(isTrial?'<option value="TRIAL" '+(markedTrial?'selected':'')+'>1 - Học thử</option>':'')+'<option value="X" '+(m?.attendance_code==='X'?'selected':'')+'>X - Có mặt</option><option value="D" '+(m?.attendance_code==='D'?'selected':'')+'>D - Buổi lẻ</option><option value="N" '+(m?.attendance_code==='N'?'selected':'')+'>N - Nghỉ</option></select>'+(isTrial?'<small class="trial-note">BUỔI ĐẦU</small>':'')+(m?'<small title="Ghi nhận bởi '+profileName(m.recorded_by)+'" class="recorder-name">'+escapeMessageHtml(profileName(m.recorded_by).replace('Thầy ',''))+'</small>':'')+'</td>';
   }).join('');
   const monthSessionNos=new Set(dates.map(x=>x.sessionNo));
@@ -1043,12 +1063,12 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
   return '<tr><td class="num">'+(i+1)+'</td><td style="text-align:left;min-width:170px"><strong>'+escapeMessageHtml(student.full_name||'')+'</strong></td><td>'+escapeMessageHtml(phone)+'</td>'+cells+'<td class="att-total">'+monthX+'</td><td class="att-dropin">'+monthD+'</td>'+financial+'</tr>';
  }).join('');
  const trialHint='<span class="trial-legend"><i></i> Ô vàng: buổi học thử đầu tiên của học viên</span><span class="small muted">1 = Học thử · X = Có mặt (trừ gói) · D = Buổi lẻ (không trừ gói) · N = Nghỉ</span>';
- const addForm=readOnly?'<form class="roster-add-form" id="addStudent-'+hostId+'"><input name="student_name" required placeholder="Họ tên học viên mới"><input name="parent_name" placeholder="Tên phụ huynh"><input name="parent_phone" placeholder="SĐT phụ huynh"><button type="submit">＋ Thêm học viên</button></form>':'<form class="roster-add-form" id="addStudent-'+hostId+'"><input name="student_name" required placeholder="Họ tên học viên mới"><input name="parent_name" placeholder="Tên phụ huynh"><input name="parent_phone" placeholder="SĐT phụ huynh"><button type="submit">＋ Thêm học viên</button></form>';
+ const addForm=managerReadOnly?'':'<form class="roster-add-form" id="addStudent-'+hostId+'"><input name="student_name" required placeholder="Họ tên học viên mới"><input name="parent_name" placeholder="Tên phụ huynh"><input name="parent_phone" placeholder="SĐT phụ huynh"><button type="submit">＋ Thêm học viên</button></form>';
  const financeHeaders=isAdmin?'<th>GÓI (BUỔI)</th><th>ĐÃ HỌC</th><th>CÒN BUỔI</th><th>HỌC PHÍ</th><th>ĐÃ THU</th><th>CÒN THIẾU</th>':'';
  const totalTuition=(enrollments||[]).reduce((sum,en)=>sum+(Number(en.package_price)||0),0);
  const totalPaid=(enrollments||[]).reduce((sum,en)=>sum+(Number(en.paid_amount)||0),0);
  const adminSummary=isAdmin?'<div class="stats roster-admin-stats"><div class="stat"><span class="muted small">Học viên</span><b>'+(enrollments||[]).length+'</b></div><div class="stat"><span class="muted small">Tổng học phí</span><b>'+totalTuition.toLocaleString('vi-VN')+'đ</b></div><div class="stat"><span class="muted small">Đã thu</span><b>'+totalPaid.toLocaleString('vi-VN')+'đ</b></div><div class="stat"><span class="muted small">Còn phải thu</span><b>'+Math.max(0,totalTuition-totalPaid).toLocaleString('vi-VN')+'đ</b></div></div>':'';
- const help=isAdmin?'Admin theo dõi gói học, học phí và số tiền đã thu. Ô vàng là buổi học thử đầu tiên; cột HLV ở tiêu đề cho biết người dạy buổi đó.':'HLV chọn trạng thái điểm danh tại từng buổi. Ô vàng = buổi học thử đầu tiên; ô trắng = chưa ghi nhận.';
+ const help=isAdmin?'Admin theo dõi gói học, học phí và số tiền đã thu. Ô vàng là buổi học thử đầu tiên; cột HLV ở tiêu đề cho biết người dạy buổi đó.':(managerReadOnly?'Chế độ theo dõi: chỉ xem danh sách, tiến độ và lịch sử điểm danh; không thể thay đổi dữ liệu.':'HLV / Quản lý lớp Đại Từ chọn trạng thái điểm danh tại từng buổi. Ô vàng = buổi học thử đầu tiên; ô trắng = chưa ghi nhận.');
  const monthControl=monthlyClass?'<div class="row" style="align-items:end;justify-content:space-between;margin:8px 0 12px"><div><strong style="color:var(--g)">ĐIỂM DANH THEO THÁNG</strong><div class="muted small">Hiển thị toàn bộ buổi thứ 7/CN trong tháng · mỗi tháng lưu bảng riêng</div></div><label style="min-width:170px;margin:0">Tháng điểm danh<input type="month" data-roster-month-picker value="'+selectedMonth+'"></label></div>':'';
  host.innerHTML=monthControl+adminSummary+'<div class="roster-help"><p>'+help+'</p>'+trialHint+'</div>'+addForm+'<div class="scroll"><table class="matrix-table roster-matrix" style="min-width:max-content"><thead><tr><th>STT</th><th>HỌ TÊN</th><th>SĐT PHỤ HUYNH</th>'+sessionHeaders+'<th>TỔNG X</th><th>BUỔI LẺ D</th>'+financeHeaders+'</tr></thead><tbody>'+(studentRows||'<tr><td colspan="'+(5+dates.length+(isAdmin?6:0))+'" class="muted">Chưa có học viên đăng ký lớp này.</td></tr>')+'</tbody></table></div>';
  const monthPicker=host.querySelector('[data-roster-month-picker]');
@@ -1066,7 +1086,7 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
   await syncAttendanceToGoogleSheets(false);
   await loadGroupRoster(classId,hostId,readOnly);
  };
- if(!readOnly){
+ if(!readOnly&&!managerReadOnly){
   host.querySelectorAll('select[data-roster-en]').forEach(sel=>sel.onchange=async()=>{
    const enrollmentId=sel.dataset.rosterEn,studentId=sel.dataset.rosterStudent,sessionNo=Number(sel.dataset.rosterSession),date=sel.dataset.rosterDate,code=sel.value;
    sel.disabled=true;
@@ -1102,6 +1122,66 @@ async function loadAdminGroupRoster(){
  select.onchange=()=>loadGroupRoster(select.value,'adminGroupRoster',true);
 }
 
+let managerClassesCache=[];
+async function loadManager(){
+ const {data:classes,error}=await sb.from('classes').select('*').order('venue').order('title');
+ if(error)throw error;
+ managerClassesCache=classes||[];
+ const select=$('managerClassSelect'),previous=select.value;
+ select.innerHTML=managerClassesCache.map(c=>'<option value="'+c.id+'">'+escapeMessageHtml(c.title)+' · '+escapeMessageHtml(c.venue)+(c.active?'':' · LỊCH SỬ')+'</option>').join('');
+ if(managerClassesCache.some(c=>c.id===previous))select.value=previous;
+ else if(managerClassesCache.some(c=>c.id==='43e32928-f94a-4ac6-8733-36e98cb1da23'))select.value='43e32928-f94a-4ac6-8733-36e98cb1da23';
+ else if(managerClassesCache.length)select.selectedIndex=0;
+ select.onchange=()=>renderManagerClass();
+ $('managerRefresh').onclick=loadManager;
+ document.querySelectorAll('[data-manager-tab]').forEach(btn=>btn.onclick=()=>{
+  document.querySelectorAll('[data-manager-tab]').forEach(x=>x.classList.toggle('active',x===btn));
+  $('managerClassesPanel').classList.toggle('hidden',btn.dataset.managerTab!=='classes');
+  $('managerMessagesPanel').classList.toggle('hidden',btn.dataset.managerTab!=='messages');
+ });
+ $('managerRefreshMessages').onclick=loadManagerCoachMessages;
+ await renderManagerClass();
+ await loadManagerCoachMessages();
+}
+async function renderManagerClass(){
+ const classId=$('managerClassSelect').value,host=$('managerClassMeta');
+ const c=managerClassesCache.find(x=>x.id===classId);
+ if(!c){host.innerHTML='<p class="muted small">Chưa có lớp học.</p>';return}
+ const [{data:assignments,error:aErr},{data:attendance,error:attErr}]=await Promise.all([
+  sb.from('coach_assignments').select('coach_id,profiles(full_name)').eq('class_id',classId),
+  sb.from('attendance').select('session_date,coach_id,confirmed_at').eq('class_id',classId).order('session_date',{ascending:false}).limit(20)
+ ]);
+ if(aErr||attErr){host.innerHTML='<p class="notice error">'+escapeMessageHtml((aErr||attErr).message)+'</p>';return}
+ const canManage=profile.role==='manager'&&classId==='43e32928-f94a-4ac6-8733-36e98cb1da23';
+ const coachNames=(assignments||[]).map(x=>x.profiles?.full_name).filter(Boolean);
+ const recent=(attendance||[]).slice(0,5).map(x=>fmtDate(x.session_date)+' · '+(x.coach_id===user.id?'Cẩm Nhung':(coachNames[0]||'HLV'))+' · Đã xác nhận').join('<br>');
+ host.innerHTML='<div class="notice '+(canManage?'success':'')+'"><strong>'+(canManage?'Quản lý chính · Có quyền thêm học viên và điểm danh':'Chế độ theo dõi · Không chỉnh sửa dữ liệu')+'</strong></div><div class="stats"><div class="stat"><span class="muted small">Cơ sở</span><b style="font-size:17px">'+escapeMessageHtml(c.venue)+'</b></div><div class="stat"><span class="muted small">Lịch học</span><b style="font-size:17px">'+(c.weekdays||[]).map(d=>['CN','T2','T3','T4','T5','T6','T7'][d]).join(', ')+' · '+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+'</b></div><div class="stat"><span class="muted small">HLV phụ trách</span><b style="font-size:17px">'+escapeMessageHtml(coachNames.join(', ')||'Chưa phân công')+'</b></div></div><p class="muted small" style="margin-top:10px"><strong>Điểm danh HLV:</strong><br>'+(recent||'Chưa có buổi được HLV xác nhận.')+'</p>';
+ await loadGroupRoster(classId,'managerGroupRoster',!canManage);
+}
+async function loadManagerCoachMessages(){
+ const host=$('managerCoachMessages');if(!host)return;
+ const [{data:coaches,error:cErr},{data:messages,error:mErr}]=await Promise.all([
+  sb.from('profiles').select('id,full_name').eq('role','coach').eq('active',true).order('full_name'),
+  sb.from('coach_admin_messages').select('coach_id,message,updated_at')
+ ]);
+ if(cErr||mErr){host.innerHTML='<p class="notice error">'+escapeMessageHtml((cErr||mErr).message)+'</p>';return}
+ const byCoach=new Map((messages||[]).map(x=>[x.coach_id,x]));
+ host.innerHTML=(coaches||[]).map(coach=>{
+  const item=byCoach.get(coach.id);
+  return '<div class="admin-message-row"><div class="topline"><strong>'+escapeMessageHtml(coach.full_name)+'</strong><span class="tag">HLV</span></div><label>Lời nhắn dành cho '+escapeMessageHtml(coach.full_name)+'</label><textarea data-manager-message="'+coach.id+'" placeholder="VD: Nhắc thầy xác nhận điểm danh buổi học hôm nay...">'+escapeMessageHtml(item?.message||'')+'</textarea><div class="row"><span class="muted small">'+(item?.updated_at?'Cập nhật: '+new Date(item.updated_at).toLocaleString('vi-VN'):'Chưa có lời nhắn')+'</span><button data-manager-send="'+coach.id+'">Gửi lời nhắn</button></div></div>';
+ }).join('')||'<p class="muted small">Chưa có HLV đang hoạt động.</p>';
+ host.querySelectorAll('[data-manager-send]').forEach(btn=>btn.onclick=async()=>{
+  const coachId=btn.dataset.managerSend,message=host.querySelector('[data-manager-message="'+coachId+'"]').value.trim();
+  if(!message){alert('Nhập nội dung lời nhắn trước khi gửi.');return}
+  btn.disabled=true;btn.textContent='Đang gửi...';
+  const {error}=await sb.from('coach_admin_messages').upsert({coach_id:coachId,message,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:'coach_id'});
+  btn.disabled=false;btn.textContent='Gửi lời nhắn';
+  if(error){alert('Chưa gửi được lời nhắn: '+error.message);return}
+  alert('Đã gửi lời nhắn đến '+coach.full_name+'.');
+  await loadManagerCoachMessages();
+ });
+});
+}
 async function loadCoach(){
  const month=monthValue();$('monthLabel').textContent=month;
  const {data:as,error}=await sb.from('coach_assignments').select('class_id, classes(*)').eq('coach_id',user.id);
