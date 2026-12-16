@@ -736,7 +736,7 @@ th{font-weight:800;letter-spacing:.055em}
   <div id="managerClassMeta" style="margin:12px 0"></div>
   <div id="managerGroupRoster"><p class="muted small">Chọn lớp để xem danh sách học viên.</p></div>
  </section>
- <section id="managerPrivatePanel" class="panel hidden"><div class="topline"><div><h2>LỊCH DẠY KÈM RIÊNG 1-1 TOÀN TRUNG TÂM</h2><p class="muted small">Theo dõi các khóa 1-1 đang hoạt động của tất cả HLV; chỉ xem, không chỉnh sửa.</p></div><button type="button" class="secondary" id="managerRefreshPrivate">↻ Làm mới</button></div><div id="managerPrivateSchedule"><p class="muted small">Đang tải lịch 1-1...</p></div></section>
+ <section id="managerPrivatePanel" class="panel hidden"><div class="topline"><div><h2>LỊCH DẠY KÈM RIÊNG 1-1 TOÀN TRUNG TÂM</h2><p class="muted small">Theo dõi đầy đủ khóa đang dạy, khóa dự kiến và lịch sử các khóa đã hoàn thành của tất cả HLV; chỉ xem, không chỉnh sửa.</p></div><button type="button" class="secondary" id="managerRefreshPrivate">↻ Làm mới</button></div><div id="managerPrivateSchedule"><p class="muted small">Đang tải lịch 1-1...</p></div></section>
  <section id="managerMessagesPanel" class="panel hidden">
   <div class="topline"><div><h2>GỬI LỜI NHẮN NHẮC NHỞ HLV</h2><p class="muted small">Tin nhắn hiển thị trong mục Thông báo của tài khoản HLV được chọn.</p></div><button type="button" class="secondary" id="managerRefreshMessages">↻ Làm mới</button></div>
   <div id="managerCoachMessages"><p class="muted small">Đang tải danh sách HLV...</p></div>
@@ -1150,16 +1150,16 @@ async function loadManager(){
 }
 async function loadManagerPrivateSchedule(){
  const host=$('managerPrivateSchedule');if(!host)return;
- host.innerHTML='<p class="muted small">Đang tải lịch dạy 1-1 của tất cả HLV...</p>';
+ host.innerHTML='<p class="muted small">Đang tải toàn bộ lịch 1-1 của tất cả HLV...</p>';
  const {data:lessons,error}=await sb.from('private_lessons')
   .select('id,student_name,coach_id,venue,schedule_note,session_target,status,profiles(full_name)')
-  .eq('status','active').order('student_name');
+  .in('status',['active','planned','completed']).order('student_name');
  if(error){host.innerHTML='<p class="notice error">'+escapeMessageHtml(error.message)+'</p>';return}
  const ids=(lessons||[]).map(x=>x.id);let sessions=[];
  if(ids.length){
   const result=await sb.from('private_lesson_sessions')
    .select('lesson_id,session_no,session_date,status').in('lesson_id',ids)
-   .order('session_date',{ascending:true});
+   .order('session_date',{ascending:true}).order('session_no',{ascending:true});
   if(result.error){host.innerHTML='<p class="notice error">'+escapeMessageHtml(result.error.message)+'</p>';return}
   sessions=result.data||[];
  }
@@ -1167,17 +1167,47 @@ async function loadManagerPrivateSchedule(){
  const rows=(lessons||[]).map(l=>{
   const own=sessions.filter(x=>x.lesson_id===l.id);
   const upcoming=own.filter(x=>x.status==='pending'&&x.session_date&&x.session_date>=today);
-  const done=own.filter(x=>x.status==='completed').length;
-  return {...l,upcoming,done};
+  const done=own.filter(x=>x.status==='completed');
+  return {...l,upcoming,done,own};
  });
- const coaches=[...new Set(rows.map(x=>x.profiles?.full_name||'Chưa phân công'))].sort((a,b)=>a.localeCompare(b,'vi'));
- host.innerHTML='<div class="stats" style="margin:12px 0"><div class="stat"><span class="muted small">Khóa 1-1 đang hoạt động</span><b>'+rows.length+'</b></div><div class="stat"><span class="muted small">HLV đang có học viên 1-1</span><b>'+coaches.length+'</b></div><div class="stat"><span class="muted small">Buổi sắp tới đã lên ngày</span><b>'+rows.reduce((n,x)=>n+x.upcoming.length,0)+'</b></div></div>'+
- (rows.length?coaches.map(coach=>{
-  const items=rows.filter(x=>(x.profiles?.full_name||'Chưa phân công')===coach);
-  return '<section class="private-progress-card"><h3 style="margin:0 0 10px;color:var(--g)">'+escapeMessageHtml(coach)+'</h3>'+
-  items.map(l=>'<div class="private-progress-card" style="margin:9px 0;background:#fbfdfb"><div class="private-progress-heading"><div><strong>'+escapeMessageHtml(l.student_name||'Chưa có tên')+'</strong><div class="muted small">'+escapeMessageHtml(l.schedule_note||'Chưa ghi lịch cố định')+' · '+escapeMessageHtml(l.venue||'Chưa ghi sân')+'</div></div><span class="tag">'+l.done+'/'+Number(l.session_target||0)+' buổi</span></div>'+
-  (l.upcoming.length?'<div class="small" style="margin-top:8px"><strong>Buổi sắp tới:</strong> '+l.upcoming.map(x=>'Buổi '+x.session_no+' · '+fmtDate(x.session_date)).join(' | ')+'</div>':'<div class="muted small" style="margin-top:8px">Chưa có ngày cho buổi tiếp theo.</div>')+'</div>').join('')+'</section>';
- }).join(''):'<p class="muted small">Hiện chưa có khóa 1-1 đang hoạt động.</p>');
+ const active=rows.filter(x=>x.status==='active'),planned=rows.filter(x=>x.status==='planned'),completed=rows.filter(x=>x.status==='completed');
+ const coachCount=new Set(rows.map(x=>x.profiles?.full_name||'Chưa phân công')).size;
+ const stats='<div class="stats" style="margin:12px 0 18px">'+
+  '<div class="stat"><span class="muted small">Đang dạy</span><b>'+active.length+'</b></div>'+
+  '<div class="stat"><span class="muted small">Dự kiến</span><b>'+planned.length+'</b></div>'+
+  '<div class="stat"><span class="muted small">Đã hoàn thành</span><b>'+completed.length+'</b></div>'+
+  '<div class="stat"><span class="muted small">HLV có hồ sơ 1-1</span><b>'+coachCount+'</b></div></div>';
+ const statusGroups=[
+  {key:'active',title:'ĐANG DẠY',rows:active,tag:'ĐANG HỌC'},
+  {key:'planned',title:'LỊCH / KHÓA DỰ KIẾN',rows:planned,tag:'DỰ KIẾN'},
+  {key:'completed',title:'CÁC KHÓA ĐÃ HOÀN THÀNH',rows:completed,tag:'ĐÃ XONG'}
+ ];
+ const coachNames=[...new Set(rows.map(x=>x.profiles?.full_name||'Chưa phân công'))].sort((a,b)=>a.localeCompare(b,'vi'));
+ function lessonCard(l,tag){
+  const upcoming=l.upcoming.map(x=>'Buổi '+x.session_no+' · '+fmtDate(x.session_date)).join(' | ');
+  const history=l.done.map(x=>'Buổi '+x.session_no+(x.session_date?' · '+fmtDate(x.session_date):'')).join(' | ');
+  const pendingNoDate=l.own.filter(x=>x.status==='pending'&&!x.session_date).length;
+  return '<article class="private-progress-card" style="margin:9px 0;background:#fbfdfb">'+
+   '<div class="private-progress-heading"><div><strong>'+escapeMessageHtml(l.student_name||'Chưa có tên')+'</strong>'+
+   '<div class="muted small">'+escapeMessageHtml(l.schedule_note||'Chưa ghi lịch cố định')+' · '+escapeMessageHtml(l.venue||'Chưa ghi sân')+'</div></div>'+
+   '<span class="tag '+(l.status==='planned'?'planned':'')+'">'+tag+'</span></div>'+
+   '<div class="small" style="padding:10px 14px 2px"><strong>Tiến độ:</strong> '+l.done.length+'/'+Number(l.session_target||0)+' buổi đã hoàn thành'+
+   (l.status==='completed'?' · Khóa đã kết thúc':'')+'</div>'+
+   (upcoming?'<div class="small" style="padding:6px 14px 2px"><strong>Buổi dự kiến đã lên ngày:</strong> '+escapeMessageHtml(upcoming)+'</div>':'')+
+   (pendingNoDate?'<div class="muted small" style="padding:5px 14px 2px">Còn '+pendingNoDate+' buổi chưa được xếp ngày cụ thể.</div>':'')+
+   (history?'<div class="small" style="padding:6px 14px 12px"><strong>Lịch sử đã học:</strong> '+escapeMessageHtml(history)+'</div>':'')+
+   '</article>';
+ }
+ const sections=statusGroups.map(group=>{
+  const content=group.rows.length?coachNames.map(coach=>{
+   const items=group.rows.filter(x=>(x.profiles?.full_name||'Chưa phân công')===coach);
+   if(!items.length)return '';
+   return '<section style="margin:10px 0 16px"><h4 style="margin:8px 0;color:var(--g)">'+escapeMessageHtml(coach)+'</h4>'+
+    items.map(l=>lessonCard(l,group.tag)).join('')+'</section>';
+  }).join(''):'<p class="muted small">Chưa có khóa nào trong nhóm này.</p>';
+  return '<section style="margin:18px 0 24px"><div class="topline" style="border-bottom:1px solid var(--line);padding-bottom:9px"><h3 style="margin:0;color:var(--g)">'+group.title+'</h3><span class="tag">'+group.rows.length+' khóa</span></div>'+content+'</section>';
+ }).join('');
+ host.innerHTML=stats+sections;
 }
 async function renderManagerClass(){
  const classId=$('managerClassSelect').value,host=$('managerClassMeta');
