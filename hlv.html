@@ -809,6 +809,21 @@ const $=id=>document.getElementById(id);let sb=null,user=null,profile=null,admin
 const cfgKey='ld_supabase_config_v1';
 const DEFAULT_SUPABASE_URL='https://tbpzglqtjyhvhbuylucb.supabase.co';
 const DEFAULT_SUPABASE_KEY='sb_publishable_M6PLg50-PfUEJ6H1Iimsuw_u9hX6LTz';
+let sheetsInitialSyncDone=false;
+async function syncAttendanceToGoogleSheets(quiet=false){
+ try{
+  if(!sb)throw new Error('Chưa kết nối Supabase.');
+  const {data,error}=await sb.functions.invoke('google-sheets-sync',{body:{action:'sync_students'}});
+  if(error)throw error;
+  if(!data||data.success!==true)throw new Error(data?.message||'Google Sheets chưa xác nhận đồng bộ.');
+  console.info('Google Sheets đã đồng bộ:',data.synced||data.result?.count||0,'học viên');
+  return true;
+ }catch(error){
+  console.error('Google Sheets sync failed:',error);
+  if(!quiet)alert('Điểm danh đã lưu trong App nhưng Google Sheets chưa đồng bộ: '+(error.message||error));
+  return false;
+ }
+}
 function lastDayOfMonth(month){const [y,m]=month.split('-').map(Number);return localDate(new Date(y,m,0))}
 function msg(el,text,type='notice'){el.textContent=text;el.className='notice '+type;el.classList.remove('hidden')}
 function localDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
@@ -975,6 +990,10 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
   sb.from('attendance').select('class_id,coach_id,session_date').eq('class_id',classId).order('session_date')
  ]);
  if(cErr||eErr||mErr||aErr){host.innerHTML='<p class="notice error">'+(cErr||eErr||mErr||aErr).message+'</p>';return}
+ if(!sheetsInitialSyncDone&&classRow?.title==='Lớp cơ bản – ca sáng'&&classRow?.venue==='Sân 32 Đại Từ'){
+  sheetsInitialSyncDone=true;
+  await syncAttendanceToGoogleSheets(true);
+ }
  const dates=monthlyClass?monthlyEightSessions(classRow||{},selectedMonth):scheduledClassSessions(classRow||{}).map((date,i)=>({date,sessionNo:i+1}));
  const attendanceByDate=new Map((classAttendance||[]).map(x=>[x.session_date,x]));
  const recorderIds=[...new Set((marks||[]).map(x=>x.recorded_by).filter(Boolean))];
@@ -1031,6 +1050,7 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
   if(studentError){alert('Không thêm được học viên: '+studentError.message);addButton.disabled=false;addButton.textContent='＋ Thêm học viên';return}
   const {error:enrollError}=await sb.from('course_enrollments').insert({student_id:student.id,class_id:classId,course_name:classRow.title,package_price:0,status:'active',start_date:trialDate,trial_session_date:trialDate,notes:'Học viên mới; Admin cập nhật gói học và học phí.'});
   if(enrollError){alert('Đã tạo hồ sơ học viên nhưng chưa thêm được vào lớp: '+enrollError.message);addButton.disabled=false;addButton.textContent='＋ Thêm học viên';return}
+  await syncAttendanceToGoogleSheets(false);
   await loadGroupRoster(classId,hostId,readOnly);
  };
  if(!readOnly){
@@ -1042,6 +1062,7 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
     ?await sb.from('student_attendance').upsert({enrollment_id:enrollmentId,student_id:studentId,class_id:classId,session_no:sessionNo,session_date:date,attendance_code:code,paid_separately:code==='D',amount:0,recorded_by:user.id},{onConflict:'enrollment_id,session_no'})
     :await sb.from('student_attendance').delete().eq('id',existing?.id||'00000000-0000-0000-0000-000000000000');
    if(result.error){alert('Không lưu được điểm danh: '+result.error.message);sel.disabled=false;return}
+   await syncAttendanceToGoogleSheets(false);
    await loadGroupRoster(classId,hostId,false);
   });
  }
