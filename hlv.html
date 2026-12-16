@@ -738,7 +738,7 @@ th{font-weight:800;letter-spacing:.055em}
 </nav>
 <div id="coachSchedulePanel" class="panel"><div class="topline"><div><h2>Lịch dạy của tôi</h2><p class="muted small">Chỉ hiển thị các lớp ADMIN đã phân công cho tài khoản này.</p></div><input id="monthPick" type="month" style="max-width:190px"></div><label for="coachClassSelect">Chọn lớp đang phụ trách</label><select id="coachClassSelect" class="class-picker"></select><div id="coachClasses"></div><div class="group-roster-inline"><div class="topline" style="margin:16px 0 8px"><div><h3 style="margin:0;color:var(--g)">BẢNG ĐIỂM DANH LỚP ĐANG MỞ</h3><p class="muted small" style="margin:4px 0 0">Điểm danh theo từng buổi học của lớp đang chọn; khóa theo gói hiển thị đủ số buổi đã đăng ký.</p></div><span class="tag">ĐIỂM DANH THEO BUỔI</span></div><div id="groupRoster"><p class="muted small">Chọn lớp để tải danh sách học viên.</p></div></div></div>
 <div id="coachProgressPanel" class="panel">
- <div class="topline"><div><h2>BÁO CÁO TIẾN ĐỘ HỌC VIÊN</h2><p class="muted small">Tra cứu theo tháng hoặc lũy kế từ ngày bắt đầu đăng ký khóa học đến hiện tại.</p></div><button type="button" class="secondary" id="refreshStudentProgress">↻ Tra cứu</button></div>
+ <div class="topline"><div><h2>BÁO CÁO TIẾN ĐỘ HỌC VIÊN</h2><p class="muted small">Tra cứu theo tháng hoặc lũy kế từ ngày bắt đầu đăng ký khóa học đến hiện tại.</p></div><div class="row" style="gap:8px"><button type="button" class="secondary" id="exportStudentProgress">↓ Tải báo cáo</button><button type="button" class="secondary" id="refreshStudentProgress">↻ Tra cứu</button></div></div>
  <div class="row" style="align-items:end;gap:12px;flex-wrap:wrap;margin:12px 0">
   <label style="min-width:190px;flex:1">Phạm vi báo cáo<select id="progressMode"><option value="month">Theo tháng</option><option value="all">Từ ngày bắt đầu học đến hiện tại</option></select></label>
   <label id="progressMonthWrap" style="min-width:170px">Tháng báo cáo<input id="progressMonth" type="month"></label>
@@ -1555,6 +1555,7 @@ $('adminView').querySelectorAll('[data-admin-tab]').forEach(btn=>btn.addEventLis
  }
 })();
 
+let studentProgressExportRows=[];
 async function loadStudentProgressReport(){
  const host=$('studentProgressReport'),classId=$('coachClassSelect')?.value;
  if(!host)return;
@@ -1590,6 +1591,10 @@ async function loadStudentProgressReport(){
   const rate=recorded?Math.round(present/recorded*100):0;
   return {name:e.students?.full_name||'Chưa có tên',start,course:e.course_name||e.package_name||'Khóa học',packageSessions:e.package_sessions||0,present,absent,trial,recorded,rate};
  });
+ studentProgressExportRows=[
+  ['Học viên','Khóa học','Ngày bắt đầu','Đã học','Vắng','Học thử','Tỷ lệ chuyên cần','Tiến độ gói'],
+  ...rows.map(r=>[r.name,r.course,r.start,r.present,r.absent,r.trial,r.rate+'%',r.packageSessions?r.present+'/'+r.packageSessions:''])
+ ];
  const sum=k=>rows.reduce((n,r)=>n+r[k],0);
  const title=mode==='month'?'Tháng '+month:'Từ ngày bắt đầu học đến '+fmtDate(today);
  const cards='<div class="stats" style="margin:12px 0"><div class="stat"><span class="muted small">Học viên</span><b>'+rows.length+'</b></div><div class="stat"><span class="muted small">Có mặt</span><b>'+sum('present')+'</b></div><div class="stat"><span class="muted small">Vắng</span><b>'+sum('absent')+'</b></div><div class="stat"><span class="muted small">Học thử</span><b>'+sum('trial')+'</b></div></div>';
