@@ -955,7 +955,7 @@ async function loadProfile(authUser=null){
   $('login').classList.add('hidden');$('login').style.display='none';
   $('app').classList.remove('hidden');$('app').style.display='block';
   $('welcome').textContent='Xin chào, '+(p.full_name||'bạn')+'!';
-  $('roleText').textContent=p.role==='admin'?'Quản trị viên toàn hệ thống':'Tài khoản huấn luyện viên';
+  $('roleText').textContent=p.role==='admin'?'Quản trị viên toàn hệ thống':(p.role==='manager'?'Quản lý lớp · Theo dõi toàn trung tâm':'Tài khoản huấn luyện viên');
   try{initProfileSettings()}catch(settingsError){console.error('Không khởi tạo được cài đặt hồ sơ:',settingsError)}
   if(p.role==='admin'){
    $('coachAccountbar').classList.add('hidden');$('adminView').classList.remove('hidden');
@@ -1149,13 +1149,14 @@ async function renderManagerClass(){
  if(!c){host.innerHTML='<p class="muted small">Chưa có lớp học.</p>';return}
  const [{data:assignments,error:aErr},{data:attendance,error:attErr}]=await Promise.all([
   sb.from('coach_assignments').select('coach_id,profiles(full_name)').eq('class_id',classId),
-  sb.from('attendance').select('session_date,coach_id,confirmed_at').eq('class_id',classId).order('session_date',{ascending:false}).limit(20)
+  sb.from('attendance').select('session_date,coach_id,confirmed_at,coach:profiles!attendance_coach_id_fkey(full_name)').eq('class_id',classId).gte('session_date',localDate(new Date()).slice(0,7)+'-01').lte('session_date',lastDayOfMonth(localDate(new Date()).slice(0,7))).order('session_date',{ascending:false})
  ]);
  if(aErr||attErr){host.innerHTML='<p class="notice error">'+escapeMessageHtml((aErr||attErr).message)+'</p>';return}
  const canManage=profile.role==='manager'&&classId==='43e32928-f94a-4ac6-8733-36e98cb1da23';
  const coachNames=(assignments||[]).map(x=>x.profiles?.full_name).filter(Boolean);
- const recent=(attendance||[]).slice(0,5).map(x=>fmtDate(x.session_date)+' · '+(x.coach_id===user.id?'Cẩm Nhung':(coachNames[0]||'HLV'))+' · Đã xác nhận').join('<br>');
- host.innerHTML='<div class="notice '+(canManage?'success':'')+'"><strong>'+(canManage?'Quản lý chính · Có quyền thêm học viên và điểm danh':'Chế độ theo dõi · Không chỉnh sửa dữ liệu')+'</strong></div><div class="stats"><div class="stat"><span class="muted small">Cơ sở</span><b style="font-size:17px">'+escapeMessageHtml(c.venue)+'</b></div><div class="stat"><span class="muted small">Lịch học</span><b style="font-size:17px">'+(c.weekdays||[]).map(d=>['CN','T2','T3','T4','T5','T6','T7'][d]).join(', ')+' · '+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+'</b></div><div class="stat"><span class="muted small">HLV phụ trách</span><b style="font-size:17px">'+escapeMessageHtml(coachNames.join(', ')||'Chưa phân công')+'</b></div></div><p class="muted small" style="margin-top:10px"><strong>Điểm danh HLV:</strong><br>'+(recent||'Chưa có buổi được HLV xác nhận.')+'</p>';
+ const month=localDate(new Date()).slice(0,7),attendanceMap=new Map((attendance||[]).map(x=>[x.session_date,x]));
+ const schedule=datesFor(c,month).map(date=>{const a=attendanceMap.get(date);return '<div class="session-cell '+(a?'done':'')+'"><div class="day">'+fmtDate(date)+'</div><div class="small">'+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+'</div><div class="state">'+(a?'✓ Đã xác nhận':'Chưa xác nhận')+'</div><div class="small">'+escapeMessageHtml(a?.coach?.full_name||coachNames.join(', ')||'Chưa phân công HLV')+'</div></div>'}).join('');
+ host.innerHTML='<div class="notice '+(canManage?'success':'')+'"><strong>'+(canManage?'Quản lý chính · Có quyền thêm học viên và điểm danh':'Chế độ theo dõi · Không chỉnh sửa dữ liệu')+'</strong></div><div class="stats"><div class="stat"><span class="muted small">Cơ sở</span><b style="font-size:17px">'+escapeMessageHtml(c.venue)+'</b></div><div class="stat"><span class="muted small">Lịch học</span><b style="font-size:17px">'+(c.weekdays||[]).map(d=>['CN','T2','T3','T4','T5','T6','T7'][d]).join(', ')+' · '+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+'</b></div><div class="stat"><span class="muted small">HLV phụ trách</span><b style="font-size:17px">'+escapeMessageHtml(coachNames.join(', ')||'Chưa phân công')+'</b></div></div><h3 style="margin:16px 0 8px">LỊCH & TÌNH TRẠNG ĐIỂM DANH THÁNG '+month+'</h3><div class="session-strip">'+(schedule||'<p class="muted small">Không có lịch học trong tháng này.</p>')+'</div>';
  await loadGroupRoster(classId,'managerGroupRoster',!canManage);
 }
 async function loadManagerCoachMessages(){
