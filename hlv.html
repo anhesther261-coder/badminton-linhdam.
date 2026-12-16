@@ -1177,10 +1177,10 @@ async function loadManagerCoachMessages(){
   const {error}=await sb.from('coach_admin_messages').upsert({coach_id:coachId,message,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:'coach_id'});
   btn.disabled=false;btn.textContent='Gửi lời nhắn';
   if(error){alert('Chưa gửi được lời nhắn: '+error.message);return}
-  alert('Đã gửi lời nhắn đến '+coach.full_name+'.');
+  const coachName=(coaches||[]).find(x=>x.id===coachId)?.full_name||'HLV';
+  alert('Đã gửi lời nhắn đến '+coachName+'.');
   await loadManagerCoachMessages();
  });
-});
 }
 async function loadCoach(){
  const month=monthValue();$('monthLabel').textContent=month;
