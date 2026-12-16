@@ -1171,8 +1171,10 @@ async function loadManagerPrivateSchedule(){
   return {...l,upcoming,done,own};
  });
  const active=rows.filter(x=>x.status==='active'),planned=rows.filter(x=>x.status==='planned'),completed=rows.filter(x=>x.status==='completed');
+ const doneTotal=rows.reduce((n,x)=>n+x.done.length,0);
  const coachCount=new Set(rows.map(x=>x.profiles?.full_name||'Chưa phân công')).size;
- const stats='<div class="stats" style="margin:12px 0 18px">'+
+ const stats='<div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin:12px 0 18px">'+
+  '<div class="stat" style="background:linear-gradient(135deg,#075d32,#0b7a43);color:#fff"><span class="small" style="color:#d8efdf">TỔNG BUỔI ĐÃ DẠY</span><b style="font-size:34px;color:#fff">'+doneTotal+'</b><span class="small" style="color:#d8efdf">buổi đã xác nhận hoàn thành</span></div>'+
   '<div class="stat"><span class="muted small">Đang dạy</span><b>'+active.length+'</b></div>'+
   '<div class="stat"><span class="muted small">Dự kiến</span><b>'+planned.length+'</b></div>'+
   '<div class="stat"><span class="muted small">Đã hoàn thành</span><b>'+completed.length+'</b></div>'+
@@ -1191,8 +1193,7 @@ async function loadManagerPrivateSchedule(){
    '<div class="private-progress-heading"><div><strong>'+escapeMessageHtml(l.student_name||'Chưa có tên')+'</strong>'+
    '<div class="muted small">'+escapeMessageHtml(l.schedule_note||'Chưa ghi lịch cố định')+' · '+escapeMessageHtml(l.venue||'Chưa ghi sân')+'</div></div>'+
    '<span class="tag '+(l.status==='planned'?'planned':'')+'">'+tag+'</span></div>'+
-   '<div class="small" style="padding:10px 14px 2px"><strong>Tiến độ:</strong> '+l.done.length+'/'+Number(l.session_target||0)+' buổi đã hoàn thành'+
-   (l.status==='completed'?' · Khóa đã kết thúc':'')+'</div>'+
+   '<div style="margin:10px 14px 12px;padding:12px;background:#f1f7f2;border-radius:12px"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><div><div style="font-size:10px;font-weight:900;letter-spacing:.06em;color:#687c6d">SỐ BUỔI ĐÃ DẠY</div><strong style="font-size:26px;line-height:1.2;color:#075d32">'+l.done.length+' <span style="font-size:15px;color:#829087;font-weight:600">/ '+Number(l.session_target||0)+' buổi</span></strong></div><strong style="font-size:13px;color:#075d32">'+(Number(l.session_target||0)?Math.min(100,Math.round(l.done.length/Number(l.session_target)*100)):0)+'%</strong></div><div style="height:7px;background:#dfe9e1;border-radius:20px;overflow:hidden;margin-top:9px"><span style="display:block;height:100%;width:'+(Number(l.session_target||0)?Math.min(100,Math.round(l.done.length/Number(l.session_target)*100)):0)+'%;background:linear-gradient(90deg,#0b7a43,#b9d83c);border-radius:20px"></span></div><div class="small muted" style="margin-top:6px">Còn '+Math.max(0,Number(l.session_target||0)-l.done.length)+' buổi theo gói</div></div>'+
    (upcoming?'<div class="small" style="padding:6px 14px 2px"><strong>Buổi dự kiến đã lên ngày:</strong> '+escapeMessageHtml(upcoming)+'</div>':'')+
    (pendingNoDate?'<div class="muted small" style="padding:5px 14px 2px">Còn '+pendingNoDate+' buổi chưa được xếp ngày cụ thể.</div>':'')+
    (history?'<div class="small" style="padding:6px 14px 12px"><strong>Lịch sử đã học:</strong> '+escapeMessageHtml(history)+'</div>':'')+
