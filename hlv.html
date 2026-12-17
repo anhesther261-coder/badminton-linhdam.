@@ -1351,7 +1351,7 @@ function privateScheduleReminderMarkup(rows){
   if(target>0&&done>=target)return;
   const note=String(l.schedule_note||'');
   const tm=note.match(/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/);
-  const oneOff=note.match(/buổi tiếp theo\s*:?\s*(?:chủ\s*nhật|\\bcn\\b).*?(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
+  const oneOff=note.match(/buổi tiếp theo\s*:?\s*(?:chủ\s*nhật|\bcn\b).*?(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
   if(oneOff){
    const d=new Date(Number(oneOff[3]),Number(oneOff[2])-1,Number(oneOff[1]));
    if(d>=today){
