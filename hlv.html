@@ -1449,11 +1449,18 @@ const COACH_TITLES={'Thầy Hiếu':'HLV','Thầy Hùng':'HLV','Thầy Bách':'H
 let adminCoaches=[],adminClasses=[];
 function escapeMessageHtml(value){return String(value||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")}
 async function loadCoachAdminMessage(){
+ const messageEl=$('coachAdminMessageText'),metaEl=$('coachAdminMessageMeta');
  const {data,error}=await sb.from('coach_admin_messages').select('message,updated_at').eq('coach_id',user.id).maybeSingle();
- if(error){$('coachAdminMessageText').textContent='Chưa thể tải thông báo: '+error.message;return}
+ if(error){
+  if(messageEl)messageEl.textContent='Chưa thể tải thông báo: '+error.message;
+  if(metaEl)metaEl.textContent='';
+  updateCoachNotificationCount();
+  return;
+ }
  const message=(data?.message||'').trim();
- $('coachAdminMessageText').textContent=message||'Hiện tại Admin chưa có thông báo dành riêng cho bạn.';
- $('coachAdminMessageMeta').textContent=data?.updated_at?'Cập nhật lần cuối: '+new Date(data.updated_at).toLocaleString('vi-VN'):'';
+ // Các phần tử hiển thị lời nhắn có thể không tồn tại khi giao diện dùng trung tâm thông báo dạng chuông.
+ if(messageEl)messageEl.textContent=message||'Hiện tại Admin chưa có thông báo dành riêng cho bạn.';
+ if(metaEl)metaEl.textContent=data?.updated_at?'Cập nhật lần cuối: '+new Date(data.updated_at).toLocaleString('vi-VN'):'';
  updateCoachNotificationCount();
 }
 async function loadAdminCoachMessages(){
