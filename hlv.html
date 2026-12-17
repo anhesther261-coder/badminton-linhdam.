@@ -1396,8 +1396,8 @@ $('refreshPrivateReminders').onclick=()=>privateScheduleReminderMarkup(privateLe
 $('togglePrivateRoster').onclick=()=>{const wrap=$('privateLessonRosterWrap'),opening=wrap.classList.contains('hidden');wrap.classList.toggle('hidden');$('togglePrivateRoster').textContent=opening?'Đóng danh sách học viên':'Mở danh sách học viên'};
 
 $('monthPick').onchange=loadCoach;
-const COACH_TAB_GROUPS={coachWorkGroup:['coachSchedulePanel','coachProgressPanel','coachSummaryPanel'],coachPrivateGroup:['coachPrivatePanel']};
-function setCoachTab(id){const root=$('coachView'),visible=COACH_TAB_GROUPS[id]||[id];root.querySelectorAll('[data-coach-target]').forEach(b=>b.classList.toggle('active',b.dataset.coachTarget===id));root.querySelectorAll('.coach-tab-panel').forEach(p=>p.classList.toggle('active',visible.includes(p.id)));root.dataset.activeTab=id;window.scrollTo({top:0,behavior:'smooth'});}
+function getCoachTabGroups(){return {coachWorkGroup:['coachSchedulePanel','coachProgressPanel','coachSummaryPanel'],coachPrivateGroup:['coachPrivatePanel']};}
+function setCoachTab(id){const root=$('coachView'),visible=getCoachTabGroups()[id]||[id];root.querySelectorAll('[data-coach-target]').forEach(b=>b.classList.toggle('active',b.dataset.coachTarget===id));root.querySelectorAll('.coach-tab-panel').forEach(p=>p.classList.toggle('active',visible.includes(p.id)));root.dataset.activeTab=id;window.scrollTo({top:0,behavior:'smooth'});}
 function initCoachNotificationCenter(){
  const root=$('coachView');if($('coachNotificationDrawer'))return;
  const drawer=document.createElement('div');drawer.id='coachNotificationDrawer';drawer.className='coach-notification-backdrop hidden';
