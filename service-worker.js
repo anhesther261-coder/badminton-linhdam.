@@ -1,4 +1,4 @@
-const CACHE_NAME = 'linhdam-hlv-shell-v4';
+const CACHE_NAME = 'linhdam-hlv-shell-v5';
 const SHELL = ['/hlv.html', '/logo.png', '/giai1.jpg'];
 self.addEventListener('install', event => {
   event.waitUntil(
