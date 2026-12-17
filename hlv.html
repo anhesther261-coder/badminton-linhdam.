@@ -750,7 +750,7 @@ th{font-weight:800;letter-spacing:.055em}
 <div class="panel topline"><div><h1 id="welcome">Xin chào</h1><p class="muted" id="roleText">Cổng quản lý lịch dạy</p></div><button id="logout" class="secondary">Đăng xuất</button></div>
 <div id="coachAccountbar" class="coach-accountbar">
  <div class="coach-account-identity"><div class="coach-avatar-wrap"><img id="coachAvatarImage" class="coach-avatar hidden" alt="Ảnh đại diện HLV"><span id="coachAvatarFallback">HLV</span></div><div><strong id="coachProfileName">Huấn luyện viên</strong><small id="coachProfileTitle">HUẤN LUYỆN VIÊN · TRUNG TÂM CẦU LÔNG LINH ĐÀM</small></div></div>
- <div class="coach-avatar-actions"><button type="button" class="secondary profile-settings-open" data-open-profile-settings>⚙ Cài đặt tài khoản</button><button id="coachInboxButton" type="button" class="coach-inbox-button" aria-label="Mở trung tâm thông báo"><span aria-hidden="true">♧</span><span>Thông báo</span><b id="coachInboxCount" class="coach-inbox-count hidden">0</b></button><input id="coachAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="coachAvatarChoose" class="secondary" type="button">＋ Cập nhật ảnh đại diện</button><span id="coachAvatarStatus" class="muted small"></span></div>
+ <div class="coach-avatar-actions"><button type="button" class="secondary profile-settings-open" data-open-profile-settings>⚙ Cài đặt tài khoản</button><button id="coachInboxButton" type="button" class="coach-inbox-button" aria-label="Mở trung tâm thông báo"><span aria-hidden="true">🔔</span><span>Thông báo</span><b id="coachInboxCount" class="coach-inbox-count hidden">0</b></button><input id="coachAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="coachAvatarChoose" class="secondary" type="button">＋ Cập nhật ảnh đại diện</button><span id="coachAvatarStatus" class="muted small"></span></div>
 </div>
 <div id="managerView" class="hidden">
  <div class="panel topline"><div><h1>Xin chào, Cẩm Nhung!</h1><p class="muted" id="managerRoleText">Quản lý lớp · Theo dõi hoạt động toàn trung tâm</p></div><button id="managerLogout" class="secondary">Đăng xuất</button></div>
@@ -1413,8 +1413,7 @@ function initCoachNotificationCenter(){
  close?.addEventListener('click',closeDrawer);
  drawer.addEventListener('click',e=>{if(e.target===drawer)closeDrawer()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
- $('refreshPrivateReminders')?.addEventListener('click',()=>privateScheduleReminderMarkup(privateLessonsCache));
-}
+ }
 function updateCoachNotificationCount(){
  const message=($('coachAdminMessageText')?.textContent||'').trim();
  const hasMessage=message&&!message.includes('chưa có thông báo')&&!message.includes('Chưa có lời nhắn');
