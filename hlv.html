@@ -1349,11 +1349,21 @@ function privateScheduleReminderMarkup(rows){
   const sessions=privateSessionsCache.filter(s=>s.lesson_id===l.id);
   const done=sessions.filter(s=>s.status==='completed').length,target=Number(l.session_target||0);
   if(target>0&&done>=target)return;
-  const note=String(l.schedule_note||''),days=parseDays(note);if(!days.size)return;
+  const note=String(l.schedule_note||'');
+  const tm=note.match(/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/);
+  const oneOff=note.match(/buổi tiếp theo\s*:?\s*(?:chủ\s*nhật|\\bcn\\b).*?(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
+  if(oneOff){
+   const d=new Date(Number(oneOff[3]),Number(oneOff[2])-1,Number(oneOff[1]));
+   if(d>=today){
+    const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    items.push({iso,date:d.toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit'}),time:tm?tm[1]+'–'+tm[2]:'Chưa rõ giờ',name:l.student_name||'Chưa có tên',venue:l.venue||'Chưa ghi sân',status:l.status,coach:l.profiles?.full_name||''});
+   }
+   return;
+  }
+  const days=parseDays(note);if(!days.size)return;
   let startDate=today;
   const sm=note.match(/bắt đầu\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
   if(sm)startDate=new Date(Number(sm[3]),Number(sm[2])-1,Number(sm[1]));
-  const tm=note.match(/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/);
   for(let offset=0;offset<14;offset++){
    const d=new Date(today);d.setDate(today.getDate()+offset);
    if(d<startDate||!days.has(d.getDay()))continue;
