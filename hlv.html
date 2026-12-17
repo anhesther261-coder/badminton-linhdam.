@@ -783,7 +783,7 @@ th{font-weight:800;letter-spacing:.055em}
  <div id="studentProgressReport"><p class="muted small">Chọn lớp đang phụ trách rồi nhấn Tra cứu.</p></div>
 </div>
 <div id="coachSummaryPanel" class="panel"><h2>Tổng hợp công dạy</h2><div class="stats"><div class="stat"><span class="muted small">Số ca đã xác nhận</span><b id="monthCount">0</b></div><div class="stat"><span class="muted small">Tháng đang xem</span><b id="monthLabel">—</b></div></div><div id="coachHistory" class="scroll"></div></div>
-<div id="coachPrivatePanel" class="panel"><div class="topline"><div><h2>ĐIỂM DANH & TIẾN TRÌNH HỌC VIÊN 1-1</h2><p class="muted small">Thầy chọn học viên, mở bảng buổi học, cập nhật ngày học và đánh dấu đã dạy sau mỗi buổi.</p></div><button id="togglePrivateRoster" class="secondary">Mở điểm danh 1-1</button></div><div id="privateLessonRosterWrap" class="hidden"><label for="privateLessonFilter">Lọc lớp / học viên</label><select id="privateLessonFilter" class="class-picker"><option value="all">Tất cả học viên được phân công</option></select><div id="privateLessonCoach"></div></div></div>
+<div id="coachPrivatePanel" class="panel"><div class="topline"><div><h2>ĐIỂM DANH & TIẾN TRÌNH HỌC VIÊN 1-1</h2><p class="muted small">Thầy chọn học viên, mở bảng buổi học, cập nhật ngày học và đánh dấu đã dạy sau mỗi buổi.</p></div><button type="button" id="togglePrivateRoster" class="secondary" aria-controls="privateLessonRosterWrap" aria-expanded="false">Mở điểm danh 1-1</button></div><div id="privateLessonRosterWrap" class="hidden"><label for="privateLessonFilter">Lọc lớp / học viên</label><select id="privateLessonFilter" class="class-picker"><option value="all">Tất cả học viên được phân công</option></select><div id="privateLessonCoach"></div></div></div>
 
 </div>
 <div id="adminView" class="hidden">
@@ -1396,7 +1396,26 @@ function renderPrivateLessonRoster(){
 $('privateLessonFilter').onchange=()=>{privateExpandedId=null;renderPrivateLessonRoster()};
 $('refreshPrivateReminders').onclick=()=>privateScheduleReminderMarkup(privateLessonsCache);
 
-$('togglePrivateRoster').onclick=()=>{const wrap=$('privateLessonRosterWrap'),opening=wrap.classList.contains('hidden');wrap.classList.toggle('hidden');$('togglePrivateRoster').textContent=opening?'Đóng danh sách học viên':'Mở danh sách học viên'};
+$('togglePrivateRoster')?.addEventListener('click',async(event)=>{
+ event.preventDefault();event.stopPropagation();
+ const button=$('togglePrivateRoster'),wrap=$('privateLessonRosterWrap');
+ if(!button||!wrap)return;
+ const opening=wrap.classList.contains('hidden');
+ wrap.classList.toggle('hidden',!opening);
+ button.setAttribute('aria-expanded',opening?'true':'false');
+ button.textContent=opening?'Đóng danh sách học viên':'Mở điểm danh 1-1';
+ if(opening){
+  button.disabled=true;
+  try{
+   if(!privateLessonsCache.length)await loadPrivateLessons();
+   wrap.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }catch(error){
+   console.error('Không mở được bảng điểm danh 1-1:',error);
+   const host=$('privateLessonCoach');
+   if(host)host.innerHTML='<p class="notice error">Chưa tải được danh sách học viên. Vui lòng thử tải lại trang.</p>';
+  }finally{button.disabled=false}
+ }
+});
 
 $('monthPick').onchange=loadCoach;
 function getCoachTabGroups(){return COACH_TAB_GROUPS;}
