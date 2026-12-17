@@ -1751,7 +1751,7 @@ async function loadStudentProgressReport(){
  host.innerHTML='<p class="muted small">Phạm vi: '+title+'. Chỉ tính các lượt điểm danh đã được ghi nhận; học thử được tách riêng và không trừ gói.</p>'+cards+table;
 }
 $('refreshStudentProgress')?.addEventListener('click',loadStudentProgressReport);
-document.querySelector('[data-coach-target="coachProgressPanel"]')?.addEventListener('click',()=>loadStudentProgressReport());
+document.querySelector('[data-coach-target="coachWorkGroup"]')?.addEventListener('click',()=>loadStudentProgressReport());
 $('coachClassSelect')?.addEventListener('change',()=>{
  if(!$('coachProgressPanel')?.classList.contains('hidden'))loadStudentProgressReport();
 });
