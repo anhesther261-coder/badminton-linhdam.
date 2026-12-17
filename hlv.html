@@ -1299,7 +1299,7 @@ function privateProgressMarkup(done,total){
 function isoToDMY(iso){if(!iso)return '';const p=iso.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso}
 function dmyToISO(value){const v=(value||'').trim();if(!v)return null;const m=v.match(/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})$/);if(!m)return false;const d=Number(m[1]),mo=Number(m[2]),y=Number(m[3]),dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return false;return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
 function privateStatusLabel(status){return status==='completed'?'Đã xong khóa':status==='planned'?'Chưa bắt đầu':'Đang học'}
-let privateStatusView='overview';
+let privateStatusView='active';
 function privateEscape(value){return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")}
 function privateScheduleReminderMarkup(rows){
  const host=$('privateReminderDashboard');if(!host)return;
@@ -1344,8 +1344,8 @@ function renderPrivateLessonRoster(){
  const host=$('privateLessonCoach'),filter=$('privateLessonFilter').value;
  const rows=privateLessonsCache.filter(l=>filter==='all'||l.student_name===filter);
  const planned=rows.filter(l=>l.status==='planned'),active=rows.filter(l=>l.status==='active'),completed=rows.filter(l=>l.status==='completed');
- const tabs=[['overview','Tổng quan',rows.length],['planned','Lớp dự kiến',planned.length],['active','Đang học',active.length],['completed','Đã hoàn thành',completed.length]];
- const selectedRows=privateStatusView==='overview'?rows:rows.filter(l=>l.status===privateStatusView);
+ const tabs=[['active','Đang học',active.length],['planned','Lớp dự kiến',planned.length],['completed','Đã học xong',completed.length]];
+ const selectedRows=rows.filter(l=>l.status===privateStatusView);
  const section=(label,list,empty)=>list.length?'<section class="private-course-section"><div class="private-course-section-title"><h3>'+label+'</h3><span>'+list.length+' khóa</span></div>'+list.map(courseCard).join('')+'</section>':(empty?'<p class="muted small">'+empty+'</p>':'');
  function courseCard(l){
   const ss=privateSessionsCache.filter(x=>x.lesson_id===l.id).sort((a,b)=>a.session_no-b.session_no);
@@ -1358,8 +1358,8 @@ function renderPrivateLessonRoster(){
   '<div class="private-course-footer"><span class="muted small">Đã dạy '+done+'/'+l.session_target+' buổi · Còn '+remaining+' buổi</span><button class="secondary" data-open-sessions="'+l.id+'">'+(isOpen?'Thu gọn buổi học':'Xem / cập nhật buổi học')+'</button></div>'+
   (isOpen?'<div class="private-session-editor"><p class="muted small">Chọn ngày và trạng thái cho từng buổi. Buổi đã dạy cần có ngày học.</p><div class="horizontal-scroll"><div class="session-strip">'+ss.map(x=>'<div class="lesson-session '+(x.status==='completed'?'done':'')+'"><div class="day">BUỔI '+x.session_no+'</div><label>Ngày học</label><input type="date" data-date="'+x.id+'" value="'+(x.session_date||'')+'"><select data-status="'+x.id+'" style="font-size:11px;padding:7px;margin-top:7px"><option value="pending" '+(x.status==='pending'?'selected':'')+'>Chưa học</option><option value="completed" '+(x.status==='completed'?'selected':'')+'>Đã dạy</option><option value="cancelled" '+(x.status==='cancelled'?'selected':'')+'>Nghỉ / không học</option></select><button class="secondary" data-save-session="'+x.id+'">Lưu buổi</button></div>').join('')+'</div></div></div>':'')+'</article>';
  }
- host.innerHTML='<div class="private-coach-overview"><div class="stats">'+[['Tổng số khóa',rows.length],['Lớp dự kiến',planned.length],['Đang học',active.length],['Đã hoàn thành',completed.length]].map(x=>'<div class="stat"><span class="muted small">'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div><nav class="private-course-tabs">'+tabs.map(t=>'<button type="button" class="private-course-tab '+(privateStatusView===t[0]?'active':'')+'" data-private-view="'+t[0]+'">'+t[1]+' <span>'+t[2]+'</span></button>').join('')+'</nav></div>'+
- (privateStatusView==='overview'?section('LỚP DỰ KIẾN',planned,'Chưa có lớp dự kiến.')+section('ĐANG HỌC',active,'Chưa có khóa đang học.')+section('ĐÃ HOÀN THÀNH',completed,'Chưa có khóa đã hoàn thành.'):section(tabs.find(t=>t[0]===privateStatusView)?.[1]||'Khóa học',selectedRows,'Không có khóa học trong mục này.'));
+ host.innerHTML='<div class="private-coach-overview"><div class="stats">'+[['Đang học',active.length],['Lớp dự kiến',planned.length],['Đã học xong',completed.length]].map(x=>'<div class="stat"><span class="muted small">'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div><nav class="private-course-tabs" aria-label="Lọc trạng thái khóa học">'+tabs.map(t=>'<button type="button" class="private-course-tab '+(privateStatusView===t[0]?'active':'')+'" data-private-view="'+t[0]+'">'+t[1]+' <span>'+t[2]+'</span></button>').join('')+'</nav></div>'+
+ section(tabs.find(t=>t[0]===privateStatusView)?.[1]||'Đang học',selectedRows,privateStatusView==='active'?'Hiện chưa có lớp đang học. Chọn bộ lọc “Lớp dự kiến” hoặc “Đã học xong” để xem các khóa khác.':'Không có khóa học trong mục này.');
  host.querySelectorAll('[data-private-view]').forEach(btn=>btn.onclick=()=>{privateStatusView=btn.dataset.privateView;privateExpandedId=null;renderPrivateLessonRoster()});
  host.querySelectorAll('[data-open-sessions]').forEach(btn=>btn.onclick=()=>{privateExpandedId=privateExpandedId===btn.dataset.openSessions?null:btn.dataset.openSessions;renderPrivateLessonRoster()});
  host.querySelectorAll('[data-save-lesson]').forEach(btn=>btn.onclick=async()=>{const id=btn.dataset.saveLesson,status=host.querySelector('[data-lesson-status="'+id+'"]').value,notes=host.querySelector('[data-lesson-note="'+id+'"]').value.trim();btn.disabled=true;const {error}=await sb.from('private_lessons').update({status,notes}).eq('id',id).eq('coach_id',user.id);if(error){alert(error.message);btn.disabled=false;return}await loadPrivateLessons()});
