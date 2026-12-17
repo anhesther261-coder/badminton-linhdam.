@@ -813,7 +813,7 @@ th{font-weight:800;letter-spacing:.055em}
  <div class="panel"><h2>Tổng quan toàn trung tâm</h2><div class="stats"><div class="stat"><span class="muted small">HLV đang hoạt động</span><b id="coachCount">0</b></div><div class="stat"><span class="muted small">Lớp đang hoạt động</span><b id="classCount">0</b></div><div class="stat"><span class="muted small">Ca đã xác nhận trong tháng</span><b id="adminCount">0</b></div></div></div>
 <div class="panel"><div class="topline"><div><h2>THEO DÕI HỌC VIÊN 1-1 TOÀN TRUNG TÂM</h2><p class="muted small">Theo dõi theo từng học viên và từng ngày học. Có dấu x là đã học; ô trống là chưa học hoặc chưa xác nhận.</p></div><div class="row" style="align-items:end;gap:10px"><label style="min-width:190px;margin:0">Lọc theo HLV<select id="privateRosterCoachFilter"><option value="all">Tất cả HLV</option></select></label><button id="refreshPrivateRoster" class="secondary">Làm mới</button></div></div><div class="stats" style="margin-bottom:15px"><div class="stat"><span class="muted small">Đang học</span><b id="privateActiveCount">0</b></div><div class="stat"><span class="muted small">Học xong rồi</span><b id="privateCompletedCount">0</b></div><div class="stat"><span class="muted small">Tổng học viên</span><b id="privateTotalCount">0</b></div></div><section class="private-admin-reminders" id="adminPrivateReminder"><h3>🔔 NHẮC LỊCH DẠY 1-1 TOÀN TRUNG TÂM</h3><p class="muted small">Admin theo dõi lịch hôm nay, 7 ngày tới và các buổi quá ngày chưa cập nhật.</p><div id="adminPrivateReminderStats" class="stats"></div><div id="adminPrivateReminderList"></div></section><p class="muted small" style="margin:0 0 10px">Quy ước: <strong style="color:#08713d">x</strong> = đã học · ô trống = chưa học / chưa xác nhận.</p><div id="privateRoster"><p class="muted small">Đang tải danh mục...</p></div></div>
 
-<div class="panel"><h2>💬 LỜI NHẮN TỪ ADMIN ĐẾN TỪNG HLV</h2><p class="muted small">Mỗi HLV chỉ nhìn thấy lời nhắn dành riêng cho mình. Admin có thể chỉnh sửa và lưu bất cứ lúc nào.</p><div id="adminCoachMessages"><p class="muted small">Đang tải lời nhắn...</p></div></div><div class="panel"><h2>Danh sách lớp</h2><p class="muted small">Danh mục được sắp xếp theo cơ sở; lớp cuối tuần tại 918 và Đại Thanh là cùng một lớp kế thừa, dùng chung mã lớp.</p><div id="classDirectory"></div></div>
+<div class="panel"><h2>💬 LỜI NHẮN TỪ ADMIN ĐẾN TỪNG HLV</h2><p class="muted small">Mỗi HLV chỉ nhìn thấy lời nhắn dành riêng cho mình. Admin có thể chỉnh sửa và lưu bất cứ lúc nào.</p><div id="adminCoachMessages"><p class="muted small">Đang tải lời nhắn...</p></div></div><div class="panel"><h2>📅 KHẢ NĂNG NHẬN LỊCH TRONG TUẦN</h2><p class="muted small">Ghi chú HLV đã gửi về ngày bận và khung giờ có thể nhận lớp 1-1 hoặc dạy thay trong tuần này.</p><div id="adminCoachAvailability"><p class="muted small">Đang tải ghi chú của HLV...</p></div></div><div class="panel"><h2>Danh sách lớp</h2><p class="muted small">Danh mục được sắp xếp theo cơ sở; lớp cuối tuần tại 918 và Đại Thanh là cùng một lớp kế thừa, dùng chung mã lớp.</p><div id="classDirectory"></div></div>
 <div class="panel"><h2>Thêm lịch giảng dạy</h2><p class="muted small">Chọn loại hình trước khi nhập. Lớp nhóm cơ bản và lớp 1-1 được lưu ở hai danh mục riêng để không gộp công và lương.</p><form id="classForm">
 <label>Loại hình giảng dạy</label><select id="classType"><option value="group_basic">Lớp theo nhóm cơ bản</option><option value="private_1_1">Lớp 1-1 (kèm riêng)</option></select>
 <div id="groupClassFields">
@@ -1331,52 +1331,18 @@ let privateStatusView='active';
 function privateEscape(value){return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")}
 function privateScheduleReminderMarkup(rows){
  const host=$('privateReminderDashboard');if(!host)return;
- const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),items=[];
- const dayMap={'2':1,'3':2,'4':3,'5':4,'6':5,'7':6};
- function parseDays(note){
-  const s=String(note||'').toLowerCase(),out=new Set();
-  if(/chủ\s*nhật|\bcn\b/.test(s))out.add(0);
-  const weekday=/thứ\s*([2-7])/g;let m;
-  while((m=weekday.exec(s)))out.add(dayMap[m[1]]);
-  const compact=s.match(/\bt\s*([2-7](?:\s*[\/,.-]\s*[2-7])*)/g)||[];
-  compact.forEach(token=>{(token.match(/[2-7]/g)||[]).forEach(n=>out.add(dayMap[n]))});
-  const slashOnly=s.match(/(?:thứ\s*[2-7]|\bt\s*[2-7])\s*[\/,.-]\s*([2-7])/g)||[];
-  slashOnly.forEach(token=>{const n=token.match(/[2-7]$/)?.[0];if(n)out.add(dayMap[n])});
-  return out;
- }
- (rows||[]).forEach(l=>{
-  if(l.status==='completed')return;
-  const sessions=privateSessionsCache.filter(s=>s.lesson_id===l.id);
-  const done=sessions.filter(s=>s.status==='completed').length,target=Number(l.session_target||0);
-  if(target>0&&done>=target)return;
-  const note=String(l.schedule_note||'');
-  const tm=note.match(/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/);
-  const oneOff=note.match(/buổi tiếp theo\s*:?\s*(?:chủ\s*nhật|\bcn\b).*?(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
-  if(oneOff){
-   const d=new Date(Number(oneOff[3]),Number(oneOff[2])-1,Number(oneOff[1]));
-   if(d>=today){
-    const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-    items.push({iso,date:d.toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit'}),time:tm?tm[1]+'–'+tm[2]:'Chưa rõ giờ',name:l.student_name||'Chưa có tên',venue:l.venue||'Chưa ghi sân',status:l.status,coach:l.profiles?.full_name||''});
-   }
-   return;
-  }
-  const days=parseDays(note);if(!days.size)return;
-  let startDate=today;
-  const sm=note.match(/bắt đầu\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
-  if(sm)startDate=new Date(Number(sm[3]),Number(sm[2])-1,Number(sm[1]));
-  for(let offset=0;offset<14;offset++){
-   const d=new Date(today);d.setDate(today.getDate()+offset);
-   if(d<startDate||!days.has(d.getDay()))continue;
-   const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-   items.push({iso,date:d.toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit'}),time:tm?tm[1]+'–'+tm[2]:'Chưa rõ giờ',name:l.student_name||'Chưa có tên',venue:l.venue||'Chưa ghi sân',status:l.status,coach:l.profiles?.full_name||''});
-  }
+ const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),endDate=new Date(today);endDate.setDate(today.getDate()+6);
+ const items=[],dayMap={'2':1,'3':2,'4':3,'5':4,'6':5,'7':6};
+ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ function parseDays(note){const s=String(note||'').toLowerCase(),out=new Set();if(/chủ\\s*nhật|\\bcn\\b/.test(s))out.add(0);const weekday=/thứ\\s*([2-7])/g;let m;while((m=weekday.exec(s)))out.add(dayMap[m[1]]);const compact=s.match(/\\bt\\s*([2-7](?:\\s*[\\/,.-]\\s*[2-7])*)/g)||[];compact.forEach(token=>(token.match(/[2-7]/g)||[]).forEach(n=>out.add(dayMap[n])));return out;}
+ (rows||[]).forEach(l=>{if(l.status!=='active')return;const sessions=privateSessionsCache.filter(x=>x.lesson_id===l.id),done=sessions.filter(x=>x.status==='completed').length,target=Number(l.session_target||0);if(target>0&&done>=target)return;const note=String(l.schedule_note||''),tm=note.match(/(\\d{1,2}:\\d{2})\\s*[–-]\\s*(\\d{1,2}:\\d{2})/),oneOff=note.match(/(?:buổi tiếp theo\\s*:?\\s*)?(?:chủ\\s*nhật|\\bcn\\b).*?(\\d{1,2})\\/(\\d{1,2})(?:\\/(\\d{4}))?/i);
+  if(oneOff){const d=new Date(Number(oneOff[3]||today.getFullYear()),Number(oneOff[2])-1,Number(oneOff[1]));if(d>=today&&d<=endDate)items.push({iso:iso(d),date:d.toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit'}),time:tm?tm[1]+'–'+tm[2]:'Chưa rõ giờ',name:l.student_name||'Chưa có tên',venue:l.venue||'Chưa ghi sân'});return;}
+  const days=parseDays(note);if(!days.size)return;let startDate=today;const sm=note.match(/bắt đầu\\s+(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/i);if(sm)startDate=new Date(Number(sm[3]),Number(sm[2])-1,Number(sm[1]));for(let offset=0;offset<7;offset++){const d=new Date(today);d.setDate(today.getDate()+offset);if(d<startDate||!days.has(d.getDay()))continue;items.push({iso:iso(d),date:d.toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit'}),time:tm?tm[1]+'–'+tm[2]:'Chưa rõ giờ',name:l.student_name||'Chưa có tên',venue:l.venue||'Chưa ghi sân'});}
  });
- items.sort((a,b)=>a.iso.localeCompare(b.iso)||a.time.localeCompare(b.time));
- const todayItems=items.filter(x=>x.iso===today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0'));
- const groups=new Map();items.forEach(x=>{if(!groups.has(x.iso))groups.set(x.iso,[]);groups.get(x.iso).push(x)});
- const stats='<div class="stats private-reminder-stats"><div class="stat"><span class="muted small">Hôm nay</span><b>'+todayItems.length+'</b></div><div class="stat"><span class="muted small">14 ngày tới</span><b>'+items.length+'</b></div><div class="stat"><span class="muted small">Khóa có lịch nhắc</span><b>'+new Set(items.map(x=>x.name)).size+'</b></div></div>';
- const cards=[...groups.entries()].map(([iso,list])=>'<section class="private-reminder-day"><h3>'+privateEscape(list[0].date)+'</h3>'+list.map(x=>'<article class="private-reminder-item"><div class="private-reminder-time">'+privateEscape(x.time)+'</div><div class="private-reminder-detail"><strong>'+privateEscape(x.name)+'</strong><span>'+privateEscape(x.venue)+'</span></div><span class="private-course-status '+(x.status==='planned'?'planned':'active')+'">'+(x.status==='planned'?'Dự kiến':'Đang học')+'</span></article>').join('')+'</section>').join('');
- host.innerHTML=stats+(items.length?cards:'<div class="private-reminder-empty"><strong>Chưa có buổi dạy 1-1 sắp tới</strong><p>Chỉ các khóa dự kiến hoặc đang học có lịch cố định mới xuất hiện tại đây. Khóa đã hoàn thành sẽ không được nhắc.</p></div>');
+ items.sort((a,b)=>a.iso.localeCompare(b.iso)||a.time.localeCompare(b.time));const todayItems=items.filter(x=>x.iso===iso(today)),groups=new Map();items.forEach(x=>{if(!groups.has(x.iso))groups.set(x.iso,[]);groups.get(x.iso).push(x)});
+ const stats='<div class="stats private-reminder-stats"><div class="stat"><span class="muted small">Hôm nay</span><b>'+todayItems.length+'</b></div><div class="stat"><span class="muted small">7 ngày tới</span><b>'+items.length+'</b></div><div class="stat"><span class="muted small">Học viên 1-1</span><b>'+new Set(items.map(x=>x.name)).size+'</b></div></div>';
+ const cards=[...groups.entries()].map(([date,list])=>'<section class="private-reminder-day"><h3>'+privateEscape(list[0].date)+'</h3>'+list.map(x=>'<article class="private-reminder-item"><div class="private-reminder-time">'+privateEscape(x.time)+'</div><div class="private-reminder-detail"><strong>'+privateEscape(x.name)+'</strong><span>'+privateEscape(x.venue)+'</span></div><span class="private-course-status active">Đang học</span></article>').join('')+'</section>').join('');
+ host.innerHTML=stats+(items.length?cards:'<div class="private-reminder-empty"><strong>Chưa có buổi dạy 1-1 trong 7 ngày tới</strong><p>Chỉ hiển thị khóa đang học; lớp dự kiến và khóa đã hoàn thành không đưa vào lời nhắc.</p></div>');
 }
 function renderPrivateLessonRoster(){
  const host=$('privateLessonCoach'),filter=$('privateLessonFilter').value;
@@ -1433,7 +1399,7 @@ function setCoachTab(id){const root=$('coachView'),visible=getCoachTabGroups()[i
 function initCoachNotificationCenter(){
  const root=$('coachView');if($('coachNotificationDrawer'))return;
  const drawer=document.createElement('div');drawer.id='coachNotificationDrawer';drawer.className='coach-notification-backdrop hidden';
- drawer.innerHTML='<section class="coach-notification-sheet" role="dialog" aria-modal="true" aria-labelledby="coachNotificationTitle"><header class="coach-notification-head"><div><h2 id="coachNotificationTitle">Thông báo & lời dặn HLV</h2><p class="muted small">Lịch dạy nhóm, lịch kèm riêng và tin nhắn từ Admin.</p></div><button type="button" id="closeCoachNotifications" class="secondary" aria-label="Đóng thông báo">✕</button></header><div class="coach-notification-content"><section class="coach-notification-section"><h3>🏸 Lịch dạy nhóm sắp tới</h3><div id="groupReminderDashboard"><p class="muted small">Đang tổng hợp lịch dạy...</p></div></section><section class="coach-notification-section" id="privateReminderMount"></section><section class="coach-notification-section" id="coachMessageMount"></section></div></section>';
+ drawer.innerHTML='<section class="coach-notification-sheet" role="dialog" aria-modal="true" aria-labelledby="coachNotificationTitle"><header class="coach-notification-head"><div><h2 id="coachNotificationTitle">Thông báo & lời dặn HLV</h2><p class="muted small">Lịch dạy nhóm, lịch kèm riêng và tin nhắn từ Admin.</p></div><button type="button" id="closeCoachNotifications" class="secondary" aria-label="Đóng thông báo">✕</button></header><div class="coach-notification-content"><section class="coach-notification-section"><h3>🏸 Lịch dạy nhóm sắp tới</h3><div id="groupReminderDashboard"><p class="muted small">Đang tổng hợp lịch dạy...</p></div></section><section class="coach-notification-section" id="coachWeeklyAvailabilityMount"></section><section class="coach-notification-section" id="privateReminderMount"></section><section class="coach-notification-section" id="coachMessageMount"></section></div></section>';
  root.appendChild(drawer);
  const privatePanel=$('coachPrivateReminderPanel');
  if(privatePanel){privatePanel.classList.remove('coach-tab-panel','active');$('privateReminderMount').appendChild(privatePanel);}
@@ -1441,11 +1407,19 @@ function initCoachNotificationCenter(){
  if(messagePanel){messagePanel.classList.remove('coach-tab-panel','active');$('coachMessageMount').appendChild(messagePanel);}
  const bell=$('coachInboxButton'),close=$('closeCoachNotifications');
  const closeDrawer=()=>drawer.classList.add('hidden');
- bell?.addEventListener('click',()=>{drawer.classList.remove('hidden');renderGroupNotificationReminders();});
+ bell?.addEventListener('click',()=>{drawer.classList.remove('hidden');renderGroupNotificationReminders();loadCoachWeeklyAvailability();});
  close?.addEventListener('click',closeDrawer);
  drawer.addEventListener('click',e=>{if(e.target===drawer)closeDrawer()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
  }
+function coachWeekStart(){const d=new Date(),day=d.getDay();d.setDate(d.getDate()+(day===0?-6:1-day));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+async function loadCoachWeeklyAvailability(){
+ const host=$('coachWeeklyAvailabilityMount');if(!host||!user)return;const week=coachWeekStart(),end=new Date(week+'T12:00:00');end.setDate(end.getDate()+6);const range=new Date(week+'T12:00:00').toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})+' – '+end.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'});
+ host.innerHTML='<h3>🗓️ Khả năng nhận lịch trong tuần ('+range+')</h3><p class="muted small">Ghi nhanh ngày bạn bận và khung giờ có thể nhận lớp 1-1 hoặc dạy thay. Không phải đơn xin nghỉ.</p><p class="muted small">Đang tải...</p>';
+ const {data,error}=await sb.from('coach_weekly_availability').select('note,available_slots').eq('coach_id',user.id).eq('week_start',week).maybeSingle();if(error){host.innerHTML+='<p class="notice error">'+escapeMessageHtml(error.message)+'</p>';return}
+ host.innerHTML='<h3>🗓️ Khả năng nhận lịch trong tuần ('+range+')</h3><p class="muted small">Ghi nhanh ngày bạn bận và khung giờ có thể nhận lớp 1-1 hoặc dạy thay. Không phải đơn xin nghỉ.</p><form id="coachWeeklyAvailabilityForm" class="admin-message-row"><label>Tuần này bạn bận / có lưu ý gì?</label><textarea id="coachWeeklyNote" rows="2" placeholder="VD: Thứ 4 bận việc riêng, không nhận ca tối...">'+escapeMessageHtml(data?.note||'')+'</textarea><label>Khung giờ có thể nhận lớp 1-1 hoặc dạy thay</label><textarea id="coachWeeklySlots" rows="2" placeholder="VD: Thứ 2, 5 nhận 1-1 sau 18h; Chủ nhật rảnh cả ngày...">'+escapeMessageHtml(data?.available_slots||'')+'</textarea><div class="row"><span id="coachWeeklyAvailabilityStatus" class="muted small"></span><button type="submit">Gửi ghi chú tuần này</button></div></form>';
+ $('coachWeeklyAvailabilityForm').onsubmit=async e=>{e.preventDefault();const btn=e.submitter||e.target.querySelector('button'),status=$('coachWeeklyAvailabilityStatus');btn.disabled=true;btn.textContent='Đang gửi...';const payload={coach_id:user.id,week_start:week,note:$('coachWeeklyNote').value.trim(),available_slots:$('coachWeeklySlots').value.trim(),updated_at:new Date().toISOString()};const {error:saveError}=await sb.from('coach_weekly_availability').upsert(payload,{onConflict:'coach_id,week_start'});btn.disabled=false;btn.textContent='Gửi ghi chú tuần này';status.textContent=saveError?'Chưa gửi được: '+saveError.message:'Đã gửi ghi chú tuần này cho Admin.';};
+}
 function updateCoachNotificationCount(){
  const message=($('coachAdminMessageText')?.textContent||'').trim();
  const hasMessage=message&&!message.includes('chưa có thông báo')&&!message.includes('Chưa có lời nhắn');
@@ -1458,17 +1432,17 @@ function renderGroupNotificationReminders(){
  const host=$('groupReminderDashboard');if(!host)return;
  const today=new Date(),start=new Date(today.getFullYear(),today.getMonth(),today.getDate());
  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
- const end=new Date(start);end.setDate(end.getDate()+14);
+ const end=new Date(start);end.setDate(end.getDate()+6);
  const months=[start.getFullYear()+'-'+String(start.getMonth()+1).padStart(2,'0'),end.getFullYear()+'-'+String(end.getMonth()+1).padStart(2,'0')];
  const rows=[];
- (coachClassesCache||[]).filter(c=>c&&c.status!=='completed'&&c.active!==false).forEach(c=>{
+ (coachClassesCache||[]).filter(c=>c&&c.status==='active'&&c.active!==false).forEach(c=>{
   months.forEach(month=>datesFor(c,month).forEach(date=>{
    if(date>=iso(start)&&date<=iso(end))rows.push({date,cls:c});
   }));
  });
  const unique=[...new Map(rows.map(x=>[x.cls.id+'|'+x.date,x])).values()].sort((a,b)=>a.date.localeCompare(b.date));
  const groups=new Map();unique.forEach(x=>{if(!groups.has(x.date))groups.set(x.date,[]);groups.get(x.date).push(x)});
- host.innerHTML=unique.length?[...groups.entries()].map(([date,list])=>'<div class="coach-group-reminder-day"><h4>'+fmtDate(date)+'</h4>'+list.map(x=>'<article class="coach-group-reminder-item"><strong>'+escapeMessageHtml(x.cls.title||'Lớp nhóm')+'</strong><span>'+escapeMessageHtml(venueForDate(x.cls,date))+' · '+escapeMessageHtml(classTime(x.cls))+'</span></article>').join('')+'</div>').join(''):'<div class="private-reminder-empty"><strong>Chưa có lịch dạy nhóm trong 14 ngày tới</strong><p>Các lớp được Admin phân công sẽ tự xuất hiện tại đây.</p></div>';
+ host.innerHTML=unique.length?[...groups.entries()].map(([date,list])=>'<div class="coach-group-reminder-day"><h4>'+fmtDate(date)+'</h4>'+list.map(x=>'<article class="coach-group-reminder-item"><strong>'+escapeMessageHtml(x.cls.title||'Lớp nhóm')+'</strong><span>'+escapeMessageHtml(venueForDate(x.cls,date))+' · '+escapeMessageHtml(classTime(x.cls))+'</span></article>').join('')+'</div>').join(''):'<div class="private-reminder-empty"><strong>Chưa có lịch dạy nhóm trong 7 ngày tới</strong><p>Các lớp được Admin phân công sẽ tự xuất hiện tại đây.</p></div>';
  updateCoachNotificationCount();
 }
 function initCoachTabs(){const root=$('coachView');if(root.dataset.tabsReady==='yes')return;['coachSchedulePanel','coachProgressPanel','coachSummaryPanel','coachPrivatePanel'].forEach(id=>{const p=$(id);if(p)p.classList.add('coach-tab-panel')});root.querySelectorAll('[data-coach-target]').forEach(btn=>btn.addEventListener('click',()=>setCoachTab(btn.dataset.coachTarget)));initCoachNotificationCenter();root.dataset.tabsReady='yes';setCoachTab(root.dataset.activeTab||'coachWorkGroup');}
@@ -1501,6 +1475,7 @@ async function loadAdminCoachMessages(){
   const item=byCoach.get(coach.id);
   return '<div class="admin-message-row"><div class="topline"><strong>'+escapeMessageHtml(coach.full_name)+'</strong><span class="tag">'+escapeMessageHtml(COACH_TITLES[coach.full_name]||'HLV')+'</span></div><label>Lời nhắn riêng dành cho '+escapeMessageHtml(coach.full_name)+'</label><textarea data-coach-message="'+coach.id+'" placeholder="Nhập lời nhắn từ Admin...">'+escapeMessageHtml(item?.message||'')+'</textarea><div class="row"><span class="muted small">'+(item?.updated_at?'Cập nhật: '+new Date(item.updated_at).toLocaleString('vi-VN'):'Chưa có lời nhắn')+'</span><button data-save-coach-message="'+coach.id+'">Lưu lời nhắn</button></div></div>';
  }).join('')||'<p class="muted small">Chưa có HLV đang hoạt động.</p>';
+ loadAdminCoachAvailability();
  host.querySelectorAll('[data-save-coach-message]').forEach(btn=>btn.onclick=async()=>{
   const coachId=btn.dataset.saveCoachMessage,message=host.querySelector('[data-coach-message="'+coachId+'"]').value.trim();
   btn.disabled=true;
@@ -1510,6 +1485,13 @@ async function loadAdminCoachMessages(){
  });
 }
 
+async function loadAdminCoachAvailability(){
+ const host=$('adminCoachAvailability');if(!host)return;const week=coachWeekStart();
+ const {data,error}=await sb.from('coach_weekly_availability').select('coach_id,week_start,note,available_slots,updated_at').eq('week_start',week).order('updated_at',{ascending:false});if(error){host.innerHTML='<p class="notice error">'+escapeMessageHtml(error.message)+'</p>';return}
+ const {data:coaches,error:coachError}=await sb.from('profiles').select('id,full_name').eq('role','coach').eq('active',true).order('full_name');if(coachError){host.innerHTML='<p class="notice error">'+escapeMessageHtml(coachError.message)+'</p>';return}
+ const byCoach=new Map((data||[]).map(x=>[x.coach_id,x]));
+ host.innerHTML=(coaches||[]).map(c=>{const x=byCoach.get(c.id);return '<article class="admin-message-row"><div class="topline"><strong>'+escapeMessageHtml(c.full_name)+'</strong><span class="tag">'+(x?'Đã gửi ghi chú':'Chưa cập nhật')+'</span></div><p><strong>Ngày bận / lưu ý:</strong><br>'+escapeMessageHtml(x?.note||'Chưa có ghi chú tuần này.')+'</p><p><strong>Khung giờ nhận 1-1 / dạy thay:</strong><br>'+escapeMessageHtml(x?.available_slots||'Chưa đăng ký khung giờ.')+'</p><span class="muted small">'+(x?.updated_at?'Cập nhật: '+new Date(x.updated_at).toLocaleString('vi-VN'):'')+'</span></article>';}).join('')||'<p class="muted small">Chưa có HLV đang hoạt động.</p>';
+}
 function moneyVnd(n){return new Intl.NumberFormat('vi-VN').format(n)+' ₫'}
 function monthDatesForClass(cls,month){
  const [y,m]=month.split('-').map(Number),days=[],weekdays=cls.weekdays||[];
