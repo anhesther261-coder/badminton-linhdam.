@@ -915,6 +915,9 @@ function initProfileSettings(){
  };
 }
 
+/* Khai báo nhóm tab HLV trước mọi luồng đăng nhập/khởi tạo giao diện để tránh lỗi TDZ. */
+var COACH_TAB_GROUPS = Object.freeze({coachWorkGroup:['coachSchedulePanel','coachProgressPanel','coachSummaryPanel'],coachPrivateGroup:['coachPrivatePanel']});
+
 function initClient(){
  // Luôn dùng cấu hình Supabase chính thức của trung tâm; không để cấu hình cũ
  // đã lưu trên trình duyệt ghi đè URL/khóa mặc định.
@@ -1396,7 +1399,7 @@ $('refreshPrivateReminders').onclick=()=>privateScheduleReminderMarkup(privateLe
 $('togglePrivateRoster').onclick=()=>{const wrap=$('privateLessonRosterWrap'),opening=wrap.classList.contains('hidden');wrap.classList.toggle('hidden');$('togglePrivateRoster').textContent=opening?'Đóng danh sách học viên':'Mở danh sách học viên'};
 
 $('monthPick').onchange=loadCoach;
-function getCoachTabGroups(){return {coachWorkGroup:['coachSchedulePanel','coachProgressPanel','coachSummaryPanel'],coachPrivateGroup:['coachPrivatePanel']};}
+function getCoachTabGroups(){return COACH_TAB_GROUPS;}
 function setCoachTab(id){const root=$('coachView'),visible=getCoachTabGroups()[id]||[id];root.querySelectorAll('[data-coach-target]').forEach(b=>b.classList.toggle('active',b.dataset.coachTarget===id));root.querySelectorAll('.coach-tab-panel').forEach(p=>p.classList.toggle('active',visible.includes(p.id)));root.dataset.activeTab=id;window.scrollTo({top:0,behavior:'smooth'});}
 function initCoachNotificationCenter(){
  const root=$('coachView');if($('coachNotificationDrawer'))return;
