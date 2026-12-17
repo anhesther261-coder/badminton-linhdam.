@@ -1435,7 +1435,7 @@ function renderGroupNotificationReminders(){
  const end=new Date(start);end.setDate(end.getDate()+6);
  const months=[start.getFullYear()+'-'+String(start.getMonth()+1).padStart(2,'0'),end.getFullYear()+'-'+String(end.getMonth()+1).padStart(2,'0')];
  const rows=[];
- (coachClassesCache||[]).filter(c=>c&&c.status==='active'&&c.active!==false).forEach(c=>{
+ (coachClassesCache||[]).filter(c=>c&&c.status==='official'&&c.active!==false).forEach(c=>{
   months.forEach(month=>datesFor(c,month).forEach(date=>{
    if(date>=iso(start)&&date<=iso(end))rows.push({date,cls:c});
   }));
