@@ -683,6 +683,31 @@ th{font-weight:800;letter-spacing:.055em}
 .private-course-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 16px 14px}
 .private-session-editor{border-top:1px solid #e7eee8;padding:12px 15px 15px;background:#fbfdfb}
 @media(max-width:700px){.private-coach-overview .stats{grid-template-columns:1fr 1fr}.private-course-card-head{align-items:flex-start;flex-direction:column}.private-course-card-head .private-progress-summary{align-self:flex-start}.private-course-actions{grid-template-columns:1fr}.private-course-footer{align-items:flex-start;flex-direction:column}.private-course-tabs{display:grid;grid-template-columns:1fr 1fr}.private-course-tab{justify-content:center}}
+
+/* NOTIFICATION CENTER — ONE BELL FOR ALL COACH REMINDERS */
+.coach-inbox-button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 13px;border-radius:14px;background:#fff;color:#173c27;border:1px solid #dce8dd;box-shadow:0 4px 14px rgba(20,65,34,.08);font-size:13px}
+.coach-inbox-button>span:first-child{font-size:21px;color:#075d32}
+.coach-inbox-count{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border-radius:20px;background:#d92f42;color:#fff;font-size:11px;font-weight:900}
+.coach-notification-backdrop{position:fixed;inset:0;z-index:12000;background:rgba(13,35,22,.48);backdrop-filter:blur(5px);display:flex;align-items:flex-end;justify-content:center;padding:18px}
+.coach-notification-backdrop.hidden{display:none!important}
+.coach-notification-sheet{width:min(100%,720px);max-height:min(88dvh,850px);overflow:hidden;background:#f7faf7;border:1px solid #dce8dd;border-radius:24px 24px 18px 18px;box-shadow:0 24px 80px rgba(0,0,0,.24);display:flex;flex-direction:column}
+.coach-notification-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:19px 21px;background:#fff;border-bottom:1px solid #e3ebe4}
+.coach-notification-head h2{margin:0 0 3px;color:#075d32}.coach-notification-head p{margin:0}
+.coach-notification-head button{width:40px;min-width:40px;height:40px;padding:0;border-radius:50%}
+.coach-notification-content{overflow:auto;padding:14px 17px 24px}
+.coach-notification-section{margin:0 0 13px;padding:15px;background:#fff;border:1px solid #e2ebe3;border-radius:17px}
+.coach-notification-section>h3{margin:0 0 12px;font-size:14px;color:#075d32}
+.coach-notification-section #coachPrivateReminderPanel,.coach-notification-section #coachMessagePanel{margin:0;padding:0;border:0;border-radius:0;box-shadow:none;min-height:0;background:transparent}
+.coach-notification-section #coachPrivateReminderPanel>.topline{margin-bottom:10px}
+.coach-notification-section #coachPrivateReminderPanel h2{font-size:14px;margin:0}
+.coach-notification-section #coachPrivateReminderPanel .muted.small{font-size:11px}
+.coach-notification-section #coachMessagePanel h2{font-size:14px;margin:0 0 9px;color:#075d32}
+.coach-notification-section #coachAdminMessageText{min-height:0;padding:13px;font-size:13px}
+.coach-group-reminder-day{margin:10px 0 14px}.coach-group-reminder-day h4{margin:0 0 7px;color:#075d32;font-size:12px;text-transform:capitalize}
+.coach-group-reminder-item{display:flex;flex-direction:column;gap:2px;padding:10px 12px;margin:6px 0;border:1px solid #e3ece4;border-radius:12px;background:#f8fbf8}
+.coach-group-reminder-item strong{font-size:13px;color:#203c2b}.coach-group-reminder-item span{font-size:11px;color:#6d7c71}
+@media(max-width:650px){.coach-notification-backdrop{padding:0;align-items:flex-end}.coach-notification-sheet{width:100%;max-height:88dvh;border-radius:22px 22px 0 0}.coach-notification-head{padding:16px}.coach-notification-content{padding:12px 12px calc(18px + env(safe-area-inset-bottom))}.coach-notification-section{padding:13px;border-radius:15px}.coach-inbox-button{min-height:44px;font-size:12px}}
+
 </style><style id="annual-summary-style">
 .annual-summary-panel{border-color:#dce9de;background:linear-gradient(145deg,#fff,#f8fcf8)}
 .annual-summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
@@ -725,7 +750,7 @@ th{font-weight:800;letter-spacing:.055em}
 <div class="panel topline"><div><h1 id="welcome">Xin chào</h1><p class="muted" id="roleText">Cổng quản lý lịch dạy</p></div><button id="logout" class="secondary">Đăng xuất</button></div>
 <div id="coachAccountbar" class="coach-accountbar">
  <div class="coach-account-identity"><div class="coach-avatar-wrap"><img id="coachAvatarImage" class="coach-avatar hidden" alt="Ảnh đại diện HLV"><span id="coachAvatarFallback">HLV</span></div><div><strong id="coachProfileName">Huấn luyện viên</strong><small id="coachProfileTitle">HUẤN LUYỆN VIÊN · TRUNG TÂM CẦU LÔNG LINH ĐÀM</small></div></div>
- <div class="coach-avatar-actions"><button type="button" class="secondary profile-settings-open" data-open-profile-settings>⚙ Cài đặt tài khoản</button><button id="coachInboxButton" type="button" class="coach-inbox-button" aria-label="Mở thông báo hộp thư"><span aria-hidden="true">✉</span> Thông báo <i id="coachInboxDot" class="coach-inbox-dot hidden" aria-label="Có thông báo mới"></i></button><input id="coachAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="coachAvatarChoose" class="secondary" type="button">＋ Cập nhật ảnh đại diện</button><span id="coachAvatarStatus" class="muted small"></span></div>
+ <div class="coach-avatar-actions"><button type="button" class="secondary profile-settings-open" data-open-profile-settings>⚙ Cài đặt tài khoản</button><button id="coachInboxButton" type="button" class="coach-inbox-button" aria-label="Mở trung tâm thông báo"><span aria-hidden="true">♧</span><span>Thông báo</span><b id="coachInboxCount" class="coach-inbox-count hidden">0</b></button><input id="coachAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="coachAvatarChoose" class="secondary" type="button">＋ Cập nhật ảnh đại diện</button><span id="coachAvatarStatus" class="muted small"></span></div>
 </div>
 <div id="managerView" class="hidden">
  <div class="panel topline"><div><h1>Xin chào, Cẩm Nhung!</h1><p class="muted" id="managerRoleText">Quản lý lớp · Theo dõi hoạt động toàn trung tâm</p></div><button id="managerLogout" class="secondary">Đăng xuất</button></div>
@@ -746,7 +771,7 @@ th{font-weight:800;letter-spacing:.055em}
 <nav class="coach-quick-nav" aria-label="Điều hướng HLV">
  <button type="button" class="coach-nav-btn active" data-coach-target="coachWorkGroup"><span>▦</span><small>Lịch dạy</small></button>
  <button type="button" class="coach-nav-btn" data-coach-target="coachPrivateGroup"><span>◎</span><small>Kèm riêng 1-1</small></button>
- <button type="button" class="coach-nav-btn" data-coach-target="coachInfoGroup"><span>✉</span><small>Thông tin</small><i class="coach-nav-dot hidden" id="coachNavMessageDot"></i></button>
+ 
 </nav>
 <div id="coachSchedulePanel" class="panel"><div class="topline"><div><h2>Lịch dạy của tôi</h2><p class="muted small">Chỉ hiển thị các lớp ADMIN đã phân công cho tài khoản này.</p></div><input id="monthPick" type="month" style="max-width:190px"></div><label for="coachClassSelect">Chọn lớp đang phụ trách</label><select id="coachClassSelect" class="class-picker"></select><div id="coachClasses"></div><div class="group-roster-inline"><div class="topline" style="margin:16px 0 8px"><div><h3 style="margin:0;color:var(--g)">BẢNG ĐIỂM DANH LỚP ĐANG MỞ</h3><p class="muted small" style="margin:4px 0 0">Điểm danh theo từng buổi học của lớp đang chọn; khóa theo gói hiển thị đủ số buổi đã đăng ký.</p></div><span class="tag">ĐIỂM DANH THEO BUỔI</span></div><div id="groupRoster"><p class="muted small">Chọn lớp để tải danh sách học viên.</p></div></div></div>
 <div id="coachProgressPanel" class="panel">
@@ -757,9 +782,9 @@ th{font-weight:800;letter-spacing:.055em}
  </div>
  <div id="studentProgressReport"><p class="muted small">Chọn lớp đang phụ trách rồi nhấn Tra cứu.</p></div>
 </div>
-<div id="coachMessagePanel" class="panel coach-message-card"><h2>💬 LỜI NHẮN TỪ ADMIN ĐẾN BẠN</h2><div id="coachAdminMessageText" class="message-body">Chưa có lời nhắn từ Admin.</div><div id="coachAdminMessageMeta" class="message-meta"></div></div><div id="coachSummaryPanel" class="panel"><h2>Tổng hợp công dạy</h2><div class="stats"><div class="stat"><span class="muted small">Số ca đã xác nhận</span><b id="monthCount">0</b></div><div class="stat"><span class="muted small">Tháng đang xem</span><b id="monthLabel">—</b></div></div><div id="coachHistory" class="scroll"></div></div>
+<div id="coachSummaryPanel" class="panel"><h2>Tổng hợp công dạy</h2><div class="stats"><div class="stat"><span class="muted small">Số ca đã xác nhận</span><b id="monthCount">0</b></div><div class="stat"><span class="muted small">Tháng đang xem</span><b id="monthLabel">—</b></div></div><div id="coachHistory" class="scroll"></div></div>
 <div id="coachPrivatePanel" class="panel"><div class="topline"><div><h2>ĐIỂM DANH & TIẾN TRÌNH HỌC VIÊN 1-1</h2><p class="muted small">Thầy chọn học viên, mở bảng buổi học, cập nhật ngày học và đánh dấu đã dạy sau mỗi buổi.</p></div><button id="togglePrivateRoster" class="secondary">Mở điểm danh 1-1</button></div><div id="privateLessonRosterWrap" class="hidden"><label for="privateLessonFilter">Lọc lớp / học viên</label><select id="privateLessonFilter" class="class-picker"><option value="all">Tất cả học viên được phân công</option></select><div id="privateLessonCoach"></div></div></div>
-<div id="coachPrivateReminderPanel" class="panel"><div class="topline"><div><h2>🔔 LỊCH NHẮC DẠY 1-1</h2><p class="muted small">Lịch riêng dành cho các khóa dự kiến và đang học, tự lặp theo thứ/ngày và khung giờ đã lưu trong hồ sơ.</p></div><button type="button" class="secondary" id="refreshPrivateReminders">↻ Làm mới</button></div><div id="privateReminderDashboard"><p class="muted small">Đang tải lịch nhắc...</p></div></div>
+
 </div>
 <div id="adminView" class="hidden">
 <div class="admin-accountbar">
@@ -1251,7 +1276,7 @@ async function loadCoach(){
  const month=monthValue();$('monthLabel').textContent=month;
  const {data:as,error}=await sb.from('coach_assignments').select('class_id, classes(*)').eq('coach_id',user.id);
  if(error){$('coachClasses').textContent=error.message;return}
- const classes=(as||[]).map(a=>a.classes).filter(Boolean).sort((a,b)=>{const rank=c=>c.id===MONTHLY_8_CLASS_ID?0:(!c.active?2:1);return rank(a)-rank(b)||(a.starts_on||'').localeCompare(b.starts_on||'')});coachClassesCache=classes;
+ const classes=(as||[]).map(a=>a.classes).filter(Boolean).sort((a,b)=>{const rank=c=>c.id===MONTHLY_8_CLASS_ID?0:(!c.active?2:1);return rank(a)-rank(b)||(a.starts_on||'').localeCompare(b.starts_on||'')});coachClassesCache=classes;renderGroupNotificationReminders();
  const {data:att}=await sb.from('attendance').select('*,classes(title,venue,start_time,end_time,notes)').eq('coach_id',user.id).gte('session_date',month+'-01').lte('session_date',lastDayOfMonth(month)).order('session_date');
  const confirmed=new Set((att||[]).map(a=>a.class_id+'|'+a.session_date));
  $('monthCount').textContent=(att||[]).length;
@@ -1284,7 +1309,7 @@ async function loadPrivateLessons(){
  const {data:sessions,error:sError}=await sb.from('private_lesson_sessions').select('*').in('lesson_id',ids).order('session_no');
  if(sError){host.innerHTML='<p class="notice error">'+sError.message+'</p>';return}
  privateSessionsCache=sessions||[];
- privateScheduleReminderMarkup(privateLessonsCache);
+ privateScheduleReminderMarkup(privateLessonsCache);updateCoachNotificationCount();
  const filter=$('privateLessonFilter');
  const previous=filter.value||'all';
  const learnerNames=[...new Set(privateLessonsCache.map(l=>l.student_name))];
@@ -1371,9 +1396,51 @@ $('refreshPrivateReminders').onclick=()=>privateScheduleReminderMarkup(privateLe
 $('togglePrivateRoster').onclick=()=>{const wrap=$('privateLessonRosterWrap'),opening=wrap.classList.contains('hidden');wrap.classList.toggle('hidden');$('togglePrivateRoster').textContent=opening?'Đóng danh sách học viên':'Mở danh sách học viên'};
 
 $('monthPick').onchange=loadCoach;
-const COACH_TAB_GROUPS={coachWorkGroup:['coachSchedulePanel','coachProgressPanel'],coachPrivateGroup:['coachPrivatePanel','coachPrivateReminderPanel'],coachInfoGroup:['coachMessagePanel','coachSummaryPanel']};
-function setCoachTab(id){const root=$('coachView'),visible=COACH_TAB_GROUPS[id]||[id];root.querySelectorAll('[data-coach-target]').forEach(b=>b.classList.toggle('active',b.dataset.coachTarget===id));root.querySelectorAll('.coach-tab-panel').forEach(p=>p.classList.toggle('active',visible.includes(p.id)));if(id==='coachInfoGroup'){$('coachInboxDot')?.classList.add('hidden');$('coachNavMessageDot')?.classList.add('hidden')}root.dataset.activeTab=id;window.scrollTo({top:0,behavior:'smooth'});}
-function initCoachTabs(){const root=$('coachView');if(root.dataset.tabsReady==='yes')return;['coachSchedulePanel','coachProgressPanel','coachMessagePanel','coachSummaryPanel','coachPrivatePanel','coachPrivateReminderPanel'].forEach(id=>{const p=$(id);if(p)p.classList.add('coach-tab-panel')});root.querySelectorAll('[data-coach-target]').forEach(btn=>btn.addEventListener('click',()=>setCoachTab(btn.dataset.coachTarget)));const inbox=$('coachInboxButton');if(inbox)inbox.addEventListener('click',()=>{setCoachTab('coachInfoGroup');$('coachInboxDot')?.classList.add('hidden')});root.dataset.tabsReady='yes';setCoachTab(root.dataset.activeTab||'coachWorkGroup');}
+const COACH_TAB_GROUPS={coachWorkGroup:['coachSchedulePanel','coachProgressPanel','coachSummaryPanel'],coachPrivateGroup:['coachPrivatePanel']};
+function setCoachTab(id){const root=$('coachView'),visible=COACH_TAB_GROUPS[id]||[id];root.querySelectorAll('[data-coach-target]').forEach(b=>b.classList.toggle('active',b.dataset.coachTarget===id));root.querySelectorAll('.coach-tab-panel').forEach(p=>p.classList.toggle('active',visible.includes(p.id)));root.dataset.activeTab=id;window.scrollTo({top:0,behavior:'smooth'});}
+function initCoachNotificationCenter(){
+ const root=$('coachView');if($('coachNotificationDrawer'))return;
+ const drawer=document.createElement('div');drawer.id='coachNotificationDrawer';drawer.className='coach-notification-backdrop hidden';
+ drawer.innerHTML='<section class="coach-notification-sheet" role="dialog" aria-modal="true" aria-labelledby="coachNotificationTitle"><header class="coach-notification-head"><div><h2 id="coachNotificationTitle">Thông báo & lời dặn HLV</h2><p class="muted small">Lịch dạy nhóm, lịch kèm riêng và tin nhắn từ Admin.</p></div><button type="button" id="closeCoachNotifications" class="secondary" aria-label="Đóng thông báo">✕</button></header><div class="coach-notification-content"><section class="coach-notification-section"><h3>🏸 Lịch dạy nhóm sắp tới</h3><div id="groupReminderDashboard"><p class="muted small">Đang tổng hợp lịch dạy...</p></div></section><section class="coach-notification-section" id="privateReminderMount"></section><section class="coach-notification-section" id="coachMessageMount"></section></div></section>';
+ root.appendChild(drawer);
+ const privatePanel=$('coachPrivateReminderPanel');
+ if(privatePanel){privatePanel.classList.remove('coach-tab-panel','active');$('privateReminderMount').appendChild(privatePanel);}
+ const messagePanel=$('coachMessagePanel');
+ if(messagePanel){messagePanel.classList.remove('coach-tab-panel','active');$('coachMessageMount').appendChild(messagePanel);}
+ const bell=$('coachInboxButton'),close=$('closeCoachNotifications');
+ const closeDrawer=()=>drawer.classList.add('hidden');
+ bell?.addEventListener('click',()=>{drawer.classList.remove('hidden');renderGroupNotificationReminders();});
+ close?.addEventListener('click',closeDrawer);
+ drawer.addEventListener('click',e=>{if(e.target===drawer)closeDrawer()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+ $('refreshPrivateReminders')?.addEventListener('click',()=>privateScheduleReminderMarkup(privateLessonsCache));
+}
+function updateCoachNotificationCount(){
+ const message=($('coachAdminMessageText')?.textContent||'').trim();
+ const hasMessage=message&&!message.includes('chưa có thông báo')&&!message.includes('Chưa có lời nhắn');
+ const groupCount=document.querySelectorAll('#groupReminderDashboard .coach-group-reminder-item').length;
+ const privateCount=document.querySelectorAll('#privateReminderDashboard .private-reminder-item').length;
+ const count=(hasMessage?1:0)+groupCount+privateCount;
+ const badge=$('coachInboxCount');if(badge){badge.textContent=count>99?'99+':String(count);badge.classList.toggle('hidden',count===0)}
+}
+function renderGroupNotificationReminders(){
+ const host=$('groupReminderDashboard');if(!host)return;
+ const today=new Date(),start=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const end=new Date(start);end.setDate(end.getDate()+14);
+ const months=[start.getFullYear()+'-'+String(start.getMonth()+1).padStart(2,'0'),end.getFullYear()+'-'+String(end.getMonth()+1).padStart(2,'0')];
+ const rows=[];
+ (coachClassesCache||[]).filter(c=>c&&c.status!=='completed'&&c.active!==false).forEach(c=>{
+  months.forEach(month=>datesFor(c,month).forEach(date=>{
+   if(date>=iso(start)&&date<=iso(end))rows.push({date,cls:c});
+  }));
+ });
+ const unique=[...new Map(rows.map(x=>[x.cls.id+'|'+x.date,x])).values()].sort((a,b)=>a.date.localeCompare(b.date));
+ const groups=new Map();unique.forEach(x=>{if(!groups.has(x.date))groups.set(x.date,[]);groups.get(x.date).push(x)});
+ host.innerHTML=unique.length?[...groups.entries()].map(([date,list])=>'<div class="coach-group-reminder-day"><h4>'+fmtDate(date)+'</h4>'+list.map(x=>'<article class="coach-group-reminder-item"><strong>'+escapeMessageHtml(x.cls.title||'Lớp nhóm')+'</strong><span>'+escapeMessageHtml(venueForDate(x.cls,date))+' · '+escapeMessageHtml(classTime(x.cls))+'</span></article>').join('')+'</div>').join(''):'<div class="private-reminder-empty"><strong>Chưa có lịch dạy nhóm trong 14 ngày tới</strong><p>Các lớp được Admin phân công sẽ tự xuất hiện tại đây.</p></div>';
+ updateCoachNotificationCount();
+}
+function initCoachTabs(){const root=$('coachView');if(root.dataset.tabsReady==='yes')return;['coachSchedulePanel','coachProgressPanel','coachSummaryPanel','coachPrivatePanel'].forEach(id=>{const p=$(id);if(p)p.classList.add('coach-tab-panel')});root.querySelectorAll('[data-coach-target]').forEach(btn=>btn.addEventListener('click',()=>setCoachTab(btn.dataset.coachTarget)));initCoachNotificationCenter();root.dataset.tabsReady='yes';setCoachTab(root.dataset.activeTab||'coachWorkGroup');}
 
 const COACH_PAY_RATES={'Thầy Hiếu':300000,'Thầy Hùng':250000,'Thầy Bách':200000,'Thầy Nghĩa':200000,'Thầy Lâm':350000};
 const COACH_TITLES={'Thầy Hiếu':'HLV','Thầy Hùng':'HLV','Thầy Bách':'HLV','Thầy Nghĩa':'HLV','Thầy Lâm':'HLV Trưởng'};
@@ -1385,7 +1452,7 @@ async function loadCoachAdminMessage(){
  const message=(data?.message||'').trim();
  $('coachAdminMessageText').textContent=message||'Hiện tại Admin chưa có thông báo dành riêng cho bạn.';
  $('coachAdminMessageMeta').textContent=data?.updated_at?'Cập nhật lần cuối: '+new Date(data.updated_at).toLocaleString('vi-VN'):'';
- const dot=$('coachInboxDot');if(dot)dot.classList.toggle('hidden',!message);const navDot=$('coachNavMessageDot');if(navDot)navDot.classList.toggle('hidden',!message);
+ updateCoachNotificationCount();
 }
 async function loadAdminCoachMessages(){
  const host=$('adminCoachMessages');if(!host)return;
