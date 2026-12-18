@@ -30,6 +30,7 @@ function doGet(e) {
     else if (action === 'lookupByPhone') result = lookupByPhone_(p.phone);
     else if (action === 'latestByPhone') result = latestByPhone_(p.phone);
     else if (action === 'proofStatus') result = proofStatus_(p.code, p.phone);
+    else if (action === 'publicList') result = publicList_();
     else if (action === 'adminList') { requireAdmin_(p.key); result = adminList_(); }
     else result = {ok:false,message:'Yêu cầu không hợp lệ.'};
   } catch(err) { result = {ok:false,message:err.message}; }
@@ -285,7 +286,7 @@ function lookup_(code,phone) {
   return {ok:false,message:'Không tìm thấy hồ sơ phù hợp. Hãy kiểm tra lại mã đăng ký và số điện thoại.'};
 }
 
-function adminList_() {
+function publicList_() {\n  const sh=sheet_(),map=headerMap_(sh),rows=sh.getDataRange().getValues();\n  const athletes=rows.slice(1).map(row=>{\n    const r=readRecord_(row,map);\n    return {name:String(r.name||'').trim(),ageGroup:String(r.ageGroup||'').trim(),event:String(r.event||'').trim()};\n  }).filter(r=>r.name&&r.ageGroup&&r.event);\n  return {ok:true,athletes};\n}\n\nfunction adminList_() {
   const sh=sheet_(),map=headerMap_(sh),rows=sh.getDataRange().getValues();
   return {ok:true,headers:HEADERS,rows:rows.slice(1).map(row=>{
     const r=readRecord_(row,map);
