@@ -22,10 +22,26 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;pa
 .group-route{margin:18px 0;padding:18px;border:1px solid #f0dfb0;border-radius:16px;background:#fffaf0}.group-route label{display:block;margin-bottom:8px}.group-notice{display:none;margin-top:14px;padding:16px;border-radius:14px;background:#fff3e5;border:1px solid #f2d4b6;color:#663a18;font-size:13px}.zalo-panel{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;margin-top:20px;padding:20px;background:#fff;border:1px solid #e9e1d8;border-radius:18px}.zalo-visual{aspect-ratio:1;background:linear-gradient(145deg,#e9f4ff,#f8fbff);border:1px dashed #78a9d9;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;color:#1768b2}.zalo-visual i{font-size:42px}.zalo-visual b{font-size:12px;margin-top:8px}.zalo-visual small{font-size:9px;margin-top:5px;color:#55738f}.zalo-copy h2{color:#1768b2;font-size:18px;margin-bottom:5px}.zalo-copy p{font-size:12px;color:#667085;margin-bottom:12px}.zalo-link{display:inline-flex;padding:10px 15px;border-radius:25px;background:#1677d2;color:#fff;text-decoration:none;font-size:12px;font-weight:800}
 @media(max-width:680px){.zalo-panel{grid-template-columns:1fr}.zalo-visual{max-width:170px;margin:auto;width:100%}}
 @media(max-width:680px){header{align-items:flex-start;flex-direction:column}nav{gap:12px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.intro{padding:24px}}
+
+/* Navigation hierarchy: center-wide menu + tournament tools */
+header{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:10px max(4%,calc((100% - 1160px)/2)) 12px}
+header .brand{align-self:flex-start;font-size:12px}
+header .brand img{width:38px;height:38px}
+header .nav-stack{display:flex;flex-direction:column;gap:8px;width:100%;min-width:0}
+header nav.main-nav,header nav.event-nav{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap}
+header nav.main-nav{padding:0 0 8px;border-bottom:1px solid #e9eee8}
+header nav.event-nav{gap:7px}
+header nav.main-nav a{font-size:12px;font-weight:800;color:#344239;text-decoration:none;padding:5px 0}
+header nav.main-nav a:hover{color:#BD1010}
+header nav.event-nav a{font-size:11px;font-weight:800;text-decoration:none;color:#526056;background:#f1f5f0;border:1px solid #e5ebe4;border-radius:30px;padding:7px 13px;white-space:nowrap}
+header nav.event-nav a.active{background:#0b6b3a;color:#fff;border-color:#0b6b3a}
+header nav.event-nav a:hover{border-color:#0b6b3a;color:#0b6b3a}
+header nav.event-nav a.active:hover{color:#fff}
+@media(max-width:700px){header{gap:9px;padding:10px 16px}header .brand{font-size:11px}header nav.main-nav,header nav.event-nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding-bottom:8px;scrollbar-width:thin}header nav.event-nav{padding-bottom:3px}header nav.main-nav a{font-size:11px}header nav.event-nav a{font-size:10px;padding:7px 11px}}
 </style></head>
 <body>
 <div class="top">TRUNG TÂM CẦU LÔNG LINH ĐÀM • GIẢI CẦU LÔNG LINH ĐÀM MỞ RỘNG LẦN THỨ I – LINH DAM OPEN – 2027</div>
-<header><a class="brand" href="index.html"><img src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span>TRUNG TÂM CẦU LÔNG LINH ĐÀM</span></a><nav><a href="index.html">Trang chủ</a><a href="giai-dau-2027.html">Thông tin giải đấu</a><a href="dieu-le-2027.html">Điều lệ giải</a><a href="dang-ky.html">Đăng ký</a><a href="tra-cuu.html">Tra cứu hồ sơ</a></nav></header>
+<header class="site-header"><a class="brand" href="index.html"><img src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span>TRUNG TÂM CẦU LÔNG LINH ĐÀM</span></a><div class="nav-stack"><nav class="main-nav" aria-label="Điều hướng chính"><a href="index.html">Trang chủ</a><a href="index.html#khoahoc">Khóa học</a><a href="co-so.html">Hệ thống sân</a><a href="giai-dau-2027.html">Giải đấu 2027</a><a href="hlv.html">Cổng HLV</a></nav><nav class="event-nav" aria-label="Chức năng giải đấu"><a href="giai-dau-2027.html">Tổng quan</a><a href="dieu-le-2027.html">Điều lệ</a><a href="dang-ky.html" class="active" aria-current="page">Đăng ký</a><a href="tra-cuu.html">Tra cứu</a><a href="danh-sach-vdv.html">Danh sách VĐV</a></nav></div></header>
 <main class="wrap">
 <section class="intro"><span>OFFICIAL REGISTRATION</span><h1>ĐĂNG KÝ THAM GIA<br>BADMINTON 2027</h1><p>Giải cầu lông Linh Đàm Mở rộng lần thứ I – LINH DAM OPEN – 2027. Điền thông tin bên dưới để Ban tổ chức tiếp nhận nguyện vọng tham gia.</p><div class="info"><span><i class="fa-regular fa-calendar"></i>17/01/2027</span><span><i class="fa-solid fa-location-dot"></i>Sân cầu lông Đại Thanh</span></div></section>
 <section class="form-card"><div style="padding:13px 15px;margin-bottom:18px;border:1px solid #e8d99a;border-radius:12px;background:#fff9df;font-size:12px;color:#5b4a18">Trước khi đăng ký, vui lòng <a href="dieu-le-2027.html" style="color:#8f0909;font-weight:900">đọc Điều lệ Giải cầu lông Linh Đàm 2027</a> để kiểm tra nhóm tuổi, nội dung thi đấu, điều kiện tham gia và thể thức.</div><h2>Thông tin đăng ký</h2><p class="sub">Chọn nhóm tuổi, ngày sinh và nội dung thi đấu theo điều lệ. Mỗi vận động viên tạo một hồ sơ, có thể chọn tối đa 01 nội dung đơn và 01 nội dung đôi. Nếu chọn nội dung đôi, cần nhập họ tên và số điện thoại đồng đội; đồng đội cũng cần gửi hồ sơ riêng để BTC xác nhận ghép cặp. Lệ phí: 200.000đ/người (nội dung đơn) hoặc 400.000đ/cặp (nội dung đôi).</p>
