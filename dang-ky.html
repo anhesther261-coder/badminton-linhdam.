@@ -114,6 +114,15 @@ function updateGroupRoute(){
   document.getElementById('groupNotice').style.display=group?'block':'none';
   updateFee();
 }
+function updateTransferContent(){
+  const phoneValue=(document.getElementById('phone')?.value||'').trim().replace(/\\s+/g,' ');
+  const transfer=document.getElementById('transferContent');
+  if(transfer)transfer.textContent='LE PHI DANG KY GIAI '+(phoneValue||'[SO DIEN THOAI DANG KY]');
+}
+document.getElementById('phone')?.addEventListener('input',updateTransferContent);
+document.getElementById('phone')?.addEventListener('change',updateTransferContent);
+updateTransferContent();
+
 function updateFee(){
   const count=groupSize.value;
   const chosen=selectedEvents();
