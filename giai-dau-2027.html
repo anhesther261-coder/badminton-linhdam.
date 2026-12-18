@@ -110,10 +110,26 @@ body{background:radial-gradient(ellipse at 8% 18%,rgba(22,130,58,.10),transparen
 .format-warning i{margin-right:6px;color:#b18420}
 @media(max-width:760px){.round-item{grid-template-columns:36px 1fr;padding:12px}.round-no{width:34px;height:34px}}
 
+
+/* Navigation hierarchy: center-wide menu + tournament tools */
+header{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:10px max(4%,calc((100% - 1160px)/2)) 12px}
+header .brand{align-self:flex-start;font-size:12px}
+header .brand img{width:38px;height:38px}
+header .nav-stack{display:flex;flex-direction:column;gap:8px;width:100%;min-width:0}
+header nav.main-nav,header nav.event-nav{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap}
+header nav.main-nav{padding:0 0 8px;border-bottom:1px solid #e9eee8}
+header nav.event-nav{gap:7px}
+header nav.main-nav a{font-size:12px;font-weight:800;color:#344239;text-decoration:none;padding:5px 0}
+header nav.main-nav a:hover{color:#BD1010}
+header nav.event-nav a{font-size:11px;font-weight:800;text-decoration:none;color:#526056;background:#f1f5f0;border:1px solid #e5ebe4;border-radius:30px;padding:7px 13px;white-space:nowrap}
+header nav.event-nav a.active{background:#0b6b3a;color:#fff;border-color:#0b6b3a}
+header nav.event-nav a:hover{border-color:#0b6b3a;color:#0b6b3a}
+header nav.event-nav a.active:hover{color:#fff}
+@media(max-width:700px){header{gap:9px;padding:10px 16px}header .brand{font-size:11px}header nav.main-nav,header nav.event-nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding-bottom:8px;scrollbar-width:thin}header nav.event-nav{padding-bottom:3px}header nav.main-nav a{font-size:11px}header nav.event-nav a{font-size:10px;padding:7px 11px}}
 </style></head>
 <body>
 <div class="top">TRUNG TÂM CẦU LÔNG LINH ĐÀM • KẾT NỐI ĐAM MÊ – LAN TỎA TINH THẦN THỂ THAO</div>
-<header><a class="brand" href="index.html"><img src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span>TRUNG TÂM CẦU LÔNG LINH ĐÀM</span></a><nav><a href="index.html">Trang chủ</a><a href="giai-dau-2027.html">Giải đấu 2027</a><a href="dieu-le-2027.html">Điều lệ giải</a><a href="dang-ky.html">Đăng ký tham gia</a><a href="tra-cuu.html">Tra cứu đăng ký</a><a href="danh-sach-vdv.html">Danh sách VĐV</a><a href="index.html#khoahoc">Chương trình đào tạo</a></nav></header>
+<header class="site-header"><a class="brand" href="index.html"><img src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span>TRUNG TÂM CẦU LÔNG LINH ĐÀM</span></a><div class="nav-stack"><nav class="main-nav" aria-label="Điều hướng chính"><a href="index.html">Trang chủ</a><a href="index.html#khoahoc">Khóa học</a><a href="co-so.html">Hệ thống sân</a><a href="giai-dau-2027.html">Giải đấu 2027</a><a href="hlv.html">Cổng HLV</a></nav><nav class="event-nav" aria-label="Chức năng giải đấu"><a href="giai-dau-2027.html" class="active" aria-current="page">Tổng quan</a><a href="dieu-le-2027.html">Điều lệ</a><a href="dang-ky.html">Đăng ký</a><a href="tra-cuu.html">Tra cứu</a><a href="danh-sach-vdv.html">Danh sách VĐV</a></nav></div></header>
 <main class="wrap">
 <section class="hero"><span class="kicker">GIẢI ĐẤU CHÍNH THỨC • 17.01.2027</span><h1>GIẢI CẦU LÔNG<br><span>LINH ĐÀM MỞ RỘNG LẦN THỨ I</span><br>LINH DAM OPEN – 2027</h1><p>Sân chơi giao lưu và thi đấu dành cho cộng đồng yêu cầu lông, học viên, phụ huynh và các vận động viên phong trào. Cùng gặp gỡ, thi đấu văn minh và lan tỏa tinh thần thể thao.</p><div class="hero-bottom"><a class="btn gold" href="dang-ky.html"><i class="fa-solid fa-pen-to-square"></i> ĐĂNG KÝ THAM GIA</a><a class="btn outline" href="dieu-le-2027.html"><i class="fa-solid fa-file-lines"></i> XEM ĐIỀU LỆ</a></div></section>
 <section class="facts event-facts" aria-label="Thông tin giải đấu">
