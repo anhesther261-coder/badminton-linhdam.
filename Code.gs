@@ -333,9 +333,20 @@ function lookup_(code,phone) {
 
 function publicList_() {
   const sh=sheet_(),map=headerMap_(sh),rows=sh.getDataRange().getValues();
-  const athletes=rows.slice(1).map(row=>{
-    const r=readRecord_(row,map);
-    return {name:String(r.name||'').trim(),ageGroup:String(r.ageGroup||'').trim(),event:String(r.event||'').trim()};
+  const parsed=rows.slice(1).map(row=>readRecord_(row,map));
+  const countsByPhone={};
+  parsed.forEach(r=>{
+    const phone=normalizePhone_(r.phone);
+    if(phone) countsByPhone[phone]=(countsByPhone[phone]||0)+1;
+  });
+  const athletes=parsed.map(r=>{
+    const phone=normalizePhone_(r.phone);
+    return {
+      name:String(r.name||'').trim(),
+      ageGroup:String(r.ageGroup||'').trim(),
+      event:String(r.event||'').trim(),
+      phoneRegistrationCount:phone?(countsByPhone[phone]||1):1
+    };
   }).filter(r=>r.name&&r.ageGroup&&r.event);
   return {ok:true,athletes};
 }
