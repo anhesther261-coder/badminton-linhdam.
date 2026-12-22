@@ -22,24 +22,26 @@ header nav.event-nav a.active:hover{color:#fff}
 </style></head><body>
 <div class="top">TRUNG TÂM CẦU LÔNG LINH ĐÀM • LINH DAM OPEN 2027</div><header class="site-header"><a class="brand" href="index.html"><img src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span>TRUNG TÂM CẦU LÔNG LINH ĐÀM</span></a><div class="nav-stack"><nav class="main-nav" aria-label="Điều hướng chính"><a href="index.html">Trang chủ</a><a href="index.html#khoahoc">Khóa học</a><a href="co-so.html">Hệ thống sân</a><a href="giai-dau-2027.html">Giải đấu 2027</a><a href="hlv.html">Cổng HLV</a></nav><nav class="event-nav" aria-label="Chức năng giải đấu"><a href="giai-dau-2027.html">Tổng quan</a><a href="dieu-le-2027.html">Điều lệ</a><a href="dang-ky.html">Đăng ký</a><a href="tra-cuu.html" class="active" aria-current="page">Tra cứu</a><a href="danh-sach-vdv.html">Danh sách VĐV</a></nav></div></header>
 <main class="wrap"><section class="hero"><div class="eyebrow">ATHLETE PORTAL</div><h1>TRA CỨU HỒ SƠ<br>ĐĂNG KÝ THI ĐẤU</h1><p>Tra cứu tất cả hồ sơ đăng ký bằng số điện thoại vận động viên đã sử dụng khi gửi biểu mẫu.</p></section>
-<section class="card"><h2>Thông tin tra cứu</h2><p class="sub">Chỉ cần nhập số điện thoại liên hệ đã dùng khi đăng ký. Nếu số điện thoại có nhiều hồ sơ, hệ thống sẽ hiển thị tất cả.</p><form id="lookupForm"><div class="field"><label for="phone">Số điện thoại vận động viên</label><input id="phone" required inputmode="tel" autocomplete="tel" placeholder="Nhập số điện thoại đã đăng ký"></div><button type="submit">TRA CỨU HỒ SƠ</button></form><div id="message" class="msg" role="status"></div><div id="result"><hr style="border:0;border-top:1px solid #eee;margin:20px 0"><h2>Kết quả hồ sơ</h2><div id="records"></div><p class="sub" style="margin-top:16px">Ban tổ chức sẽ kiểm tra và xác nhận giao dịch. Bạn có thể theo dõi trạng thái từng hồ sơ tại đây.</p></div></section><section class="card" style="display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center"><div style="aspect-ratio:1;border-radius:14px;background:#eef6ff;border:1px dashed #78a9d9;display:grid;place-items:center;color:#1768b2;text-align:center;padding:10px"><b style="font-size:12px">ZALO<br>QR SẼ CẬP NHẬT</b></div><div><h2>Nhóm Zalo giải đấu</h2><p class="sub" style="margin:6px 0 10px">Nhắn Ban tổ chức để nhận link nhóm Zalo chính thức trong thời gian chờ cập nhật QR.</p><a href="https://zalo.me/0981473028" style="color:#1768b2;font-weight:800;font-size:12px" target="_blank" rel="noopener">Liên hệ Ban tổ chức qua Zalo</a></div></section><p class="foot">Nếu số điện thoại đã đăng ký không tìm thấy hồ sơ, vui lòng liên hệ Ban tổ chức.</p></main>
+<section class="card"><h2>Thông tin tra cứu</h2><p class="sub">Chỉ cần nhập số điện thoại liên hệ đã dùng khi đăng ký. Nếu số điện thoại có nhiều hồ sơ, hệ thống sẽ hiển thị tất cả.</p><form id="lookupForm"><div class="field"><label for="phone">Số điện thoại vận động viên</label><input id="phone" required inputmode="tel" autocomplete="tel" placeholder="Nhập số điện thoại đã đăng ký"></div><div class="field" style="margin-top:14px"><label for="code">Mã đăng ký (không bắt buộc)</label><input id="code" autocomplete="off" placeholder="Ví dụ: LDNV27-NM3181LE"><small style="color:#777;font-size:11px">Chỉ nhập mã nếu muốn tra cứu riêng một hồ sơ.</small></div><button type="submit">TRA CỨU HỒ SƠ</button></form><div id="message" class="msg" role="status"></div><div id="result"><hr style="border:0;border-top:1px solid #eee;margin:20px 0"><h2>Kết quả hồ sơ</h2><div id="records"></div><p class="sub" style="margin-top:16px">Ban tổ chức sẽ kiểm tra và xác nhận giao dịch. Bạn có thể theo dõi trạng thái từng hồ sơ tại đây.</p></div></section><section class="card" style="display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center"><div style="aspect-ratio:1;border-radius:14px;background:#eef6ff;border:1px dashed #78a9d9;display:grid;place-items:center;color:#1768b2;text-align:center;padding:10px"><b style="font-size:12px">ZALO<br>QR SẼ CẬP NHẬT</b></div><div><h2>Nhóm Zalo giải đấu</h2><p class="sub" style="margin:6px 0 10px">Nhắn Ban tổ chức để nhận link nhóm Zalo chính thức trong thời gian chờ cập nhật QR.</p><a href="https://zalo.me/0981473028" style="color:#1768b2;font-weight:800;font-size:12px" target="_blank" rel="noopener">Liên hệ Ban tổ chức qua Zalo</a></div></section><p class="foot">Nếu số điện thoại đã đăng ký không tìm thấy hồ sơ, vui lòng liên hệ Ban tổ chức.</p></main>
 <script>
 const API_URL='https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec';
 const form=document.getElementById('lookupForm'),msg=document.getElementById('message'),result=document.getElementById('result');
-const phoneInput=document.getElementById('phone');
+const phoneInput=document.getElementById('phone'),codeInput=document.getElementById('code');
 const initialPhone=new URLSearchParams(location.search).get('phone');
 if(initialPhone){phoneInput.value=initialPhone;setTimeout(()=>form.requestSubmit(),0);}
 form.addEventListener('submit',e=>{
   e.preventDefault();
   msg.textContent='Đang tìm hồ sơ…';
   result.style.display='none';
-  const phone=document.getElementById('phone').value.trim();
+  const phone=phoneInput.value.trim(),code=codeInput.value.trim().toUpperCase();
   const cb='ldnv'+Date.now();
   window[cb]=data=>{
     delete window[cb];
-    if(!data.ok){msg.textContent=data.message||'Không tìm thấy hồ sơ theo số điện thoại này.';return;}
+    if(!data||!data.ok){msg.textContent=(data&&data.message)||'Không tìm thấy hồ sơ. Vui lòng kiểm tra lại thông tin.';return;}
     msg.textContent='';
-    const records=Array.isArray(data.records)?data.records:[];
+    // Hỗ trợ cả phản hồi dạng records (nhiều hồ sơ) và record (một hồ sơ).
+    const records=Array.isArray(data.records)?data.records:(data.record?[data.record]:[]);
+    if(!records.length){msg.textContent='Hệ thống phản hồi thành công nhưng không có dữ liệu hồ sơ.';return;}
     const host=document.getElementById('records');
     host.replaceChildren();
     records.forEach((r,index)=>{
@@ -50,31 +52,23 @@ form.addEventListener('submit',e=>{
       heading.style.cssText='margin:0 0 10px;color:#BD1010;font-size:15px';
       heading.textContent='Hồ sơ '+(index+1)+' · '+(r.code||'');
       card.appendChild(heading);
-      const status=document.createElement('div');
-      status.style.marginBottom='12px';
-      const badge=document.createElement('span');
-      badge.className='status';
+      const status=document.createElement('div');status.style.marginBottom='12px';
+      const badge=document.createElement('span');badge.className='status';
       const paymentText=String(r.payment||'').trim().toLocaleLowerCase('vi');
-      const isPaid=paymentText.includes('đã thanh toán')||paymentText.includes('đã xác nhận')||paymentText.includes('đã đối soát')||paymentText==='đã thanh toán';
+      const isPaid=paymentText.includes('đã thanh toán')||paymentText.includes('đã xác nhận')||paymentText.includes('đã đối soát');
       badge.textContent=isPaid?'Đã thanh toán':'Lệ phí: BTC chưa đối soát, bạn chờ chút nha';
-      status.appendChild(badge);
-      card.appendChild(status);
-      const fields=[['Vận động viên',r.name],['Nội dung thi đấu',r.event],['Đồng đội',r.partner||'Không áp dụng'],['Nhóm tuổi / trình độ',r.level||'—'],['Câu lạc bộ',r.club||'Chưa cập nhật'],['Lệ phí',Number(r.fee||0).toLocaleString('vi-VN')+'đ'],['Trạng thái lệ phí',isPaid?'Đã thanh toán':'BTC chưa đối soát, bạn chờ chút nha'],['Ngày đăng ký',r.date?new Date(r.date).toLocaleString('vi-VN'):'']];
-      const grid=document.createElement('div');
-      grid.className='details';
-      fields.forEach(([label,value])=>{
-        const item=document.createElement('div');item.className='detail';
-        const small=document.createElement('small');small.textContent=label;
-        const strong=document.createElement('b');strong.textContent=value||'—';
-        item.append(small,strong);grid.appendChild(item);
-      });
-      card.appendChild(grid);
-      host.appendChild(card);
+      status.appendChild(badge);card.appendChild(status);
+      const fields=[['Vận động viên',r.name],['Nội dung thi đấu',r.event],['Đồng đội',r.partner||'Không áp dụng'],['Nhóm tuổi',r.ageGroup||r.level||'—'],['Câu lạc bộ',r.club||'Chưa cập nhật'],['Lệ phí',Number(r.fee||0).toLocaleString('vi-VN')+'đ'],['Trạng thái hồ sơ',r.status||'—'],['Trạng thái lệ phí',isPaid?'Đã thanh toán':'BTC chưa đối soát, bạn chờ chút nha'],['Ngày đăng ký',r.date?new Date(r.date).toLocaleString('vi-VN'):'']];
+      const grid=document.createElement('div');grid.className='details';
+      fields.forEach(([label,value])=>{const item=document.createElement('div');item.className='detail';const small=document.createElement('small');small.textContent=label;const strong=document.createElement('b');strong.textContent=value||'—';item.append(small,strong);grid.appendChild(item);});
+      card.appendChild(grid);host.appendChild(card);
     });
     result.style.display='block';
   };
+  const action=code?'lookup':'lookupByPhone';
+  const query=code?'action=lookup&code='+encodeURIComponent(code)+'&phone='+encodeURIComponent(phone):'action=lookupByPhone&phone='+encodeURIComponent(phone);
   const script=document.createElement('script');
-  script.src=API_URL+'?action=lookupByPhone&phone='+encodeURIComponent(phone)+'&callback='+cb;
+  script.src=API_URL+'?'+query+'&callback='+cb;
   script.onerror=()=>{delete window[cb];msg.textContent='Không kết nối được hệ thống. Vui lòng thử lại.';};
   document.body.appendChild(script);
 });
