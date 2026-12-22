@@ -220,11 +220,11 @@ function showRegistration(d){
   note.style.cssText='font-size:13px;line-height:1.75;margin-top:14px;color:#334155';
   note.textContent='Bạn đã đăng ký thành công và hồ sơ đã được ghi nhận. Ảnh minh chứng chuyển khoản sẽ được Ban tổ chức kiểm tra, đối soát trước khi xác nhận thanh toán. Vui lòng lưu lại mã đăng ký và số điện thoại để tra cứu hồ sơ. '+(d.emailSent?'Email tiếp nhận đã được gửi đến địa chỉ bạn cung cấp (hãy kiểm tra cả thư mục Spam/Quảng cáo nếu chưa thấy).':'Hệ thống chưa gửi được email tự động; vui lòng kiểm tra lại địa chỉ email hoặc liên hệ Ban tổ chức để được hỗ trợ.');
   const lookup=document.createElement('p');lookup.style.marginTop='18px';
-  const link=document.createElement('a');link.href='tra-cuu.html';link.textContent='TRA CỨU HỒ SƠ CỦA BẠN';
+  const link=document.createElement('a');const registeredPhone=document.getElementById('phone')?.value.trim()||'';link.href='tra-cuu.html'+(registeredPhone?'?phone='+encodeURIComponent(registeredPhone):'');link.textContent='XEM TẤT CẢ HỒ SƠ ĐĂNG KÝ CỦA BẠN';
   link.style.cssText='display:inline-block;padding:13px 20px;background:#BD1010;color:#fff;border-radius:9px;text-decoration:none;font-weight:900;text-align:center';
   lookup.appendChild(link);
   const reminder=document.createElement('p');reminder.style.cssText='font-size:11px;color:#64748b;margin-top:12px;line-height:1.6';
-  reminder.textContent='Khi tra cứu, nhập chính xác mã đăng ký và số điện thoại đã khai báo. Mỗi hồ sơ có một mã riêng.';
+  reminder.textContent='Nhấn nút bên trên để mở trang tra cứu. Số điện thoại đã đăng ký sẽ được điền sẵn và hệ thống tự hiển thị tất cả hồ sơ liên quan.';
   regResult.append(h,greeting,code,meta,note,lookup,reminder);
 }
 
