@@ -3,16 +3,16 @@
  * Web App: Execute as Me; access Anyone.
  */
 const SHEET_NAME = 'DangKy2027';
+const SPREADSHEET_ID_FALLBACK = '1NMa3vXGEbyWNqrv2cvXKp7zqqpLgudzuJbnXjh-xHH4';
 const HEADERS = ['MaDangKy','ThoiGian','HoVaTen','SoDienThoai','NoiDung','TrinhDo','DongDoi','DonVi','GhiChu','ThanhToan','TrangThai','GhiChuBTC','AnhMinhChung','Email','LePhi','EmailXacNhanLuc','EmailTiepNhanLuc','NgaySinh','NhomTuoi','SDTDongDoi','MaCapDoi','TrangThaiCapDoi'];
 const CODE_PREFIX = 'LDNV27-';
 const CODE_PATTERN = /^LDNV27-[A-Z0-9]{8}$/;
 
 function setup() {
-  const id = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
-  if (!id) throw new Error('Hãy đặt Script Property SPREADSHEET_ID trước khi chạy setup().');
+  const id = getSpreadsheetId_();
   const ss = SpreadsheetApp.openById(id);
-  let sh = ss.getSheetByName(SHEET_NAME);
-  if (!sh) sh = ss.insertSheet(SHEET_NAME);
+  const sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) throw new Error('Không tìm thấy tab "' + SHEET_NAME + '" trong Google Sheet cũ. Các tab hiện có: ' + ss.getSheets().map(s => s.getName()).join(', '));
   ensureHeaders_(sh);
   sh.setFrozenRows(1);
   sh.getRange(1,1,1,sh.getLastColumn()).setFontWeight('bold').setBackground('#BD1010').setFontColor('#FFFFFF');
@@ -315,7 +315,15 @@ function lookup_(code,phone) {
   return {ok:false,message:'Không tìm thấy hồ sơ phù hợp. Hãy kiểm tra lại mã đăng ký và số điện thoại.'};
 }
 
-function publicList_() {\n  const sh=sheet_(),map=headerMap_(sh),rows=sh.getDataRange().getValues();\n  const athletes=rows.slice(1).map(row=>{\n    const r=readRecord_(row,map);\n    return {name:String(r.name||'').trim(),ageGroup:String(r.ageGroup||'').trim(),event:String(r.event||'').trim()};\n  }).filter(r=>r.name&&r.ageGroup&&r.event);\n  return {ok:true,athletes};\n}\n\nfunction adminList_() {
+function publicList_() {
+  const sh=sheet_(),map=headerMap_(sh),rows=sh.getDataRange().getValues();
+  const athletes=rows.slice(1).map(row=>{
+    const r=readRecord_(row,map);
+    return {name:String(r.name||'').trim(),ageGroup:String(r.ageGroup||'').trim(),event:String(r.event||'').trim()};
+  }).filter(r=>r.name&&r.ageGroup&&r.event);
+  return {ok:true,athletes};
+}
+function adminList_() {
   const sh=sheet_(),map=headerMap_(sh),rows=sh.getDataRange().getValues();
   return {ok:true,headers:HEADERS,rows:rows.slice(1).map(row=>{
     const r=readRecord_(row,map);
@@ -390,9 +398,11 @@ function uploadProof_(p) {
   sh.getRange(rowNumber,col_(map,'AnhMinhChung')).setValue(file.getUrl());
   return {ok:true,action:'uploadProof',url:file.getUrl()};
 }
+function getSpreadsheetId_() {
+  return PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID') || SPREADSHEET_ID_FALLBACK;
+}
 function sheet_() {
-  const id=PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
-  if(!id) throw new Error('Chưa cấu hình SPREADSHEET_ID.');
+  const id=getSpreadsheetId_();
   const sh=SpreadsheetApp.openById(id).getSheetByName(SHEET_NAME);
   if(!sh) throw new Error('Chưa có sheet. Hãy chạy setup().');
   ensureHeaders_(sh);
