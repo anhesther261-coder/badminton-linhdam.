@@ -114,7 +114,7 @@ function register_(p) {
     if(doubles.length && (!partner||partnerPhone.length<9||partnerPhone.length>15)) throw new Error('Nội dung đôi cần có họ tên và số điện thoại đồng đội để BTC ghép cặp.');
     if(doubles.length && partnerPhone===phone) throw new Error('Số điện thoại đồng đội phải khác số điện thoại của bạn.');
     if(!doubles.length && (partner||partnerPhone)) throw new Error('Chỉ nhập thông tin đồng đội khi đăng ký nội dung đôi.');
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Vui lòng nhập email hợp lệ để nhận xác nhận đăng ký.');
+    // Email không còn bắt buộc; tra cứu hồ sơ thực hiện bằng số điện thoại.
     // Cho phép một số điện thoại đăng ký nhiều hồ sơ (ví dụ phụ huynh đăng ký cho nhiều VĐV).
     // Mỗi hồ sơ được nhận diện bằng mã đăng ký riêng.
     const existingRows=sh.getDataRange().getValues();
@@ -168,36 +168,39 @@ function register_(p) {
     writeRecord_(sh,map,rowNumber,record);
     SpreadsheetApp.flush();
     let receiptEmailSent=false, receiptEmailMessage='';
-    try {
-      const feeText=Number(fee||0).toLocaleString('vi-VN')+' VNĐ';
-      const subject='ĐÃ TIẾP NHẬN ĐĂNG KÝ | LINH ĐÀM MỞ RỘNG – LINHDAM OPEN 2027';
-      const lines=[
-        'Xin chào '+name+',',
-        '',
-        'Ban Tổ chức đã tiếp nhận hồ sơ đăng ký tham gia giải đấu của bạn thành công.',
-        '',
-        'THÔNG TIN ĐĂNG KÝ',
-        'Mã đăng ký: '+code,
-        'Vận động viên: '+name,
-        'Ngày sinh: '+birthDate,
-        'Nhóm tuổi: '+ageGroup,
-        'Nội dung thi đấu: '+event,
-        partner ? 'Đồng đội: '+partner+' (SĐT: '+partnerPhone+')' : '',
-        'Lệ phí dự kiến: '+feeText,
-        '',
-        'Ảnh minh chứng chuyển khoản đã được gửi kèm hồ sơ. Ban Tổ chức sẽ kiểm tra, đối soát giao dịch và cập nhật trạng thái thanh toán sau khi xác nhận.',
-        'Bạn vui lòng lưu lại mã đăng ký và số điện thoại đã sử dụng để tra cứu hồ sơ.',
-        '',
-        'Nếu cần hỗ trợ hoặc gặp vấn đề trong quá trình đăng ký, vui lòng liên hệ Ban Tổ chức: 0981 473 028.',
-        '',
-        'Trân trọng,',
-        'BAN TỔ CHỨC – LINH ĐÀM MỞ RỘNG – LINHDAM OPEN 2027'
-      ].filter(Boolean);
-      MailApp.sendEmail({to:email,subject:subject,body:lines.join('\n'),name:'Ban Tổ chức LINHDAM OPEN 2027'});
-      sh.getRange(rowNumber,col_(map,'EmailTiepNhanLuc')).setValue(new Date());
-      receiptEmailSent=true;
-    } catch(mailErr) {
-      receiptEmailMessage=' Hồ sơ đã được lưu nhưng email xác nhận tiếp nhận chưa gửi được: '+mailErr.message;
+    if(email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      try {
+        const feeText=Number(fee||0).toLocaleString('vi-VN')+' VNĐ';
+        const subject='ĐÃ TIẾP NHẬN ĐĂNG KÝ | LINH ĐÀM MỞ RỘNG – LINHDAM OPEN 2027';
+        const lines=[
+          'Xin chào '+name+',',
+          '',
+          'Ban Tổ chức đã tiếp nhận hồ sơ đăng ký tham gia giải đấu của bạn thành công.',
+          '',
+          'THÔNG TIN ĐĂNG KÝ',
+          'Mã đăng ký: '+code,
+          'Vận động viên: '+name,
+          'Ngày sinh: '+birthDate,
+          'Nhóm tuổi: '+ageGroup,
+          'Nội dung thi đấu: '+event,
+          partner ? 'Đồng đội: '+partner+' (SĐT: '+partnerPhone+')' : '',
+          'Lệ phí dự kiến: '+feeText,
+          '',
+          'Ảnh minh chứng chuyển khoản đã được gửi kèm hồ sơ. Ban Tổ chức sẽ kiểm tra, đối soát giao dịch và cập nhật trạng thái thanh toán sau khi xác nhận.',
+          'Bạn vui lòng lưu lại mã đăng ký và số điện thoại đã sử dụng để tra cứu hồ sơ.',
+          '',
+          'Nếu cần hỗ trợ hoặc gặp vấn đề trong quá trình đăng ký, vui lòng liên hệ Ban Tổ chức: 0981 473 028.',
+          '',
+          'Trân trọng,',
+          'BAN TỔ CHỨC – LINH ĐÀM MỞ RỘNG – LINHDAM OPEN 2027'
+        ].filter(Boolean);
+        MailApp.sendEmail({to:email,subject:subject,body:lines.join('\n'),name:'Ban Tổ chức LINHDAM OPEN 2027'});
+        sh.getRange(rowNumber,col_(map,'EmailTiepNhanLuc')).setValue(new Date());
+        receiptEmailSent=true;
+  
+      } catch(mailErr) {
+        receiptEmailMessage=' Hồ sơ đã được lưu nhưng email xác nhận tiếp nhận chưa gửi được: '+mailErr.message;
+      }
     }
     SpreadsheetApp.flush();
     const saved=readRecord_(sh.getRange(rowNumber,1,1,sh.getLastColumn()).getValues()[0],map);
