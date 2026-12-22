@@ -54,10 +54,12 @@ form.addEventListener('submit',e=>{
       status.style.marginBottom='12px';
       const badge=document.createElement('span');
       badge.className='status';
-      badge.textContent=(r.payment&&r.payment!=='Chờ đối soát'&&r.payment!=='Chưa đối soát')?r.payment:'Lệ phí: BTC chưa đối soát, bạn chờ chút nha';
+      const paymentText=String(r.payment||'').trim().toLocaleLowerCase('vi');
+      const isPaid=paymentText.includes('đã thanh toán')||paymentText.includes('đã xác nhận')||paymentText.includes('đã đối soát')||paymentText==='đã thanh toán';
+      badge.textContent=isPaid?'Đã thanh toán':'Lệ phí: BTC chưa đối soát, bạn chờ chút nha';
       status.appendChild(badge);
       card.appendChild(status);
-      const fields=[['Vận động viên',r.name],['Nội dung thi đấu',r.event],['Đồng đội',r.partner||'Không áp dụng'],['Nhóm tuổi / trình độ',r.level||'—'],['Câu lạc bộ',r.club||'Chưa cập nhật'],['Lệ phí',Number(r.fee||0).toLocaleString('vi-VN')+'đ'],['Lệ phí',((!r.payment||r.payment==='Chờ đối soát'||r.payment==='Chưa đối soát')?'BTC chưa đối soát, bạn chờ chút nha':r.payment)],['Ngày đăng ký',r.date?new Date(r.date).toLocaleString('vi-VN'):'']];
+      const fields=[['Vận động viên',r.name],['Nội dung thi đấu',r.event],['Đồng đội',r.partner||'Không áp dụng'],['Nhóm tuổi / trình độ',r.level||'—'],['Câu lạc bộ',r.club||'Chưa cập nhật'],['Lệ phí',Number(r.fee||0).toLocaleString('vi-VN')+'đ'],['Trạng thái lệ phí',isPaid?'Đã thanh toán':'BTC chưa đối soát, bạn chờ chút nha'],['Ngày đăng ký',r.date?new Date(r.date).toLocaleString('vi-VN'):'']];
       const grid=document.createElement('div');
       grid.className='details';
       fields.forEach(([label,value])=>{
