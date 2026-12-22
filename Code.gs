@@ -77,8 +77,21 @@ function readRecord_(row, map) {
 function writeRecord_(sh, map, rowNumber, record) {
   Object.keys(record).forEach(name => {
     const c=col_(map,name);
-    sh.getRange(rowNumber,c).setValue(record[name]);
+    const cell=sh.getRange(rowNumber,c);
+    if(name==='SoDienThoai'||name==='SDTDongDoi') {
+      cell.setNumberFormat('@');
+      cell.setValue(normalizePhone_(record[name]));
+    } else {
+      cell.setValue(record[name]);
+    }
   });
+}
+function normalizePhone_(value) {
+  let digits=String(value==null?'':value).replace(/\D/g,'');
+  // Google Sheets có thể tự bỏ số 0 đầu khi lưu số điện thoại dưới dạng số.
+  if(digits.length===9) digits='0'+digits;
+  else if(digits.length===11&&digits.startsWith('84')) digits='0'+digits.slice(2);
+  return digits;
 }
 function formatDate_(value) {
   return value instanceof Date ? value.toISOString() : value;
@@ -94,7 +107,7 @@ function register_(p) {
   let proofFile=null;
   try {
     const sh=sheet_(), map=headerMap_(sh);
-    const phone=String(p.So_dien_thoai||'').replace(/[^0-9+]/g,'');
+    const phone=normalizePhone_(p.So_dien_thoai);
     const name=String(p.Ho_va_ten||'').trim();
     const events=String(p.Noi_dung_thi_dau||'').split(' + ').map(x=>x.trim()).filter(Boolean);
     const event=events.join(' + ');
@@ -102,7 +115,7 @@ function register_(p) {
     const birthDate=String(p.Ngay_sinh||'').trim();
     const ageGroup=String(p.Nhom_tuoi||'').trim();
     const partner=String(p.Dong_doi||'').trim();
-    const partnerPhone=String(p.SDT_dong_doi||'').replace(/[^0-9+]/g,'');
+    const partnerPhone=normalizePhone_(p.SDT_dong_doi);
     const singles=events.filter(x=>x.startsWith('Đơn'));
     const doubles=events.filter(x=>x.startsWith('Đôi'));
     if(!name||phone.length<9||phone.length>15||!events.length) throw new Error('Vui lòng kiểm tra họ tên, số điện thoại và nội dung thi đấu.');
@@ -138,8 +151,8 @@ function register_(p) {
       for(let i=1;i<existingRows.length;i++){
         const old=readRecord_(existingRows[i],map);
         const oldEvents=String(old.event||'').split(' + ').map(x=>x.trim());
-        const reciprocal=String(old.phone||'').replace(/[^0-9+]/g,'')===partnerPhone &&
-          String(old.partnerPhone||'').replace(/[^0-9+]/g,'')===phone &&
+        const reciprocal=normalizePhone_(old.phone)===partnerPhone &&
+          normalizePhone_(old.partnerPhone)===phone &&
           normalizeDuplicateText_(old.name)===normalizeDuplicateText_(partner) &&
           normalizeDuplicateText_(old.partner)===normalizeDuplicateText_(name) &&
           oldEvents.includes(wantedEvent) && old.ageGroup===ageGroup;
@@ -253,25 +266,25 @@ function migrateLegacyRegistrationCodes_(sh) {
   } finally { lock.releaseLock(); }
 }
 function lookupByPhone_(phone) {
-  phone=String(phone||'').replace(/[^0-9+]/g,'');
+  phone=normalizePhone_(phone);
   if(!phone) throw new Error('Vui lòng nhập số điện thoại đã đăng ký.');
   const sh=sheet_(),map=headerMap_(sh),rows=sh.getDataRange().getValues(),records=[];
   for(let i=rows.length-1;i>=1;i--) {
     const r=readRecord_(rows[i],map);
-    if(String(r.phone||'').replace(/[^0-9+]/g,'')===phone)
+    if(normalizePhone_(r.phone)===phone)
       records.push({code:r.code,date:formatDate_(r.date),name:r.name,event:r.event,level:r.level,partner:r.partner,partnerPhone:r.partnerPhone,club:r.club,payment:r.payment,status:r.status,note:r.note,fee:r.fee,birthDate:r.birthDate,ageGroup:r.ageGroup,pairCode:r.pairCode,pairStatus:r.pairStatus});
   }
   return records.length?{ok:true,records}: {ok:false,message:'Không tìm thấy hồ sơ theo số điện thoại này. Vui lòng kiểm tra lại hoặc liên hệ Ban tổ chức.'};
 }
 function verifyRegistration_(phone,name,event,partner,since) {
-  phone=String(phone||'').replace(/[^0-9+]/g,'');
+  phone=normalizePhone_(phone);
   const n=normalizeDuplicateText_(name),e=normalizeDuplicateText_(event),p=normalizeDuplicateText_(partner);
   const submittedAt=Number(since||0);
   if(!phone||!n||!e) return {ok:false,message:'Thiếu thông tin để kiểm tra hồ sơ.'};
   const sh=sheet_(),map=headerMap_(sh),rows=sh.getDataRange().getValues();
   for(let i=rows.length-1;i>=1;i--) {
     const r=readRecord_(rows[i],map);
-    if(String(r.phone||'').replace(/[^0-9+]/g,'')!==phone||
+    if(normalizePhone_(r.phone)!==phone||
        normalizeDuplicateText_(r.name)!==n||
        normalizeDuplicateText_(r.event)!==e||
        normalizeDuplicateText_(r.partner)!==p) continue;
@@ -286,33 +299,33 @@ function normalizeDuplicateText_(value) {
   return String(value||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/\s+/g,' ');
 }
 function latestByPhone_(phone) {
-  phone=String(phone||'').replace(/[^0-9+]/g,'');
+  phone=normalizePhone_(phone);
   if(!phone) throw new Error('Thiếu số điện thoại.');
   const sh=sheet_(),map=headerMap_(sh),rows=sh.getDataRange().getValues();
   for(let i=rows.length-1;i>=1;i--) {
     const r=readRecord_(rows[i],map);
-    if(String(r.phone||'').replace(/[^0-9+]/g,'')===phone)
+    if(normalizePhone_(r.phone)===phone)
       return {ok:true,code:r.code,name:r.name,event:r.event,partner:r.partner,date:formatDate_(r.date),fee:r.fee,status:r.status,payment:r.payment};
   }
   return {ok:false,message:'Chưa tìm thấy hồ sơ vừa gửi.'};
 }
 function proofStatus_(code,phone) {
   const sh=sheet_(),map=headerMap_(sh),rows=sh.getDataRange().getValues();
-  code=String(code||'').trim().toUpperCase(); phone=String(phone||'').replace(/[^0-9+]/g,'');
+  code=String(code||'').trim().toUpperCase(); phone=normalizePhone_(phone);
   for(let i=1;i<rows.length;i++) {
     const r=readRecord_(rows[i],map);
-    if(String(r.code||'').toUpperCase()===code&&String(r.phone||'').replace(/[^0-9+]/g,'')===phone)
+    if(String(r.code||'').toUpperCase()===code&&normalizePhone_(r.phone)===phone)
       return {ok:!!r.proofUrl,action:'uploadProof',url:r.proofUrl||'',message:r.proofUrl?'Đã nhận ảnh thanh toán.':'Chưa tìm thấy ảnh thanh toán.'};
   }
   return {ok:false,action:'uploadProof',message:'Không tìm thấy hồ sơ phù hợp.'};
 }
 function lookup_(code,phone) {
-  code=String(code||'').trim().toUpperCase(); phone=String(phone||'').replace(/[^0-9+]/g,'');
+  code=String(code||'').trim().toUpperCase(); phone=normalizePhone_(phone);
   if(!code||!phone) throw new Error('Cần nhập mã đăng ký và số điện thoại.');
   const sh=sheet_(),map=headerMap_(sh),rows=sh.getDataRange().getValues();
   for(let i=1;i<rows.length;i++) {
     const r=readRecord_(rows[i],map);
-    if(String(r.code||'').toUpperCase()===code&&String(r.phone||'').replace(/[^0-9+]/g,'')===phone)
+    if(String(r.code||'').toUpperCase()===code&&normalizePhone_(r.phone)===phone)
       return {ok:true,record:{code:r.code,date:formatDate_(r.date),name:r.name,event:r.event,level:r.level,partner:r.partner,partnerPhone:r.partnerPhone,club:r.club,payment:r.payment,status:r.status,note:r.note,fee:r.fee,birthDate:r.birthDate,ageGroup:r.ageGroup,pairCode:r.pairCode,pairStatus:r.pairStatus}};
   }
   return {ok:false,message:'Không tìm thấy hồ sơ phù hợp. Hãy kiểm tra lại mã đăng ký và số điện thoại.'};
@@ -379,13 +392,13 @@ function ensureHeaders_(sh) {
   });
 }
 function uploadProof_(p) {
-  const code=String(p.code||'').trim().toUpperCase(),phone=String(p.phone||'').replace(/[^0-9+]/g,''),data=String(p.fileData||'');
+  const code=String(p.code||'').trim().toUpperCase(),phone=normalizePhone_(p.phone),data=String(p.fileData||'');
   if(!code||!phone||!data) throw new Error('Thiếu mã đăng ký, số điện thoại hoặc ảnh thanh toán.');
   const sh=sheet_(),map=headerMap_(sh),rows=sh.getDataRange().getValues();
   let rowNumber=0;
   for(let i=1;i<rows.length;i++) {
     const r=readRecord_(rows[i],map);
-    if(String(r.code||'').toUpperCase()===code&&String(r.phone||'').replace(/[^0-9+]/g,'')===phone) {rowNumber=i+1;break;}
+    if(String(r.code||'').toUpperCase()===code&&normalizePhone_(r.phone)===phone) {rowNumber=i+1;break;}
   }
   if(!rowNumber) throw new Error('Không tìm thấy hồ sơ phù hợp để gắn ảnh thanh toán.');
   const m=data.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
