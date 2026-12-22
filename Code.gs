@@ -131,7 +131,7 @@ function register_(p) {
     const code=nextRegistrationCode_(sh,map);
     const ext=m[1]==='image/png'?'png':(m[1]==='image/webp'?'webp':'jpg');
     proofFile=folder.createFile(Utilities.newBlob(bytes,m[1],code+'-'+Date.now()+'.'+ext));
-    const fee=events.length*200000;
+    const fee=events.reduce((sum,item)=>sum+(item.startsWith('Đôi')?400000:200000),0);
     let pairCode='',pairStatus=doubles.length?'Chờ đồng đội đăng ký':'Không tham gia nội dung đôi';
     if(doubles.length){
       const wantedEvent=doubles[0];
@@ -193,7 +193,7 @@ function register_(p) {
         'Trân trọng,',
         'BAN TỔ CHỨC – LINH ĐÀM MỞ RỘNG – LINHDAM OPEN 2027'
       ].filter(Boolean);
-      MailApp.sendEmail({to:email,subject:subject,body:lines.join('\\n'),name:'Ban Tổ chức LINHDAM OPEN 2027'});
+      MailApp.sendEmail({to:email,subject:subject,body:lines.join('\n'),name:'Ban Tổ chức LINHDAM OPEN 2027'});
       sh.getRange(rowNumber,col_(map,'EmailTiepNhanLuc')).setValue(new Date());
       receiptEmailSent=true;
     } catch(mailErr) {
