@@ -26,6 +26,9 @@ header nav.event-nav a.active:hover{color:#fff}
 <script>
 const API_URL='https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec';
 const form=document.getElementById('lookupForm'),msg=document.getElementById('message'),result=document.getElementById('result');
+const phoneInput=document.getElementById('phone');
+const initialPhone=new URLSearchParams(location.search).get('phone');
+if(initialPhone){phoneInput.value=initialPhone;setTimeout(()=>form.requestSubmit(),0);}
 form.addEventListener('submit',e=>{
   e.preventDefault();
   msg.textContent='Đang tìm hồ sơ…';
@@ -51,10 +54,10 @@ form.addEventListener('submit',e=>{
       status.style.marginBottom='12px';
       const badge=document.createElement('span');
       badge.className='status';
-      badge.textContent=r.status||'Đã tiếp nhận';
+      badge.textContent=(r.payment&&r.payment!=='Chờ đối soát'&&r.payment!=='Chưa đối soát')?r.payment:'Lệ phí: BTC chưa đối soát, bạn chờ chút nha';
       status.appendChild(badge);
       card.appendChild(status);
-      const fields=[['Vận động viên',r.name],['Nội dung thi đấu',r.event],['Đồng đội',r.partner||'Không áp dụng'],['Nhóm tuổi / trình độ',r.level||'—'],['Câu lạc bộ',r.club||'Chưa cập nhật'],['Lệ phí',Number(r.fee||0).toLocaleString('vi-VN')+'đ'],['Thanh toán',r.payment||'Chờ đối soát'],['Ngày đăng ký',r.date?new Date(r.date).toLocaleString('vi-VN'):'']];
+      const fields=[['Vận động viên',r.name],['Nội dung thi đấu',r.event],['Đồng đội',r.partner||'Không áp dụng'],['Nhóm tuổi / trình độ',r.level||'—'],['Câu lạc bộ',r.club||'Chưa cập nhật'],['Lệ phí',Number(r.fee||0).toLocaleString('vi-VN')+'đ'],['Lệ phí',((!r.payment||r.payment==='Chờ đối soát'||r.payment==='Chưa đối soát')?'BTC chưa đối soát, bạn chờ chút nha':r.payment)],['Ngày đăng ký',r.date?new Date(r.date).toLocaleString('vi-VN'):'']];
       const grid=document.createElement('div');
       grid.className='details';
       fields.forEach(([label,value])=>{
