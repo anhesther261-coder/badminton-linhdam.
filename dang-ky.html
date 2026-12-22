@@ -60,7 +60,7 @@ header nav.event-nav a.active:hover{color:#fff}
 <div class="field"><label for="ageGroup">Nhóm tuổi thi đấu <em>*</em></label><select id="ageGroup" required><option value="">-- Chọn nhóm tuổi --</option><option value="U14">U14 – Dưới 14 tuổi</option><option value="U16">U16 – Dưới 16 tuổi</option><option value="U19">U19 – Dưới 19 tuổi</option></select></div>
 <div class="field full"><label>Nội dung đăng ký <em>*</em></label><div id="eventChoices" class="event-choices"></div><input id="event" name="Noi_dung_thi_dau" type="hidden"><span class="hint">Có thể chọn 01 nội dung đơn và 01 nội dung đôi. Đơn: 200.000đ/người; đôi: 400.000đ/người. Đăng ký cả hai nội dung: 600.000đ/người.</span></div>
 <div class="field"><label for="feePreview">Tổng lệ phí dự kiến</label><input id="feePreview" value="Chọn nội dung thi đấu" readonly><input type="hidden" name="Le_phi_du_kien" id="feeAmount" value="0"></div>
-<div class="field" id="partnerField" style="display:none"><label for="partner">Họ tên đồng đội <em>*</em></label><input id="partner" name="Dong_doi" placeholder="Nhập họ tên đồng đội"><label for="partnerPhone">Số điện thoại đồng đội</label><input id="partnerPhone" name="SDT_dong_doi" type="tel" placeholder="Số điện thoại để BTC đối chiếu"></div>
+<div class="field" id="partnerField" style="display:none"><label for="partner">Họ tên đồng đội <em>*</em></label><input id="partner" name="Dong_doi" placeholder="Nhập họ tên đồng đội"><label for="partnerBirthDate">Ngày sinh đồng đội <em>*</em></label><input id="partnerBirthDate" name="Ngay_sinh_dong_doi" type="date" max="2027-01-17"><span class="hint">BTC cần ngày sinh của cả hai vận động viên để kiểm tra điều kiện nhóm tuổi thi đấu đôi.</span><label for="partnerPhone">Số điện thoại đồng đội <em>*</em></label><input id="partnerPhone" name="SDT_dong_doi" type="tel" placeholder="Số điện thoại để BTC đối chiếu"></div>
 <div class="field"><label for="club">Đơn vị / câu lạc bộ</label><input id="club" name="Don_vi_cau_lac_bo" placeholder="Tên CLB hoặc đơn vị (nếu có)"></div>
 <div class="field full"><label for="note">Thông tin bổ sung</label><textarea id="note" name="Ghi_chu" placeholder="Ghi chú hoặc câu hỏi gửi Ban tổ chức..."></textarea></div>
 </div>
@@ -147,6 +147,7 @@ function updateFee(){
   const partnerInput=document.getElementById('partner');
   partnerField.style.display=hasDoubles?'flex':'none';
   partnerInput.required=hasDoubles;
+  document.getElementById('partnerBirthDate').required=hasDoubles;
   document.getElementById('partnerPhone').required=hasDoubles;
   ageGroupHidden.value=ageGroupSelect.value;
   eventSelect.value=chosen.join(' + ');
@@ -244,8 +245,9 @@ regForm.addEventListener('submit',e=>{
     alert('Vui lòng chọn số lượng vận động viên. Với nhóm từ 03 người, hãy liên hệ Ban tổ chức qua Zalo.');
     return;
   }
-  if(chosenEvents.some(v=>v.startsWith('Đôi')) && (!document.getElementById('partner').value.trim() || !document.getElementById('partnerPhone').value.trim())){
-    alert('Vui lòng nhập cả họ tên và số điện thoại đồng đội để Ban tổ chức xác nhận cặp đôi.');document.getElementById('partner').focus();return;
+  if(isDoubles && (!document.getElementById('partner').value.trim() || !document.getElementById('partnerBirthDate').value || !document.getElementById('partnerPhone').value.trim())){
+    alert('Vui lòng nhập đầy đủ họ tên, ngày sinh và số điện thoại đồng đội để Ban tổ chức kiểm tra điều kiện thi đấu đôi.');
+    if(!document.getElementById('partner').value.trim())document.getElementById('partner').focus();else if(!document.getElementById('partnerBirthDate').value)document.getElementById('partnerBirthDate').focus();else document.getElementById('partnerPhone').focus();return;
   }
   if(!chosenEvents.length){
     alert('Vui lòng chọn ít nhất một nội dung thi đấu.');
@@ -274,7 +276,7 @@ regForm.addEventListener('submit',e=>{
     const noteField=document.getElementById('note');
     const originalNote=noteField.dataset.originalNote??noteField.value;
     noteField.dataset.originalNote=originalNote;
-    noteField.value='Nhóm tuổi: '+ageGroupSelect.value+'; Ngày sinh: '+birthDateInput.value+'; Các nội dung đăng ký: '+selectedEvents().join(', ')+'; Lệ phí dự kiến: '+feeAmount.value+'đ. '+originalNote;
+    noteField.value='Nhóm tuổi: '+ageGroupSelect.value+'; Ngày sinh: '+birthDateInput.value+'; Các nội dung đăng ký: '+selectedEvents().join(', ')+'; '+(isDoubles?'Đồng đội: '+document.getElementById('partner').value+'; Ngày sinh đồng đội: '+document.getElementById('partnerBirthDate').value+'; SĐT đồng đội: '+document.getElementById('partnerPhone').value+'; ':'')+'Lệ phí dự kiến: '+feeAmount.value+'đ. '+originalNote;
     regResult.style.display='none';
     HTMLFormElement.prototype.submit.call(regForm);
     if(responseTimer)clearTimeout(responseTimer);
