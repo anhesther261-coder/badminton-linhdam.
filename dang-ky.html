@@ -230,6 +230,31 @@ function showRegistration(d){
 regForm.addEventListener('submit',async e=>{
   e.preventDefault();
   if(!regForm.reportValidity())return;
+  const chosenEvents=selectedEvents();
+  if(!chosenEvents.length){alert('Vui lòng chọn ít nhất một nội dung thi đấu.');eventChoices.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  const isDoubles=chosenEvents.some(v=>v.startsWith('Đôi'));
+  const partnerInput=document.getElementById('partner');
+  const partnerBirthInput=document.getElementById('partnerBirthDate');
+  const partnerPhoneInput=document.getElementById('partnerPhone');
+  if(isDoubles && (!partnerInput.value.trim() || !partnerBirthInput.value || !partnerPhoneInput.value.trim())){
+    alert('Vui lòng nhập đầy đủ họ tên, ngày sinh và số điện thoại đồng đội để Ban tổ chức kiểm tra.');
+    (!partnerInput.value.trim()?partnerInput:(!partnerBirthInput.value?partnerBirthInput:partnerPhoneInput)).focus();return;
+  }
+  const age=document.getElementById('ageGroup').value;
+  const birthDate=birthDateInput.value;
+  const year=birthDate?Number(birthDate.slice(0,4)):0;
+  const yearValid={U14:year>=2013,U16:year>=2011&&year<=2014,U19:year>=2008&&year<=2011};
+  if(!age||!birthDate||!yearValid[age]){
+    alert('Ngày sinh chưa khớp với nhóm tuổi theo điều lệ: U14 từ năm 2013 trở đi; U16 từ năm 2011 đến 2014; U19 từ năm 2008 đến 2011. Vui lòng kiểm tra lại.');
+    birthDateInput.focus();return;
+  }
+  if(isDoubles){
+    const partnerYear=Number(partnerBirthInput.value.slice(0,4));
+    if(!partnerBirthInput.value||!yearValid[age]||!({U14:partnerYear>=2013,U16:partnerYear>=2011&&partnerYear<=2014,U19:partnerYear>=2008&&partnerYear<=2011})[age]){
+      alert('Ngày sinh đồng đội chưa khớp nhóm tuổi thi đấu. Vui lòng kiểm tra lại.');
+      partnerBirthInput.focus();return;
+    }
+  }
   const proofInput=document.getElementById('paymentProof');
   const proofFile=proofInput.files&&proofInput.files[0];
   if(!proofFile){alert('Vui lòng tải ảnh minh chứng chuyển khoản trước khi gửi đăng ký.');proofInput.focus();return;}
@@ -242,23 +267,6 @@ regForm.addEventListener('submit',async e=>{
   }catch(err){
     button.disabled=false;button.innerHTML='<i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ';
     alert(err.message||'Không thể xử lý ảnh minh chứng. Vui lòng thử lại.');return;
-  }
-  const count=groupSize.value;
-  const chosenEvents=selectedEvents();
-  const isDoubles=chosenEvents.some(v=>v.startsWith('Đôi'));
-  if(isDoubles && (!document.getElementById('partner').value.trim() || !document.getElementById('partnerBirthDate').value || !document.getElementById('partnerPhone').value.trim())){
-    alert('Vui lòng nhập đầy đủ họ tên, ngày sinh và số điện thoại đồng đội để Ban tổ chức kiểm tra.');
-    return;
-  }
-  const ageGroupSelect=document.getElementById('ageGroup');
-  const birthDateInput=document.getElementById('birthDate');
-  const age=ageGroupSelect.value;
-  const birthDate=birthDateInput.value;
-  const year=birthDate?Number(birthDate.slice(0,4)):0;
-  const yearValid={U14:year>=2013,U16:year>=2011&&year<=2014,U19:year>=2008&&year<=2011};
-  if(!age||!birthDate||!yearValid[age]){
-    alert('Ngày sinh chưa khớp với nhóm tuổi theo điều lệ: U14 từ năm 2013 trở đi; U16 từ năm 2011 đến 2014; U19 từ năm 2008 đến 2011. Vui lòng kiểm tra lại.');
-    birthDateInput.focus();return;
   }
   button.disabled=true;button.textContent='ĐANG GỬI HỒ SƠ…';
   registrationPending=true;registrationHandled=false;
