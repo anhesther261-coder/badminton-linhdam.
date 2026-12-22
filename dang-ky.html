@@ -126,7 +126,7 @@ function updateGroupRoute(){
   updateFee();
 }
 function updateTransferContent(){
-  const phoneValue=(document.getElementById('phone')?.value||'').trim().replace(/\\s+/g,' ');
+  const phoneValue=(document.getElementById('phone')?.value||'').trim().replace(/\s+/g,' ');
   const transfer=document.getElementById('transferContent');
   if(transfer)transfer.textContent='LE PHI DANG KY GIAI '+(phoneValue||'[SO DIEN THOAI DANG KY]');
 }
@@ -234,7 +234,7 @@ regForm.addEventListener('submit',async e=>{
   const proofInput=document.getElementById('paymentProof');
   const proofFile=proofInput.files&&proofInput.files[0];
   if(!proofFile){alert('Vui lòng tải ảnh minh chứng chuyển khoản trước khi gửi đăng ký.');proofInput.focus();return;}
-  if(!/^image\\/(jpeg|png|webp)$/.test(proofFile.type)){alert('Chỉ nhận ảnh JPG, PNG hoặc WEBP.');proofInput.focus();return;}
+  if(!/^image\/(jpeg|png|webp)$/.test(proofFile.type)){alert('Chỉ nhận ảnh JPG, PNG hoặc WEBP.');proofInput.focus();return;}
   const fileDataInput=document.getElementById('fileData');
   const button=regForm.querySelector('.submit');
   button.disabled=true;button.textContent='ĐANG XỬ LÝ ẢNH…';
