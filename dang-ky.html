@@ -65,10 +65,7 @@ header nav.event-nav a.active:hover{color:#fff}
 <div class="field full"><label for="note">Thông tin bổ sung</label><textarea id="note" name="Ghi_chu" placeholder="Ghi chú hoặc câu hỏi gửi Ban tổ chức..."></textarea></div>
 </div>
 <div class="field full" id="proofField" style="margin-top:18px;padding:18px;border:1px solid #ead9a6;border-radius:16px;background:#fffdf5">
-<label for="paymentProofFile">Ảnh minh chứng chuyển khoản <em>*</em></label>
-<p class="hint">Bắt buộc tải ảnh chụp giao dịch sau khi chuyển khoản. Chỉ nhận JPG, PNG hoặc WEBP, tối đa 4 MB. Ảnh minh chứng sẽ được lưu cùng hồ sơ đăng ký.</p>
-<input id="paymentProofFile" type="file" accept="image/jpeg,image/png,image/webp" required>
-<input type="hidden" name="fileData" id="registrationProofData">
+<p class="hint"><strong>Thanh toán lệ phí:</strong> Vận động viên vui lòng chuyển khoản theo mã QR do Ban tổ chức cung cấp bên dưới sau khi gửi thông tin đăng ký thành công. Ban tổ chức sẽ kiểm tra và xác nhận giao dịch. Sau khi đăng ký, bạn có thể theo dõi thông tin tại mục <strong>Tra cứu đăng ký</strong> và xem <strong>Danh sách vận động viên đăng ký</strong>.</p>
 </div>
 <label class="consent"><input type="checkbox" name="Xac_nhan_thong_tin" value="Đồng ý" required><span>Tôi xác nhận thông tin đã cung cấp là chính xác và đồng ý để Ban tổ chức liên hệ về việc đăng ký giải đấu.</span></label>
 <div id="individualSubmit"><button class="submit" type="submit"><i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ</button></div>
@@ -246,16 +243,11 @@ regForm.addEventListener('submit',e=>{
     return;
   }
   if(isDoubles && (!document.getElementById('partner').value.trim() || !document.getElementById('partnerBirthDate').value || !document.getElementById('partnerPhone').value.trim())){
-    alert('Vui lòng nhập đầy đủ họ tên, ngày sinh và số điện thoại đồng đội để Ban tổ chức kiểm tra điều kiện thi đấu đôi.');
-    if(!document.getElementById('partner').value.trim())document.getElementById('partner').focus();else if(!document.getElementById('partnerBirthDate').value)document.getElementById('partnerBirthDate').focus();else document.getElementById('partnerPhone').focus();return;
+    alert('Vui lòng nhập đầy đủ họ tên, ngày sinh và số điện thoại đồng đội để Ban tổ chức kiểm tra.');
+    return;
   }
-  if(!chosenEvents.length){
-    alert('Vui lòng chọn ít nhất một nội dung thi đấu.');
-    eventChoices.scrollIntoView({behavior:'smooth',block:'center'});return;
-  }
-  if(chosenEvents.filter(v=>v.startsWith('Đơn')).length>1||chosenEvents.filter(v=>v.startsWith('Đôi')).length>1){
-    alert('Mỗi vận động viên chỉ được chọn tối đa một nội dung đơn và một nội dung đôi.');return;
-  }
+  const ageGroupSelect=document.getElementById('ageGroup');
+  const birthDateInput=document.getElementById('birthDate');
   const age=ageGroupSelect.value;
   const birthDate=birthDateInput.value;
   const year=birthDate?Number(birthDate.slice(0,4)):0;
@@ -264,33 +256,23 @@ regForm.addEventListener('submit',e=>{
     alert('Ngày sinh chưa khớp với nhóm tuổi theo điều lệ: U14 từ năm 2013 trở đi; U16 từ năm 2011 đến 2014; U19 từ năm 2008 đến 2011. Vui lòng kiểm tra lại.');
     birthDateInput.focus();return;
   }
-  const file=document.getElementById('paymentProofFile').files[0];
-  if(!file){document.getElementById('paymentProofFile').focus();return;}
-  if(file.size>12*1024*1024){alert('Ảnh vượt quá 12 MB. Vui lòng chọn ảnh nhỏ hơn.');return;}
   const button=regForm.querySelector('.submit');
-  button.disabled=true;button.textContent='ĐANG XỬ LÝ…';
+  button.disabled=true;button.textContent='ĐANG GỬI…';
   registrationPending=true;registrationHandled=false;
-  setRegistrationProgress('Bước 1/2: Đang xử lý ảnh minh chứng','Hệ thống đang tối ưu dung lượng ảnh. Vui lòng giữ nguyên trang này và không bấm gửi thêm lần nữa.');
-  compressProofImage(file).then(dataUrl=>{
-    document.getElementById('registrationProofData').value=dataUrl;
-    const noteField=document.getElementById('note');
-    const originalNote=noteField.dataset.originalNote??noteField.value;
-    noteField.dataset.originalNote=originalNote;
-    noteField.value='Nhóm tuổi: '+ageGroupSelect.value+'; Ngày sinh: '+birthDateInput.value+'; Các nội dung đăng ký: '+selectedEvents().join(', ')+'; '+(isDoubles?'Đồng đội: '+document.getElementById('partner').value+'; Ngày sinh đồng đội: '+document.getElementById('partnerBirthDate').value+'; SĐT đồng đội: '+document.getElementById('partnerPhone').value+'; ':'')+'Lệ phí dự kiến: '+feeAmount.value+'đ. '+originalNote;
-    regResult.style.display='none';
-    HTMLFormElement.prototype.submit.call(regForm);
-    if(responseTimer)clearTimeout(responseTimer);
-    responseTimer=setTimeout(()=>{
-      if(!registrationPending||registrationHandled)return;
-      registrationPending=false;
-      regResult.style.display='block';
-      regResult.textContent='Hệ thống chưa trả phản hồi xác nhận. Để tránh tạo hồ sơ trùng, vui lòng chưa gửi lại biểu mẫu ngay. Hãy liên hệ Ban tổ chức và cung cấp số điện thoại đã đăng ký để được hỗ trợ.';
-      button.disabled=false;button.innerHTML='<i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ';
-    },25000);
-  }).catch(err=>{
-    registrationPending=false;button.disabled=false;button.innerHTML='<i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ';
-    regResult.textContent=err.message||'Không xử lý được ảnh. Vui lòng chọn lại ảnh minh chứng.';
-  });
+  const noteField=document.getElementById('note');
+  const originalNote=noteField.dataset.originalNote??noteField.value;
+  noteField.dataset.originalNote=originalNote;
+  noteField.value='Nhóm tuổi: '+ageGroupSelect.value+'; Ngày sinh: '+birthDateInput.value+'; Các nội dung đăng ký: '+selectedEvents().join(', ')+'; '+(isDoubles?'Đồng đội: '+document.getElementById('partner').value+'; Ngày sinh đồng đội: '+document.getElementById('partnerBirthDate').value+'; SĐT đồng đội: '+document.getElementById('partnerPhone').value+'; ':'')+'Lệ phí dự kiến: '+feeAmount.value+'đ. '+originalNote;
+  regResult.style.display='none';
+  HTMLFormElement.prototype.submit.call(regForm);
+  if(responseTimer)clearTimeout(responseTimer);
+  responseTimer=setTimeout(()=>{
+    if(!registrationPending||registrationHandled)return;
+    registrationPending=false;
+    regResult.style.display='block';
+    regResult.textContent='Hệ thống chưa trả phản hồi xác nhận. Để tránh tạo hồ sơ trùng, vui lòng chưa gửi lại biểu mẫu ngay. Hãy liên hệ Ban tổ chức và cung cấp số điện thoại đã đăng ký để được hỗ trợ.';
+    button.disabled=false;button.innerHTML='<i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ';
+  },25000);
 });
 // Phản hồi trực tiếp là ưu tiên; iframe có thể không chuyển được postMessage trong một số môi trường.
 window.addEventListener('message',e=>{
