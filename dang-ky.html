@@ -65,7 +65,11 @@ header nav.event-nav a.active:hover{color:#fff}
 <div class="field full"><label for="note">Thông tin bổ sung</label><textarea id="note" name="Ghi_chu" placeholder="Ghi chú hoặc câu hỏi gửi Ban tổ chức..."></textarea></div>
 </div>
 <div class="field full" id="proofField" style="margin-top:18px;padding:18px;border:1px solid #ead9a6;border-radius:16px;background:#fffdf5">
-<p class="hint"><strong>Thanh toán lệ phí:</strong> Vận động viên vui lòng chuyển khoản theo mã QR do Ban tổ chức cung cấp bên dưới sau khi gửi thông tin đăng ký thành công. Ban tổ chức sẽ kiểm tra và xác nhận giao dịch. Sau khi đăng ký, bạn có thể theo dõi thông tin tại mục <strong>Tra cứu đăng ký</strong> và xem <strong>Danh sách vận động viên đăng ký</strong>.</p>
+<label for="paymentProof">Ảnh minh chứng chuyển khoản <em>*</em></label>
+<input id="paymentProof" type="file" accept="image/jpeg,image/png,image/webp" required style="padding:11px;background:#fff">
+<span class="hint">Tải ảnh chụp giao dịch thành công (JPG, PNG hoặc WEBP; tối đa 3 MB). Vui lòng chuyển khoản theo mã QR ở bên dưới trước khi gửi hồ sơ.</span>
+<input type="hidden" name="fileData" id="fileData">
+<p class="hint" style="margin-top:10px"><strong>Lưu ý:</strong> Ban tổ chức sẽ đối soát ảnh chuyển khoản và xác nhận lệ phí. Sau khi đăng ký, bạn có thể theo dõi hồ sơ tại mục <strong>Tra cứu đăng ký</strong>.</p>
 </div>
 <label class="consent"><input type="checkbox" name="Xac_nhan_thong_tin" value="Đồng ý" required><span>Tôi xác nhận thông tin đã cung cấp là chính xác và đồng ý để Ban tổ chức liên hệ về việc đăng ký giải đấu.</span></label>
 <div id="individualSubmit"><button class="submit" type="submit"><i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ</button></div>
@@ -224,9 +228,22 @@ function showRegistration(d){
   regResult.append(h,greeting,code,meta,note,lookup,reminder);
 }
 
-regForm.addEventListener('submit',e=>{
+regForm.addEventListener('submit',async e=>{
   e.preventDefault();
   if(!regForm.reportValidity())return;
+  const proofInput=document.getElementById('paymentProof');
+  const proofFile=proofInput.files&&proofInput.files[0];
+  if(!proofFile){alert('Vui lòng tải ảnh minh chứng chuyển khoản trước khi gửi đăng ký.');proofInput.focus();return;}
+  if(!/^image\\/(jpeg|png|webp)$/.test(proofFile.type)){alert('Chỉ nhận ảnh JPG, PNG hoặc WEBP.');proofInput.focus();return;}
+  const fileDataInput=document.getElementById('fileData');
+  const button=regForm.querySelector('.submit');
+  button.disabled=true;button.textContent='ĐANG XỬ LÝ ẢNH…';
+  try{
+    fileDataInput.value=await compressProofImage(proofFile);
+  }catch(err){
+    button.disabled=false;button.innerHTML='<i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ';
+    alert(err.message||'Không thể xử lý ảnh minh chứng. Vui lòng thử lại.');return;
+  }
   const count=groupSize.value;
   const chosenEvents=selectedEvents();
   const isDoubles=chosenEvents.some(v=>v.startsWith('Đôi'));
@@ -244,8 +261,7 @@ regForm.addEventListener('submit',e=>{
     alert('Ngày sinh chưa khớp với nhóm tuổi theo điều lệ: U14 từ năm 2013 trở đi; U16 từ năm 2011 đến 2014; U19 từ năm 2008 đến 2011. Vui lòng kiểm tra lại.');
     birthDateInput.focus();return;
   }
-  const button=regForm.querySelector('.submit');
-  button.disabled=true;button.textContent='ĐANG GỬI…';
+  button.disabled=true;button.textContent='ĐANG GỬI HỒ SƠ…';
   registrationPending=true;registrationHandled=false;
   const noteField=document.getElementById('note');
   const originalNote=noteField.dataset.originalNote??noteField.value;
