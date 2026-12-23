@@ -1,39 +1,366 @@
-<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản trị giải đấu | Linh Đàm – Ngọc Vân 2027 | Trung Tâm Cầu Lông Linh Đàm</title><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
-:root{--red:#BD1010;--yellow:#FFDE17;--ink:#222;--muted:#777}*{box-sizing:border-box}body{margin:0;background:#f7f5f0;color:var(--ink);font-family:Montserrat,Arial,sans-serif}.top{background:var(--red);color:white;padding:12px 5%;font-size:12px;font-weight:900;letter-spacing:1px}.wrap{max-width:1200px;margin:32px auto;padding:0 18px 60px}h1{color:var(--red);font-size:26px}.card{background:white;border:1px solid #eee;border-radius:16px;padding:20px;margin:18px 0;box-shadow:0 8px 24px #00000008}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:180px}label{font-size:11px;font-weight:800}input,select{padding:11px;border:1px solid #ddd;border-radius:8px;font:inherit;font-size:12px}button{border:0;background:var(--yellow);padding:12px 18px;border-radius:8px;font-weight:900;cursor:pointer}.danger{background:var(--red);color:white}#panel{display:none}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:850px;font-size:12px}th,td{padding:11px;border-bottom:1px solid #eee;text-align:left;white-space:nowrap}th{background:#fff4bd}.msg{font-size:12px;font-weight:700;margin-top:12px;color:var(--red)}.hint{font-size:11px;color:var(--muted);line-height:1.6}
-</style></head><body><div class="top">TRUNG TÂM CẦU LÔNG LINH ĐÀM • KHU VỰC BAN TỔ CHỨC</div><main class="wrap"><h1>QUẢN LÝ ĐĂNG KÝ – BADMINTON 2027</h1><p class="hint">Trang nội bộ dành cho Ban tổ chức. Không chia sẻ khóa quản trị hoặc đường dẫn này cho vận động viên.</p>
-<section class="card"><h3>Đăng nhập quản trị</h3><div class="row"><div class="field"><label>KHÓA QUẢN TRỊ</label><input id="key" type="password" autocomplete="current-password" placeholder="Nhập khóa do quản trị viên thiết lập"></div><button id="login">ĐĂNG NHẬP / TẢI DANH SÁCH</button></div><div id="msg" class="msg" role="status"></div></section>
-<section id="panel"><div class="card"><div class="row"><div class="field"><label>TÌM KIẾM</label><input id="search" placeholder="Tên, số điện thoại, nội dung..."></div><button id="refresh">LÀM MỚI</button><button id="csv">XUẤT CSV</button></div></div>
-<div class="card"><h3>Cập nhật hồ sơ</h3><div class="row"><div class="field"><label>CHỌN HỒ SƠ CẦN CẬP NHẬT</label><select id="editRecord"><option value="">Chọn vận động viên</option></select></div><div class="field"><label>TRẠNG THÁI THANH TOÁN</label><select id="payment"><option>Chờ đối soát</option><option>Đã thanh toán</option><option>Hoàn tiền</option></select></div><div class="field"><label>TRẠNG THÁI ĐĂNG KÝ</label><select id="status"><option>Đã tiếp nhận</option><option>Đăng ký thành công</option><option>Cần bổ sung</option><option>Từ chối</option></select></div><div class="field"><label>GHI CHÚ BTC</label><input id="note" placeholder="Lý do / nội dung cần bổ sung"></div><button id="save">LƯU CẬP NHẬT</button></div></div>
-<div class="card"><h3>Danh sách vận động viên</h3><div class="tablewrap"><table><thead><tr><th>Thời gian</th><th>Họ tên</th><th>Điện thoại</th><th>Nội dung</th><th>Đồng đội</th><th>Nhóm tuổi</th><th>Ghép cặp</th><th>Lệ phí</th><th>Thanh toán</th><th>Đăng ký</th><th>Ảnh thanh toán</th><th>Ghi chú BTC</th></tr></thead><tbody id="tbody"><tr><td colspan="12">Chưa tải dữ liệu.</td></tr></tbody></table></div></div></section></main><iframe name="adminSubmitFrame" id="adminSubmitFrame" style="display:none"></iframe>
-<script>
-const API_URL='https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec';let records=[];
-const $=id=>document.getElementById(id),msg=t=>$('msg').textContent=t;
-function jsonp(params){return new Promise((resolve,reject)=>{const cb='admin'+Date.now()+Math.random().toString(16).slice(2);window[cb]=d=>{delete window[cb];s.remove();resolve(d)};const s=document.createElement('script');s.src=API_URL+'?'+new URLSearchParams({...params,callback:cb});s.onerror=()=>reject(Error('Không kết nối được Apps Script'));document.body.appendChild(s)})}
-async function load(){if(API_URL.startsWith('DAN_')){msg('Chưa cấu hình URL Apps Script.');return}try{const d=await jsonp({action:'adminList',key:$('key').value});if(!d.ok)throw Error(d.message);records=d.rows;$('panel').style.display='block';msg('Đã tải '+records.length+' hồ sơ.');render()}catch(e){msg(e.message)}}
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(){
- const q=$('search').value.toLowerCase();
- const rows=records.filter(r=>[r.name,r.phone,r.event,r.partner].join(' ').toLowerCase().includes(q));
- $('tbody').innerHTML=rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.phone)+'</td><td>'+esc(r.event)+'</td><td>'+esc(r.partner||'—')+'</td><td>'+esc(r.ageGroup||'—')+'</td><td>'+esc(r.pairStatus||'—')+'</td><td>'+esc(r.fee?Number(r.fee).toLocaleString('vi-VN')+'đ':'—')+'</td><td>'+esc(r.payment)+'</td><td>'+esc(r.status)+'</td><td>'+(r.proofUrl?'<a href="'+esc(r.proofUrl)+'" target="_blank" rel="noopener">Xem ảnh</a>':'Chưa có')+'</td><td>'+esc(r.note)+'</td></tr>').join('')||'<tr><td colspan="12">Không có hồ sơ phù hợp.</td></tr>';
- const select=$('editRecord'),current=select.value;
- select.innerHTML='<option value="">Chọn vận động viên</option>'+records.map(r=>'<option value="'+r.recordRow+'">'+esc(r.name)+' · '+esc(r.phone)+' · '+esc(r.event)+' · '+esc(r.date)+'</option>').join('');
- if(current)select.value=current;
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Quản trị giải đấu | LINHDAM OPEN II – 2027</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--forest:#063e23;--green:#09683a;--leaf:#e9f4eb;--gold:#f5cc69;--cream:#fff6df;--ink:#173c29;--muted:#65756a;--line:#dce6dc;--surface:#fff;--bg:#f3f7f2;--danger:#a52c2b;--shadow:0 7px 24px #063c1610}
+*{box-sizing:border-box}
+html{scroll-padding-top:16px}
+body{margin:0;background:radial-gradient(ellipse at 4% 0,#d3e9d6 0,transparent 34%),var(--bg);font:14px/1.55 'Be Vietnam Pro',Arial,sans-serif;color:var(--ink)}
+button,input,select{font:inherit}
+button,select{cursor:pointer}
+a{color:var(--green)}button:disabled,input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #6bb889;outline-offset:3px}
+[hidden]{display:none!important}
+.brand-bar{background:linear-gradient(112deg,#052e19,#0c6637);border-bottom:3px solid var(--gold);color:#fff}
+.brand-inner{max-width:1260px;margin:auto;display:flex;align-items:center;gap:13px;justify-content:space-between;min-height:75px;padding:12px 24px}
+.brand-inner>div{display:flex;align-items:center;gap:11px}
+.brand-logo{width:46px;height:46px;object-fit:contain;background:#fff;border-radius:10px;padding:3px}
+.brand-title{font:800 13px/1.3 Montserrat,sans-serif;letter-spacing:.025em}
+.brand-sub{font-size:11px;color:#ffdc83;font-weight:600;display:block;margin-top:2px}
+.brand-link{color:#ffe49d;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
+.wrap{max-width:1260px;margin:0 auto;padding:28px 24px 56px}
+.heading{margin:0 0 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.heading h1{font:800 clamp(23px,3vw,34px)/1.28 Montserrat,sans-serif;letter-spacing:-.035em;margin:0;color:var(--forest)}
+.heading p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.heading-poster{display:block;flex:0 0 230px;width:230px;aspect-ratio:16/9;overflow:hidden;border-radius:12px;border:1px solid #5f8855;box-shadow:0 6px 18px #063c1621;background:#063e23}.heading-poster img{display:block;width:100%;height:100%;object-fit:contain}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}
+.login-card{max-width:600px;margin:30px auto 0;padding:24px}
+.login-card h2{font-size:18px;margin:0 0 6px}
+.login-card p{color:var(--muted);font-size:12px;margin:0 0 17px}
+.field{min-width:0;display:flex;flex-direction:column;gap:6px}
+.field label,label.field>span{font-size:11px;font-weight:700;color:#46604e}
+input,select{min-width:0;width:100%;color:#203a2a;background:#fff;border:1px solid #d7e1d7;padding:10px 12px;border-radius:9px;min-height:42px}
+input::placeholder{color:#89958c}
+.login-form{display:flex;gap:10px;align-items:flex-end}.login-form .field{flex:1}
+.btn{min-height:41px;padding:10px 15px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:10px;background:var(--green);color:#fff;text-decoration:none;font-size:12px;font-weight:700;white-space:nowrap;line-height:1.35;transition:background .15s,border-color .15s}
+.btn:hover:not(:disabled){background:#07532d}
+.btn.secondary{border-color:#d5e3d5;background:#fff;color:var(--green)}
+.btn.secondary:hover:not(:disabled){background:#eef6ed;border-color:#95c2a0}
+.btn.gold{background:linear-gradient(110deg,#ffe8a0,#f1c15b);color:#1b402a;border-color:#e4b958}
+.btn.gold:hover:not(:disabled){background:#ffde89}
+.btn.small{min-height:37px;padding:9px 12px}
+.btn.proof{background:#eaf4e9;color:#07502c;border-color:#d5e7d6;justify-content:flex-start}
+.btn.proof:hover{background:#d9eeda}
+.msg{display:none;margin-top:14px;padding:11px 13px;border-radius:10px;font-size:12px;font-weight:600;overflow-wrap:anywhere}
+.msg:not(:empty){display:block;background:#edf5ec;color:#1f5b36;border:1px solid #cfe2ce}
+.msg.error{background:#fff0ed;color:#9f2521;border:1px solid #f0cdc9}
+.msg.warn{background:#fff5dd;color:#855015;border:1px solid #eddbab}
+.sessionbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.session-status{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#257445}
+.session-status:before{content:"";display:block;width:8px;height:8px;background:#329459;border-radius:50%}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 14px #07351907;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;padding:14px 16px;min-width:0}
+.stat:hover:not(:disabled){border-color:#86b893}
+.stat[aria-pressed="true"]{background:#073e23;color:#fff;border-color:#073e23}
+.stat span{font-size:11px;font-weight:600;color:var(--muted);white-space:normal}
+.stat[aria-pressed="true"] span{color:#d9edda}
+.stat strong{font:800 26px/1.2 Montserrat,sans-serif;letter-spacing:-.03em}
+.stat.wait strong{color:#a16a17}
+.stat.paid strong,.stat.done strong{color:var(--green)}
+.stat[aria-pressed="true"] strong{color:#ffe08b}
+.toolbar{padding:15px 16px;display:grid;grid-template-columns:minmax(190px,1.3fr) minmax(130px,.7fr) minmax(150px,.8fr) minmax(140px,.8fr) auto;align-items:end;gap:12px;margin-bottom:17px}
+.toolbar .actions{display:flex;gap:8px;align-items:center}.toolbar select{font-size:12px}
+.list-heading{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:4px 0 12px}
+.list-heading h2{font:800 18px/1.3 Montserrat,sans-serif;margin:0;color:var(--forest)}
+.list-heading .count{color:var(--muted);font-size:12px;font-weight:600}
+.records{display:grid;gap:12px}
+.record{display:grid;grid-template-columns:minmax(200px,1.1fr) minmax(130px,.64fr) minmax(325px,1.7fr);gap:16px;padding:18px 20px;align-items:stretch;position:relative;overflow:hidden}
+.record:before{content:"";position:absolute;width:4px;left:0;top:0;bottom:0;background:#d3dcd4}
+.record.is-waiting:before{background:#e8b345}.record.is-paid:before{background:#349361}
+.record.busy{border-color:#dcb966}
+.record-info,.record-money,.record-edit{min-width:0}
+.record-info{display:flex;flex-direction:column;gap:7px;justify-content:center}
+.identity{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.identity h3{font-size:17px;line-height:1.3;margin:0;font-weight:800;overflow-wrap:anywhere}
+.age{display:inline-block;font-size:11px;font-weight:800;color:#765105;background:var(--cream);border:1px solid #f2e1ad;border-radius:20px;padding:3px 8px;flex:none}
+.meta{display:flex;flex-wrap:wrap;gap:2px 11px;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.event{font-size:13px;font-weight:700;color:var(--green);overflow-wrap:anywhere}
+.pair{font-size:11px;color:#637769;overflow-wrap:anywhere}
+.pair b{color:#314f39}
+.pair-labels{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pair-badge{display:inline-block;border:1px solid #d8e2d6;background:#f0f5ef;color:#4c6552;border-radius:6px;padding:3px 7px;font-weight:700;font-size:10px}.pair-badge.paired{color:#176436;background:#e8f4e8;border-color:#bedcc2}.pair-badge.waiting{color:#845608;background:#fff6df;border-color:#ead8a0}.pair-badge.review{color:#9f2925;background:#fff0ed;border-color:#eecbc8}.pair-code{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+.record-money{padding:0 15px;border-left:1px solid #e2eae1;border-right:1px solid #e2eae1;display:flex;flex-direction:column;gap:8px;justify-content:center;align-items:flex-start}
+.amount-label{font-size:10px;font-weight:700;color:var(--muted)}
+.amount{font:800 clamp(18px,2vw,22px)/1.25 Montserrat,sans-serif;color:var(--forest);overflow-wrap:anywhere}
+.no-proof{font-size:12px;color:#a36c19;font-weight:600}
+.record-edit{display:flex;flex-direction:column;gap:10px}
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.status-grid select{font-size:12px;font-weight:700;padding:9px 27px 9px 10px;min-height:40px;text-overflow:ellipsis}
+.status-grid select.wait{background:#fff6df;border-color:#ead8a0;color:#865608}
+.status-grid select.good{background:#e8f4e8;border-color:#bedcc2;color:#176436}
+.status-grid select.bad{background:#fff0ed;border-color:#eecbc8;color:#a12b27}
+.status-grid select.neutral{background:#f3f6f3;border-color:#d9e2db;color:#536358}
+.row-actions{display:flex;gap:8px;align-items:end}
+.row-actions .field{flex:1}
+.note{font-size:12px;min-height:38px;padding:8px 10px}
+.button-row{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.edit-state{font-size:10px;color:#7d8a7e;margin-right:auto}
+.edit-state.dirty{color:#a16a17;font-weight:700}
+.quick{min-height:36px;background:#f7e8be;color:#5a430c;border-color:#e9d19b}
+.quick:hover:not(:disabled){background:#f5db99}
+.empty{padding:32px;text-align:center;color:var(--muted);font-size:13px}
+.footer{text-align:center;font-size:11px;color:#7d8b80;margin:24px 0 0}
+@media(max-width:1000px){
+ .toolbar{grid-template-columns:1fr 1fr}.toolbar .search{grid-column:1/-1}.toolbar .actions{grid-column:1/-1;justify-content:flex-end}
+ .record{grid-template-columns:minmax(0,1.4fr) minmax(125px,.6fr);gap:12px;padding:16px}
+ .record-money{border-right:0;padding-right:0}
+ .record-edit{grid-column:1/-1;border-top:1px solid #e2eae1;padding-top:12px}
 }
-$('login').onclick=load;$('refresh').onclick=load;$('search').oninput=render;
-$('save').onclick=()=>{
- if(API_URL.startsWith('DAN_'))return msg('Chưa cấu hình URL Apps Script.');
- const selected=records.find(r=>String(r.recordRow)===$('editRecord').value);
- if(!selected)return msg('Vui lòng chọn hồ sơ cần cập nhật.');
- const form=document.createElement('form');form.method='POST';form.action=API_URL;form.target='adminSubmitFrame';
- const data={action:'adminUpdate',key:$('key').value,row:selected.recordRow,phone:selected.phone,name:selected.name,date:selected.date,payment:$('payment').value,status:$('status').value,note:$('note').value};
- Object.entries(data).forEach(([k,v])=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;form.appendChild(i)});
- document.body.appendChild(form);form.submit();form.remove();msg('Đang cập nhật hồ sơ…');
-};
-window.addEventListener('message',e=>{if(!e.data||e.data.type!=='LDNV_RESPONSE')return;const d=e.data.payload;msg(d.message||(d.ok?'Đã cập nhật':'Có lỗi xảy ra'));if(d.ok)load()});
-$('csv').onclick=()=>{
+@media(max-width:620px){
+ .brand-inner{padding:11px 15px;min-height:66px}.brand-logo{width:39px;height:39px}.brand-title{font-size:12px}.brand-sub{font-size:10px}.brand-link{font-size:11px}
+ .wrap{padding:21px 13px 32px}.heading{display:flex;align-items:center;gap:10px;margin-bottom:17px}.heading p{font-size:12px}.heading-poster{width:112px;flex-basis:112px;border-radius:8px}
+ .login-card{padding:18px;margin-top:15px}.login-form{display:grid;grid-template-columns:1fr}.login-form .btn{width:100%}
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+ .stat{padding:12px}.stat strong{font-size:23px}
+ .toolbar{padding:12px;gap:9px;margin-bottom:15px}.toolbar .actions{justify-content:stretch}.toolbar .actions .btn{flex:1}
+ .toolbar input,.toolbar select,.note{font-size:16px}
+ .record{display:grid;grid-template-columns:minmax(0,1fr) minmax(95px,.55fr);gap:12px;padding:14px}
+ .identity h3{font-size:16px}.amount{font-size:18px}.record-money{padding-left:10px}.record-money .btn{white-space:normal;text-align:left;font-size:11px;padding:8px}
+ .record-edit{padding-top:12px}.status-grid select{min-height:44px;font-size:13px;max-width:100%;padding:9px 8px}
+ .row-actions{display:grid;grid-template-columns:minmax(0,1fr) auto}.row-actions .btn{min-height:42px}
+ .button-row .quick{width:auto;white-space:normal;text-align:center;min-height:38px}
+ .list-heading h2{font-size:17px}.list-heading .count{font-size:11px}
+}
+@media(max-width:350px){.heading-poster{width:90px;flex-basis:90px}.record{grid-template-columns:1fr}.record-money{border-left:0;border-top:1px solid #e2eae1;padding:10px 0 0}.record-edit{grid-column:1}.status-grid{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr}.toolbar .search,.toolbar .actions{grid-column:1}.button-row{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="brand-bar"><div class="brand-inner"><div><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><div><div class="brand-title">LINHDAM OPEN II – 2027</div><span class="brand-sub">Khu vực Ban tổ chức</span></div></div><a class="brand-link" href="giai-dau-2027.html">Trang giải đấu</a></div></header>
+<main class="wrap">
+<div class="heading"><div><h1>Quản lý đăng ký giải đấu</h1><p>Đối soát chuyển khoản và cập nhật hồ sơ vận động viên.</p></div><a class="heading-poster" href="giai-dau-2027.html" aria-label="Xem giải đấu Linh Đàm Open II"><img src="open-2027-cover.webp" width="1600" height="900" alt="Poster Linh Đàm Open II 2027"></a></div>
+<section id="loginCard" class="card login-card"><h2>Đăng nhập quản trị</h2><p>Chỉ dành cho thành viên Ban tổ chức được cấp khóa quản trị.</p><form id="loginForm" class="login-form"><div class="field"><label for="key">Khóa quản trị</label><input id="key" type="password" autocomplete="current-password" required placeholder="Nhập khóa quản trị"></div><button class="btn gold" id="login" type="submit">Đăng nhập</button></form><div id="loginMsg" class="msg" role="status" aria-live="polite"></div></section>
+<section id="panel" hidden>
+<div class="sessionbar"><span class="session-status">Đã đăng nhập Ban tổ chức</span><button id="logout" class="btn secondary small" type="button">Đăng xuất</button></div>
+<div id="stats" class="stats-grid" aria-label="Lọc nhanh theo trạng thái">
+<button type="button" class="stat" data-filter="all" aria-pressed="true"><span>Tổng hồ sơ</span><strong id="nAll">0</strong></button>
+<button type="button" class="stat wait" data-filter="waiting" aria-pressed="false"><span>Chờ đối soát</span><strong id="nWaiting">0</strong></button>
+<button type="button" class="stat paid" data-filter="paid" aria-pressed="false"><span>Đã thanh toán</span><strong id="nPaid">0</strong></button>
+<button type="button" class="stat done" data-filter="done" aria-pressed="false"><span>Đăng ký thành công</span><strong id="nDone">0</strong></button>
+</div>
+<div class="card toolbar">
+<div class="field search"><label for="search">Tìm hồ sơ</label><input id="search" type="search" placeholder="Tên, số điện thoại, nội dung, đồng đội..."></div>
+<div class="field"><label for="paymentFilter">Thanh toán</label><select id="paymentFilter"><option value="">Tất cả</option><option>Chờ đối soát</option><option>Đã thanh toán</option><option>Hoàn tiền</option></select></div>
+<div class="field"><label for="statusFilter">Đăng ký</label><select id="statusFilter"><option value="">Tất cả</option><option>Đã tiếp nhận</option><option>Đăng ký thành công</option><option>Cần bổ sung</option><option>Từ chối</option></select></div>
+<div class="field"><label for="pairFilter">Ghép cặp</label><select id="pairFilter"><option value="">Tất cả</option><option value="waiting">Chờ đồng đội</option><option value="paired">Đã ghép cặp</option><option value="review">Cần kiểm tra</option><option value="single">Không thi đấu đôi</option></select></div>
+<div class="actions"><button id="refresh" type="button" class="btn secondary">Làm mới</button><button id="csv" type="button" class="btn secondary">Xuất CSV</button></div>
+</div>
+<div id="msg" class="msg" role="status" aria-live="polite"></div>
+<div class="list-heading"><h2>Danh sách hồ sơ</h2><span id="visibleCount" class="count">Đang tải…</span></div>
+<div id="records" class="records"></div>
+<p class="footer">Trung tâm Cầu lông Linh Đàm · Dữ liệu nội bộ Ban tổ chức</p>
+</section>
+</main>
+<script>
+'use strict';
+const API_URL='https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec';
+const PAYMENT=['Chờ đối soát','Đã thanh toán','Hoàn tiền'];
+const STATUS=['Đã tiếp nhận','Đăng ký thành công','Cần bổ sung','Từ chối'];
+const $=id=>document.getElementById(id);
+let records=[],recordMap=new Map(),drafts=new Map(),activeKey='',loading=false,pending=null,uncertain=false,quickFilter='all';
+const s=v=>String(v??'');
+function keyOf(r){return JSON.stringify([s(r.recordRow),s(r.phone),s(r.name),s(r.date)])}
+function values(r){return {payment:s(r.payment),status:s(r.status),note:s(r.note)}}
+function draftOf(r){return drafts.get(keyOf(r))||values(r)}
+function changed(r,d=draftOf(r)){const v=values(r);return v.payment!==d.payment||v.status!==d.status||v.note!==d.note}
+function dirtyCount(){return records.reduce((n,r)=>n+(changed(r)?1:0),0)}
+function feedback(t='',kind=''){const node=activeKey?$('msg'):$('loginMsg');node.textContent=t;node.className='msg'+(kind?' '+kind:'')}
+function normalize(v){return s(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').trim()}
+function safeProof(url){if(!url)return '';try{const u=new URL(url);return u.protocol==='https:'?u.href:''}catch{return ''}}
+function money(v){const n=Number(v);return s(v).trim()&&Number.isFinite(n)?n.toLocaleString('vi-VN')+'đ':'—'}
+function element(tag,cls,content){const n=document.createElement(tag);if(cls)n.className=cls;if(content!==undefined)n.textContent=content;return n}
+function jsonp(params){
+ return new Promise((resolve,reject)=>{
+  const cb='admin'+Date.now()+Math.random().toString(16).slice(2),script=document.createElement('script');
+  let settled=false;const finish=(err,data)=>{if(settled)return;settled=true;clearTimeout(timer);delete window[cb];script.remove();err?reject(err):resolve(data)};
+  const timer=setTimeout(()=>finish(Error('Không nhận được phản hồi. Vui lòng làm mới.')),20000);
+  window[cb]=data=>finish(null,data);
+  script.src=API_URL+'?'+new URLSearchParams({...params,callback:cb});
+  script.onerror=()=>finish(Error('Không kết nối được Apps Script'));
+  document.body.appendChild(script);
+ });
+}
+function updateStats(){
+ $('nAll').textContent=records.length;
+ $('nWaiting').textContent=records.filter(r=>r.payment==='Chờ đối soát').length;
+ $('nPaid').textContent=records.filter(r=>r.payment==='Đã thanh toán').length;
+ $('nDone').textContent=records.filter(r=>r.status==='Đăng ký thành công').length;
+ document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===quickFilter)));
+}
+function pairState(r){
+ const v=normalize(r.pairStatus);
+ if(v.includes('da ghep cap'))return 'paired';
+ if(v.includes('cho dong doi')||v.includes('cho ghep cap')||v.includes('chua ghep cap'))return 'waiting';
+ if(v.includes('khong tham gia')||v.includes('khong thi dau doi'))return 'single';
+ if(r.partner||r.partnerPhone||r.pairCode||normalize(r.event).includes('doi'))return 'review';
+ return 'single';
+}
+function pendingRank(r){return r.payment==='Chờ đối soát'?0:1}
+function filtered(){
+ const q=normalize($('search').value),p=$('paymentFilter').value,st=$('statusFilter').value,pair=$('pairFilter').value;
+ return records.filter(r=>(!q||normalize([r.name,r.phone,r.event,r.partner,r.ageGroup].join(' ')).includes(q))&&(!p||r.payment===p)&&(!st||r.status===st)&&(!pair||pairState(r)===pair)).sort((a,b)=>pendingRank(a)-pendingRank(b));
+}
+function selectTone(select){const v=select.value;select.className=v==='Chờ đối soát'||v==='Cần bổ sung'?'wait':v==='Đã thanh toán'||v==='Đăng ký thành công'?'good':v==='Hoàn tiền'||v==='Từ chối'?'bad':'neutral'}
+function statusField(title,options,current,onChange,disable){
+ const f=element('label','field'),label=element('span','',title),select=element('select');
+ f.append(label,select);select.setAttribute('aria-label',title);select.disabled=disable;
+ const allowed=options.includes(current);
+ if(!allowed){const o=element('option','',current||'Chưa cập nhật');o.value=current;select.append(o)}
+ for(const value of options){const o=element('option','',value);o.value=value;select.append(o)}
+ select.value=current;selectTone(select);
+ select.addEventListener('change',()=>{selectTone(select);onChange(select.value)});
+ return {f,select};
+}
+function updateRowButtons(card,r){
+ const lock=loading||!!pending||uncertain;
+ const save=card.querySelector('.save'),quick=card.querySelector('.quick'),state=card.querySelector('.edit-state');
+ const dirty=changed(r);save.disabled=lock||!dirty;
+ if(quick)quick.disabled=lock;
+ card.querySelectorAll('input,select').forEach(el=>el.disabled=lock);
+ state.textContent=pending?.id===keyOf(r)?'Đang lưu…':dirty?'Chưa lưu':'';
+ state.className='edit-state'+(dirty?' dirty':'');card.classList.toggle('busy',pending?.id===keyOf(r));
+}
+function updateButtons(){
+ $('refresh').disabled=loading||!!pending;$('csv').disabled=loading||!!pending;$('logout').disabled=loading||!!pending;
+ $('login').disabled=loading;
+ document.querySelectorAll('.record').forEach(card=>{const r=recordMap.get(card.dataset.record);if(r)updateRowButtons(card,r)});
+}
+function makeRecord(r){
+ const id=keyOf(r),d=draftOf(r),locked=loading||!!pending||uncertain;
+ const card=element('article','card record'+(r.payment==='Đã thanh toán'?' is-paid':r.payment==='Chờ đối soát'?' is-waiting':''));
+ card.dataset.record=id;
+ const info=element('div','record-info'),identity=element('div','identity');
+ identity.append(element('h3','',s(r.name)||'Chưa có tên'));if(r.ageGroup)identity.append(element('span','age',s(r.ageGroup)));info.append(identity);
+ const meta=element('div','meta');meta.append(element('span','',s(r.phone)||'Không có SĐT'));if(r.date)meta.append(element('span','',s(r.date)));info.append(meta,element('div','event',s(r.event)||'Chưa chọn nội dung'));
+ if(r.partner){const p=element('div','pair');p.append(element('b','','Đồng đội: '),document.createTextNode(s(r.partner)+(r.partnerPhone?' · '+s(r.partnerPhone):'')));info.append(p)}
+ const pairing=pairState(r);
+ if(pairing!=='single'){const labels=element('div','pair-labels');labels.append(element('span','pair-badge '+pairing,s(r.pairStatus)||'Cần kiểm tra'));if(r.pairCode)labels.append(element('span','pair-code',s(r.pairCode)));info.append(labels)}
+ const moneyBox=element('div','record-money');moneyBox.append(element('span','amount-label','Lệ phí'),element('strong','amount',money(r.fee)));
+ const proof=safeProof(r.proofUrl);
+ if(proof){const a=element('a','btn proof small','Xem ảnh chuyển khoản');a.href=proof;a.target='_blank';a.rel='noopener noreferrer';moneyBox.append(a)}else moneyBox.append(element('span','no-proof','Chưa có ảnh'));
+ const edit=element('div','record-edit'),statusGrid=element('div','status-grid');
+ function setDraft(field,value){
+   const next={...draftOf(r),[field]:value};
+   if(changed(r,next))drafts.set(id,next);else drafts.delete(id);
+   updateRowButtons(card,r);updateCount();
+ }
+ const pay=statusField('Thanh toán',PAYMENT,d.payment,v=>setDraft('payment',v),locked),status=statusField('Trạng thái đăng ký',STATUS,d.status,v=>setDraft('status',v),locked);
+ pay.select.setAttribute('aria-label','Thanh toán cho '+s(r.name));status.select.setAttribute('aria-label','Đăng ký của '+s(r.name));statusGrid.append(pay.f,status.f);
+ const action=element('div','row-actions'),noteField=element('label','field'),noteLabel=element('span','','Ghi chú BTC'),note=element('input','note');note.type='text';note.value=d.note;note.placeholder='Thêm ghi chú (nếu cần)';note.setAttribute('aria-label','Ghi chú BTC cho '+s(r.name));note.disabled=locked;
+ note.addEventListener('input',()=>setDraft('note',note.value));noteField.append(noteLabel,note);
+ const save=element('button','btn save','Lưu thay đổi');save.type='button';save.disabled=locked||!changed(r,d);save.addEventListener('click',()=>saveRecord(r));
+ action.append(noteField,save);
+ const bottom=element('div','button-row'),state=element('span','edit-state'+(changed(r,d)?' dirty':''),changed(r,d)?'Chưa lưu':'');bottom.append(state);
+ if(proof&&r.payment==='Chờ đối soát'&&(!r.status||r.status==='Đã tiếp nhận'||r.status==='Đăng ký thành công')){
+   const quick=element('button','btn quick small','Xác nhận đã thanh toán & đăng ký');quick.type='button';quick.disabled=locked;
+   quick.addEventListener('click',()=>{if(window.confirm('BTC đã kiểm tra giao dịch '+money(r.fee)+' của '+s(r.name)+'?\nXác nhận đổi cả hai trạng thái thành Đã thanh toán và Đăng ký thành công.'))saveRecord(r,{payment:'Đã thanh toán',status:'Đăng ký thành công',note:draftOf(r).note})});
+   bottom.append(quick);
+ }else if(r.payment==='Đã thanh toán'&&r.status==='Đã tiếp nhận'){
+   const quick=element('button','btn quick small','Xác nhận đăng ký');quick.type='button';quick.disabled=locked;
+   quick.addEventListener('click',()=>{if(window.confirm('Xác nhận hồ sơ đăng ký thành công cho '+s(r.name)+'?'))saveRecord(r,{...draftOf(r),payment:'Đã thanh toán',status:'Đăng ký thành công'})});bottom.append(quick);
+ }
+ edit.append(statusGrid,action,bottom);card.append(info,moneyBox,edit);return card;
+}
+function updateCount(){const n=filtered().length,dirty=dirtyCount();$('visibleCount').textContent=n+'/'+records.length+' hồ sơ'+(dirty?' · '+dirty+' chưa lưu':'')}
+function render(){
+ updateStats();const list=$('records'),visible=filtered();list.replaceChildren();
+ if(!visible.length)list.append(element('div','card empty',records.length?'Không có hồ sơ phù hợp với bộ lọc.':'Chưa có hồ sơ đăng ký.'));
+ else for(const r of visible)list.append(makeRecord(r));
+ updateCount();updateButtons();
+}
+async function load({initial=false,quiet=false}={}){
+ if(loading||pending)return false;const auth=initial?$('key').value:activeKey;
+ if(!auth){feedback('Vui lòng nhập khóa quản trị.','error');return false}
+ loading=true;updateButtons();if(!quiet)feedback('Đang tải danh sách…');
+ try{
+   const result=await jsonp({action:'adminList',key:auth});
+   if(!result?.ok)throw Error(result?.message||'Không tải được danh sách.');
+   if(!Array.isArray(result.rows))throw Error('Dữ liệu hồ sơ không hợp lệ.');
+   activeKey=auth;records=result.rows;recordMap=new Map(records.map(r=>[keyOf(r),r]));
+   // Keep edits only if the identity is unchanged. Never overwrite another row.
+   const ids=new Set(records.map(keyOf));for(const k of drafts.keys())if(!ids.has(k))drafts.delete(k);
+   for(const r of records)if(!changed(r))drafts.delete(keyOf(r));
+   uncertain=false;$('loginCard').hidden=true;$('panel').hidden=false;$('key').value='';
+   if(!quiet)feedback('Đã tải '+records.length+' hồ sơ.');
+   return true;
+ }catch(err){feedback(err.message||'Không tải được danh sách.','error');return false}
+ finally{loading=false;render()}
+}
+function saveRecord(r,override){
+ if(loading||pending||uncertain||!activeKey)return;
+ const id=keyOf(r);const current=records.find(x=>keyOf(x)===id);
+ if(!current){feedback('Hồ sơ không còn tồn tại. Vui lòng làm mới.','error');return}
+ const d=override||draftOf(current);
+ if(!changed(current,d))return;
+ if(override){drafts.set(id,{...d});}
+ const frame=document.createElement('iframe');frame.name='adminSubmitFrame'+Date.now()+Math.random().toString(16).slice(2);frame.hidden=true;frame.title='Xác nhận cập nhật nội bộ';document.body.appendChild(frame);
+ const form=document.createElement('form');form.method='POST';form.action=API_URL;form.target=frame.name;
+ const data={action:'adminUpdate',key:activeKey,row:current.recordRow,phone:current.phone,name:current.name,date:current.date,payment:d.payment,status:d.status,note:d.note};
+ for(const [k,v] of Object.entries(data)){const field=document.createElement('input');field.type='hidden';field.name=k;field.value=s(v);form.appendChild(field)}
+ document.body.appendChild(form);
+ pending={id,frame,data:{...d},timer:setTimeout(()=>{
+   if(!pending||pending.frame!==frame)return;pending=null;frame.remove();uncertain=true;
+   feedback('Chưa nhận xác nhận lưu. Hãy bấm Làm mới để kiểm tra trạng thái trên hệ thống trước khi thử lại.','warn');render();
+ },25000)};
+ feedback('Đang lưu hồ sơ của '+s(current.name)+'…');updateButtons();
+ try{form.submit()}catch(err){clearTimeout(pending.timer);pending=null;frame.remove();feedback('Không gửi được cập nhật. Vui lòng thử lại.','error');render()}finally{form.remove()}
+}
+function fromCurrentFrame(source,frame){
+ // Apps Script HtmlService can post from its nested sandbox frame.
+ try{let w=source;for(let i=0;w&&i<10;i++){if(w===frame.contentWindow)return true;const p=w.parent;if(p===w)break;w=p}}catch{}
+ return false;
+}
+window.addEventListener('message',async e=>{
+ if(!pending||e.data?.type!=='LDNV_RESPONSE'||!fromCurrentFrame(e.source,pending.frame))return;
+ const d=e.data.payload;
+ if(!d||typeof d.ok!=='boolean')return;
+ const job=pending;pending=null;clearTimeout(job.timer);job.frame.remove();
+ if(d.ok){
+   const current=records.find(r=>keyOf(r)===job.id);
+   if(current)Object.assign(current,job.data);
+   drafts.delete(job.id);
+   render();
+   const checked=await load({quiet:true});
+   feedback(checked?(d.message||'Đã lưu cập nhật hồ sơ.'):(d.message||'Đã lưu cập nhật.')+' Hãy làm mới để kiểm tra danh sách.',checked?'':'warn');
+ }else{feedback(d.message||'Không cập nhật được hồ sơ.','error');render()}
+});
+function selectFilter(filter){
+ quickFilter=filter;
+ $('paymentFilter').value=filter==='waiting'?'Chờ đối soát':filter==='paid'?'Đã thanh toán':'';
+ $('statusFilter').value=filter==='done'?'Đăng ký thành công':'';
+ render();
+}
+function manualFilter(){
+ const p=$('paymentFilter').value,st=$('statusFilter').value;
+ quickFilter=!p&&!st?'all':p==='Chờ đối soát'&&!st?'waiting':p==='Đã thanh toán'&&!st?'paid':!p&&st==='Đăng ký thành công'?'done':'custom';
+ render();
+}
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();load({initial:true})});
+$('refresh').addEventListener('click',()=>load());
+$('search').addEventListener('input',render);
+$('paymentFilter').addEventListener('change',manualFilter);$('statusFilter').addEventListener('change',manualFilter);$('pairFilter').addEventListener('change',render);
+document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>selectFilter(btn.dataset.filter)));
+$('logout').addEventListener('click',()=>{
+ if(pending||loading)return;
+ if(dirtyCount()&&!window.confirm('Có hồ sơ chưa lưu. Đăng xuất và bỏ các thay đổi này?'))return;
+ activeKey='';records=[];recordMap.clear();drafts.clear();uncertain=false;quickFilter='all';
+ $('search').value='';$('paymentFilter').value='';$('statusFilter').value='';$('pairFilter').value='';$('key').value='';
+ $('records').replaceChildren();$('msg').textContent='';$('loginMsg').textContent='';$('panel').hidden=true;$('loginCard').hidden=false;$('key').focus();
+});
+function csvCell(v){let value=s(v);if(/^[=+@\-\t\r]/.test(value))value="'"+value;return '"'+value.replace(/"/g,'""')+'"'}
+$('csv').addEventListener('click',()=>{
  const header=['Thời gian','Họ tên','Điện thoại','Ngày sinh','Nhóm tuổi','Nội dung','Đồng đội','SĐT đồng đội','Mã cặp','Trạng thái ghép cặp','Lệ phí','Thanh toán','Trạng thái','Ghi chú'];
  const rows=records.map(r=>[r.date,r.name,r.phone,r.birthDate,r.ageGroup,r.event,r.partner,r.partnerPhone,r.pairCode,r.pairStatus,r.fee,r.payment,r.status,r.note]);
- const csv=[header,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='danh-sach-dang-ky-LDNV2027.csv';a.click();URL.revokeObjectURL(a.href);
-};
-</script></body></html>
+ const csv=[header,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n');
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='danh-sach-dang-ky-LinhDam-Open-II-2027.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+window.addEventListener('beforeunload',e=>{if(pending||dirtyCount()){e.preventDefault();e.returnValue=''}});
+</script>
+</body></html>
