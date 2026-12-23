@@ -58,6 +58,14 @@ footer{line-height:1.8}
 #postRegistrationInfo[hidden]{display:none!important}
 #regResult{scroll-margin-top:150px}
 @media(max-width:680px){.payment-grid{grid-template-columns:minmax(0,1fr)}.payment-grid>div:first-child{min-height:0!important}#paymentAmountDisplay{font-size:19px!important}}
+
+.registration-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:7px}
+.open-2027-page .registration-heading h2{margin:0;font-size:21px}
+.registration-rules{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#07552f;text-decoration:none;border:1px solid #dae6d9;background:#f5f8f3;border-radius:8px;padding:6px 11px;white-space:nowrap}
+.registration-rules:hover{background:#e8f2e8;text-decoration:underline}
+.registration-intro,.registration-club-note{font-size:12px;line-height:1.6;color:#5b7163}
+.registration-club-note{margin-top:4px;margin-bottom:21px}
+@media(max-width:480px){.open-2027-page .registration-heading h2{font-size:18px}.registration-rules{padding:5px 9px;font-size:11px}.registration-club-note{margin-bottom:16px}}
 </style>
 <link rel="stylesheet" href="open-2027-theme.css">
 </head>
@@ -66,9 +74,13 @@ footer{line-height:1.8}
 <header class="site-header"><a class="brand" href="index.html"><img src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span>TRUNG TÂM CẦU LÔNG LINH ĐÀM</span></a><div class="nav-stack"><nav class="event-nav" aria-label="Chức năng giải đấu"><a href="giai-dau-2027.html">Tổng quan</a><a href="dieu-le-2027.html">Điều lệ</a><a href="dang-ky.html" class="active" aria-current="page">Đăng ký</a><a href="tra-cuu.html">Tra cứu</a><a href="danh-sach-vdv.html">Danh sách VĐV</a></nav></div></header>
 <main class="wrap">
 <section class="intro"><span>LINHDAM OPEN II · 2027</span><h1>ĐĂNG KÝ THAM GIA GIẢI</h1><p>Giải cầu lông Linh Đàm Mở rộng lần thứ II – LINHDAM OPEN II – 2027. Điền thông tin bên dưới để Ban tổ chức tiếp nhận nguyện vọng tham gia.</p></section>
-<section class="form-card"><div style="padding:13px 15px;margin-bottom:18px;border:1px solid #e8d99a;border-radius:12px;background:#fff9df;font-size:12px;color:#5b4a18">Trước khi đăng ký, vui lòng <a href="dieu-le-2027.html" style="color:#8f0909;font-weight:900">đọc Điều lệ giải đấu</a>.</div><h2>Thông tin đăng ký</h2><p class="sub">Mỗi vận động viên đăng ký một hồ sơ, được chọn tối đa 01 nội dung đơn và 01 nội dung đôi. Nếu đăng ký đôi, cần cung cấp thông tin đồng đội để BTC xác nhận ghép cặp. Đồng đội cũng phải đăng ký hồ sơ riêng.</p><p class="sub"><b>Lệ phí:</b> 200.000đ/người/nội dung đơn; 400.000đ/người/nội dung đôi. Đăng ký cả hai nội dung: 600.000đ/người.</p>
-<div class="group-route" style="margin:0 0 20px"><p style="font-size:13px;color:#663a18"><b>Lưu ý:</b> Các câu lạc bộ đăng ký số lượng lớn vui lòng liên hệ BTC để được hướng dẫn.</p></div>
-<h2>Thông tin vận động viên</h2><p class="sub">Các mục có dấu * là thông tin bắt buộc. Nội dung thi đấu sẽ hiển thị theo nhóm tuổi đã chọn.</p>
+<section class="form-card">
+<div class="registration-heading">
+  <h2>Thông tin vận động viên</h2>
+  <a href="dieu-le-2027.html" class="registration-rules"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Xem điều lệ</a>
+</div>
+<p class="registration-intro">Mỗi VĐV đăng ký một hồ sơ. Các mục có dấu * là bắt buộc.</p>
+<p class="registration-club-note">CLB đăng ký số lượng lớn vui lòng liên hệ BTC.</p>
 <form id="registrationForm" action="https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec" method="POST" target="submitFrame">
 <input type="hidden" name="action" value="register">
 <input type="hidden" name="So_luong_vdv" id="participantCountInput" value="">
@@ -79,9 +91,9 @@ footer{line-height:1.8}
 <div class="field"><label for="birthDate">Ngày sinh <em>*</em></label><input id="birthDate" name="Ngay_sinh" type="date" required max="2027-01-17"><span class="hint">Vui lòng nhập ngày sinh chính xác để Ban tổ chức kiểm tra nhóm tuổi.</span></div>
 <div class="field"><label for="phone">Số điện thoại / Zalo <em>*</em></label><input id="phone" name="So_dien_thoai" type="tel" autocomplete="tel" required placeholder="Nhập số điện thoại"></div>
 <div class="field"><label for="ageGroup">Nhóm tuổi thi đấu <em>*</em></label><select id="ageGroup" required><option value="">-- Chọn nhóm tuổi --</option><option value="U14">U14 – Dưới 14 tuổi</option><option value="U16">U16 – Dưới 16 tuổi</option><option value="U19">U19 – Dưới 19 tuổi</option></select></div>
-<div class="field full"><label>Nội dung đăng ký <em>*</em></label><div id="eventChoices" class="event-choices"></div><input id="event" name="Noi_dung_thi_dau" type="hidden"><span class="hint">Có thể chọn 01 nội dung đơn và 01 nội dung đôi. Đơn: 200.000đ/người; đôi: 400.000đ/người. Đăng ký cả hai nội dung: 600.000đ/người.</span></div>
+<div class="field full"><label>Nội dung đăng ký <em>*</em></label><div id="eventChoices" class="event-choices"></div><input id="event" name="Noi_dung_thi_dau" type="hidden"><span class="hint">Tối đa 01 nội dung đơn và 01 nội dung đôi. Lệ phí/người: đơn 200.000đ, đôi 400.000đ, cả hai 600.000đ.</span></div>
 <div class="field"><label for="feePreview">Tổng lệ phí dự kiến</label><input id="feePreview" value="Chọn nội dung thi đấu" readonly><input type="hidden" name="Le_phi_du_kien" id="feeAmount" value="0"></div>
-<div class="field" id="partnerField" style="display:none"><label for="partner">Họ tên đồng đội <em>*</em></label><input id="partner" name="Dong_doi" placeholder="Nhập họ tên đồng đội"><label for="partnerBirthDate">Ngày sinh đồng đội <em>*</em></label><input id="partnerBirthDate" name="Ngay_sinh_dong_doi" type="date" max="2027-01-17"><span class="hint">BTC cần ngày sinh của cả hai vận động viên để kiểm tra điều kiện nhóm tuổi thi đấu đôi.</span><label for="partnerPhone">Số điện thoại đồng đội <em>*</em></label><input id="partnerPhone" name="SDT_dong_doi" type="tel" placeholder="Số điện thoại để BTC đối chiếu"></div>
+<div class="field" id="partnerField" style="display:none"><label for="partner">Họ tên đồng đội <em>*</em></label><input id="partner" name="Dong_doi" placeholder="Nhập họ tên đồng đội"><label for="partnerBirthDate">Ngày sinh đồng đội <em>*</em></label><input id="partnerBirthDate" name="Ngay_sinh_dong_doi" type="date" max="2027-01-17"><span class="hint">Đồng đội cần đăng ký hồ sơ riêng. BTC sẽ kiểm tra ngày sinh và đối chiếu ghép cặp.</span><label for="partnerPhone">Số điện thoại đồng đội <em>*</em></label><input id="partnerPhone" name="SDT_dong_doi" type="tel" placeholder="Số điện thoại để BTC đối chiếu"></div>
 <div class="field"><label for="club">Đơn vị / câu lạc bộ</label><input id="club" name="Don_vi_cau_lac_bo" placeholder="Tên CLB hoặc đơn vị (nếu có)"></div>
 <div class="field full"><label for="note">Thông tin bổ sung</label><textarea id="note" name="Ghi_chu" placeholder="Ghi chú hoặc câu hỏi gửi Ban tổ chức..."></textarea></div>
 </div>
