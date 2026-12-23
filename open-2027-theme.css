@@ -118,3 +118,76 @@
 .open-2027-page footer a{color:#ffdf8b;text-decoration:none;text-underline-offset:3px}
 .open-2027-page footer a:hover{text-decoration:underline}
 @media(max-width:760px){.open-2027-page .detail-grid{grid-template-columns:minmax(0,1fr)}.open-2027-page .campaign-age-info{align-self:start}}
+
+
+/* Unified tournament masthead — clean text navigation, accessible on mobile. */
+.open-2027-page header.site-header{
+  position:sticky;top:0;z-index:20;
+  display:flex;flex-direction:row;justify-content:space-between;align-items:center;
+  gap:clamp(20px,3vw,44px);padding:13px max(4%,calc((100% - 1160px)/2));
+  background:#fff;border-bottom:1px solid #dce7df;
+  box-shadow:0 4px 18px #093f1d0c;
+}
+.open-2027-page header.site-header .brand{
+  display:flex;flex:0 0 auto;align-items:center;align-self:center;gap:12px;
+  color:#064728;font-size:13px;font-weight:800;line-height:1.3;
+  letter-spacing:.015em;text-decoration:none;
+}
+.open-2027-page header.site-header .brand img{width:54px;height:54px;object-fit:contain;flex:none}
+.open-2027-page header.site-header .brand span{max-width:188px}
+.open-2027-page header.site-header .nav-stack{
+  display:flex;flex:1;flex-direction:column;align-items:flex-end;gap:7px;
+  min-width:0;width:auto;
+}
+.open-2027-page header.site-header nav.main-nav{
+  display:flex;justify-content:flex-end;align-items:center;gap:19px;
+  width:100%;border:0;padding:0;margin:0;white-space:nowrap;overflow:visible;
+}
+.open-2027-page header.site-header nav.main-nav a{
+  flex:none;padding:1px 0;font-size:11px;font-weight:600;color:#68796e;
+  background:transparent;border:0;
+}
+.open-2027-page header.site-header nav.main-nav a:hover{color:#07552f}
+.open-2027-page header.site-header nav.event-nav{
+  display:flex;align-items:stretch;justify-content:flex-end;gap:2px;
+  width:100%;padding:0;overflow:visible;flex-wrap:nowrap;
+}
+.open-2027-page header.site-header nav.event-nav a{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  min-height:44px;padding:10px clamp(9px,1.2vw,16px);margin:0;
+  border:0;border-radius:6px 6px 0 0;background:transparent;
+  color:#3c5346;font-size:13px;line-height:1.35;font-weight:650;
+  text-align:center;white-space:nowrap;text-decoration:none;
+  transition:background .15s,color .15s;
+}
+.open-2027-page header.site-header nav.event-nav a:hover{
+  background:#f2f7ee;color:#07552f;
+}
+.open-2027-page header.site-header nav.event-nav a.active,
+.open-2027-page header.site-header nav.event-nav a[aria-current="page"]{
+  background:#eaf3e9;color:#064728;font-weight:800;
+}
+.open-2027-page header.site-header nav.event-nav a.active::after,
+.open-2027-page header.site-header nav.event-nav a[aria-current="page"]::after{
+  content:"";position:absolute;bottom:0;left:9px;right:9px;height:3px;
+  background:#d7b24d;border-radius:3px 3px 0 0;
+}
+.open-2027-page header.site-header a:focus-visible{outline:2px solid #16834a;outline-offset:2px}
+@media(max-width:1020px){
+  .open-2027-page header.site-header{flex-direction:column;align-items:stretch;gap:10px;padding:10px max(4%,16px) 0}
+  .open-2027-page header.site-header .brand{align-self:flex-start}
+  .open-2027-page header.site-header .brand img{width:48px;height:48px}
+  .open-2027-page header.site-header .brand span{max-width:none}
+  .open-2027-page header.site-header .nav-stack{width:100%;align-items:stretch}
+  .open-2027-page header.site-header nav.main-nav{justify-content:flex-start;gap:18px;overflow-x:auto;scrollbar-width:thin;padding:0 0 4px}
+  .open-2027-page header.site-header nav.event-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.35fr);gap:3px}
+  .open-2027-page header.site-header nav.event-nav a{white-space:normal;padding:10px 5px;font-size:12px;min-width:0}
+}
+@media(max-width:480px){
+  .open-2027-page header.site-header{padding:9px 12px 0;gap:8px}
+  .open-2027-page header.site-header .brand{font-size:12px;gap:9px}
+  .open-2027-page header.site-header .brand img{width:42px;height:42px}
+  .open-2027-page header.site-header nav.event-nav a{font-size:11px;min-height:44px;padding:8px 3px}
+  .open-2027-page header.site-header nav.main-nav a{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.open-2027-page header.site-header nav.event-nav a{transition:none}}
