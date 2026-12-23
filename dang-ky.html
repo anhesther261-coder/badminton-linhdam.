@@ -82,7 +82,7 @@ header nav.event-nav a.active:hover{color:#fff}
 <img src="https://quickchart.io/qr?text=00020101021138630010A000000727013300069710250119PSG26174165000000230208QRIBFTTA53037045802VN62560334mp_27743108_13bfiq7r050cvaip0agchd0514MM_fund_detail63047D98&size=420&margin=2&ecLevel=M" alt="Mã QR MoMo góp quỹ Trung tâm Cầu lông Linh Đàm" style="display:block;width:min(100%,260px);height:auto;image-rendering:pixelated" loading="eager"><b style="margin-top:10px;color:#BD1010">QUÉT MÃ QR MOMO</b><small style="color:#777;margin-top:4px">Vui lòng kiểm tra đúng người nhận trước khi xác nhận.</small>
 </div><div style="font-size:13px"><p><b>Ví nhận:</b> MoMo</p><p><b>Chủ ví:</b> NGUYEN BAO LAM</p><p><b>Mã nhận diện:</b> PSG2617416500000023</p><p><b>Số tiền cần chuyển:</b></p><strong id="paymentAmountDisplay" style="display:block;padding:12px;background:#fff8d7;border-radius:8px;color:#8f0909;font-size:22px">Chọn nội dung để tính lệ phí</strong><p style="margin-top:10px"><b>Nội dung chuyển khoản:</b></p><code id="transferContent" style="display:block;padding:12px;background:#fff8d7;border-radius:8px;overflow-wrap:anywhere">LE PHI DANG KY GIAI [SO DIEN THOAI DANG KY]</code><small style="color:#777">Đây là QR MoMo tĩnh do BTC cung cấp: hệ thống tự tính và hiển thị số tiền theo nội dung đăng ký, người chuyển cần nhập số tiền đó trên ứng dụng. QR không tự điền số tiền.</small></div>
 </div></div>
-<p class="footnote">Quy trình: Chuyển khoản lệ phí → Điền biểu mẫu và tải ảnh minh chứng → Nhận mã đăng ký ngay trên website → Dùng mã và số điện thoại để tra cứu hồ sơ.</p></section>
+<p class="footnote">Quy trình: Chuyển khoản lệ phí → Điền biểu mẫu và tải ảnh minh chứng → Tra cứu hồ sơ bằng số điện thoại đã đăng ký.</p></section>
 <section class="zalo-panel"><div class="zalo-visual"><i class="fa-brands fa-rocketchat"></i><b>NHÓM ZALO GIẢI ĐẤU</b><small>ẢNH / QR MỜI VÀO NHÓM SẼ ĐƯỢC CẬP NHẬT</small></div><div class="zalo-copy"><h2>Kết nối cộng đồng giải đấu</h2><p>Tham gia nhóm Zalo để nhận thông báo từ Ban tổ chức, lịch thi đấu, hướng dẫn check-in và các cập nhật quan trọng. Hiện Ban tổ chức chưa cung cấp mã QR/link mời nhóm chính thức.</p><a class="zalo-link" href="https://zalo.me/0981473028" target="_blank" rel="noopener"><i class="fa-solid fa-comment-dots"></i>&nbsp; Nhắn BTC để nhận link nhóm</a></div></section>
 <div class="back"><a href="giai-dau-2027.html"><i class="fa-solid fa-arrow-left"></i> Quay lại thông tin giải đấu</a></div>
 </main>
@@ -194,7 +194,7 @@ function setRegistrationProgress(title,detail){
   body.append(heading,desc);wrap.append(spin,body);regResult.append(wrap);
 }
 function showRegistration(d){
-  if(registrationHandled||!d||!d.ok||!d.code)return;
+  if(registrationHandled||!d||!d.ok||!d.recordRow)return;
   registrationHandled=true;registrationPending=false;
   if(responseTimer)clearTimeout(responseTimer);
   regForm.style.display='none';
@@ -204,10 +204,7 @@ function showRegistration(d){
   h.style.cssText='color:#176b35;font-size:21px;margin-bottom:12px';
   const greeting=document.createElement('p');
   greeting.style.cssText='font-size:15px;line-height:1.7;margin:10px 0 14px;color:#26364b';
-  greeting.textContent='Cảm ơn '+(d.name||'bạn')+' đã đăng ký tham gia giải đấu. Mã đăng ký của bạn là:';
-  const code=document.createElement('div');
-  code.textContent=d.code;
-  code.style.cssText='display:inline-block;padding:14px 22px;margin:0 0 14px;border:2px dashed #BD1010;border-radius:12px;background:#fff8d7;color:#8f0909;font-size:25px;font-weight:900;letter-spacing:1.2px';
+  greeting.textContent='Cảm ơn '+(d.name||'bạn')+' đã đăng ký tham gia giải đấu. Hồ sơ của bạn đã được ghi nhận thành công.';
   const meta=document.createElement('div');
   meta.style.cssText='padding:14px;background:#fff;border:1px solid #e8e2d8;border-radius:12px;font-size:13px;line-height:1.9;color:#334155';
   const fee=Number(d.fee||0).toLocaleString('vi-VN')+'đ';
@@ -217,14 +214,14 @@ function showRegistration(d){
   });
   const note=document.createElement('p');
   note.style.cssText='font-size:13px;line-height:1.75;margin-top:14px;color:#334155';
-  note.textContent='Bạn đã đăng ký thành công và hồ sơ đã được ghi nhận. Ảnh minh chứng chuyển khoản sẽ được Ban tổ chức kiểm tra, đối soát trước khi xác nhận thanh toán. Vui lòng lưu lại mã đăng ký và số điện thoại để tra cứu hồ sơ tại trang Tra cứu đăng ký.';
+  note.textContent='Bạn đã đăng ký thành công và hồ sơ đã được ghi nhận. Ảnh minh chứng chuyển khoản sẽ được Ban tổ chức kiểm tra, đối soát trước khi xác nhận thanh toán. Bạn chỉ cần sử dụng số điện thoại đã đăng ký để tra cứu hồ sơ tại trang Tra cứu đăng ký.';
   const lookup=document.createElement('p');lookup.style.marginTop='18px';
   const link=document.createElement('a');const registeredPhone=document.getElementById('phone')?.value.trim()||'';link.href='tra-cuu.html'+(registeredPhone?'?phone='+encodeURIComponent(registeredPhone):'');link.textContent='XEM TẤT CẢ HỒ SƠ ĐĂNG KÝ CỦA BẠN';
   link.style.cssText='display:inline-block;padding:13px 20px;background:#BD1010;color:#fff;border-radius:9px;text-decoration:none;font-weight:900;text-align:center';
   lookup.appendChild(link);
   const reminder=document.createElement('p');reminder.style.cssText='font-size:11px;color:#64748b;margin-top:12px;line-height:1.6';
   reminder.textContent='Nhấn nút bên trên để mở trang tra cứu. Số điện thoại đã đăng ký sẽ được điền sẵn và hệ thống tự hiển thị tất cả hồ sơ liên quan.';
-  regResult.append(h,greeting,code,meta,note,lookup,reminder);
+  regResult.append(h,greeting,meta,note,lookup,reminder);
 }
 
 regForm.addEventListener('submit',async e=>{
@@ -289,7 +286,7 @@ regForm.addEventListener('submit',async e=>{
 window.addEventListener('message',e=>{
   if(!e.data||e.data.type!=='LDNV_RESPONSE')return;
   const d=e.data.payload||{};
-  if(d.ok&&d.code){showRegistration(d);return;}
+  if(d.ok&&d.recordRow){showRegistration(d);return;}
   if(registrationPending&&!registrationHandled&&d.ok===false){
     registrationPending=false;
     if(responseTimer)clearTimeout(responseTimer);
