@@ -60,6 +60,7 @@ function doPost(e) {
     else if (action === 'adminUpdate') { requireAdmin_(p.key); result = adminUpdate_(p); }
     else result = {ok:false,message:'Yêu cầu không hợp lệ: hệ thống không nhận diện được thao tác gửi.'};
   } catch (err) { result = {ok:false,message:err.message}; }
+  if (p.responseFormat === 'json') return output_(result);
   const safe = JSON.stringify({type:'LDNV_RESPONSE',payload:result}).replace(/</g,'\\u003c');
   const html = '<!doctype html><meta charset="utf-8"><script>(function(){var msg='+safe+';try{window.top.postMessage(msg,"*");}catch(e){}try{window.parent.postMessage(msg,"*");}catch(e){}setTimeout(function(){try{window.top.postMessage(msg,"*");}catch(e){}},500);})();</script>';
   return HtmlService.createHtmlOutput(html);
