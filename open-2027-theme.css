@@ -107,3 +107,14 @@
   #open-2027-promo .ld-btn{flex:1 1 120px;justify-content:center;padding:11px 12px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){#open-2027-promo .ld-btn{transition:none}.open-2027-page .btn{transition:none}}
+
+/* Finish the tournament-specific navigation and page rhythm. */
+.open-2027-page .detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.open-2027-page .detail-card{display:flex;flex-direction:column;align-items:flex-start}
+.open-2027-page .detail-card p{flex:1;margin-bottom:16px}
+.open-2027-page .detail-card .btn{margin-top:auto}
+.open-2027-page .campaign-age-info{align-self:center}
+.open-2027-page footer{margin-top:18px;padding:22px 20px;text-align:center;background:#042f1b;color:#e1ebdf;font-size:12px;border-top:2px solid #c9a74a}
+.open-2027-page footer a{color:#ffdf8b;text-decoration:none;text-underline-offset:3px}
+.open-2027-page footer a:hover{text-decoration:underline}
+@media(max-width:760px){.open-2027-page .detail-grid{grid-template-columns:minmax(0,1fr)}.open-2027-page .campaign-age-info{align-self:start}}
