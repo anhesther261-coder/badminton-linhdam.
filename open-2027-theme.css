@@ -1,0 +1,109 @@
+
+/* LINHDAM OPEN II — official campaign (2027).
+   Scoped to tournament pages and the homepage tournament promotion. */
+.open-2027-page{
+  --open-deep:#042c17;--open-forest:#064728;--open-green:#09673a;--open-bright:#16834a;
+  --open-gold:#ffe38b;--open-orange:#f9a338;--open-ink:#133b28;--open-paper:#f5f8f3;
+  --green:var(--open-forest);--green2:var(--open-bright);--gold:var(--open-gold);--yellow:var(--open-gold);--blue:var(--open-green);--navy:var(--open-deep);
+  --ink:#163729;--muted:#5b7163;--line:#dbe6da;
+  background:radial-gradient(ellipse at 12% -2%,#c1dacb66,transparent 32%),radial-gradient(ellipse at 100% 18%,#ffe38b38,transparent 29%),#f4f8f3;
+  background-attachment:scroll;
+}
+.open-2027-page .top{background:linear-gradient(100deg,#032e1a,#075329);color:#ffe8a0;border-bottom:2px solid #e5b84b}
+.open-2027-page header{border-bottom:1px solid #dbe8dc;box-shadow:0 4px 16px #04351b0a}
+.open-2027-page header .brand{color:#064728}
+.open-2027-page header nav.main-nav a:hover{color:#09673a}
+.open-2027-page header nav.event-nav a{background:#f1f7ef;border-color:#dfe9dc;color:#315541}
+.open-2027-page header nav.event-nav a.active{background:#064728;border-color:#064728;color:#ffe8a0}
+.open-2027-page header nav.event-nav a.active:hover{color:#fff}
+.open-2027-page header nav.event-nav a:hover{border-color:#09673a;color:#064728}
+.open-2027-page .hero:not(.official-cover),.open-2027-page .intro,.open-2027-page .cta{
+  position:relative;isolation:isolate;overflow:hidden;color:#fff;
+  background:linear-gradient(112deg,#032b17 0%,#07532b 62%,#12813e 100%);border:1px solid #0a683d;
+  box-shadow:0 15px 37px #043b1920;
+}
+.open-2027-page .hero:not(.official-cover)::after,.open-2027-page .intro::after,.open-2027-page .cta::after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;inset:auto -10% -56px auto;width:56%;height:125px;border-top:4px solid #ffda707c;border-radius:50%;transform:rotate(-15deg);box-shadow:0 -12px 0 #f7a12744,0 -30px 0 #54b84435;
+}
+.open-2027-page .hero:not(.official-cover) :is(.eyebrow,.kicker,small),.open-2027-page .intro>span{color:#ffe38b}
+.open-2027-page .hero h1,.open-2027-page .intro h1,.open-2027-page .cta h3{color:#fff}
+.open-2027-page .hero p,.open-2027-page .intro p,.open-2027-page .cta p{color:#e7f6e9}
+.open-2027-page .btn.gold,.open-2027-page #lookupForm button{
+  background:linear-gradient(105deg,#ffe59b,#f4b748);color:#143a24;box-shadow:0 5px 14px #16331715;border:1px solid #f3c75a;
+}
+.open-2027-page .btn.gold:hover,.open-2027-page #lookupForm button:hover{background:#ffdf86}
+.open-2027-page .btn.outline,.open-2027-page .btn.light{border-color:#f8dc8aa8;color:#ffe9a4;background:#ffffff08}
+.open-2027-page .btn.outline:hover,.open-2027-page .btn.light:hover{background:#ffffff18}
+.open-2027-page :is(.form-card,.card,.panel,.fact,.info-panel,.fee-panel,.format-panel,.detail-card,article.section){border-color:#dce7db;box-shadow:0 9px 27px #063b1c08}
+.open-2027-page .form-card{background:#fff}
+.open-2027-page .form-card h2,.open-2027-page .card h2,.open-2027-page .section-head h2,.open-2027-page .detail-card h3{color:#064728}
+.open-2027-page .section-head span,.open-2027-page .detail-card>small{color:#8b580c}
+.open-2027-page :is(input,select,textarea):focus{border-color:#09673a;box-shadow:0 0 0 3px #09673a18}
+.open-2027-page .event-choice input,.open-2027-page input[type="checkbox"]{accent-color:#09673a}
+.open-2027-page .event-choice:has(input:checked){background:#edf6eb;border-color:#0b753d;box-shadow:0 0 0 2px #0b753d13}
+.open-2027-page .submit,.open-2027-page .toolbar button{background:linear-gradient(105deg,#064728,#0a7440);color:#fff;box-shadow:0 5px 14px #06472820}
+.open-2027-page .submit:hover,.open-2027-page .toolbar button:hover{background:#0a6033}
+.open-2027-page .fee-option strong,.open-2027-page .score-item strong,.open-2027-page .fee{color:#09673a}
+.open-2027-page .format-panel-full{background:#fff}
+.open-2027-page .stats b{color:#064728}
+.open-2027-page th{background:#e9f2e7;color:#16472d}
+.open-2027-page .cta{text-align:center;padding:28px 20px;border-radius:20px;margin:24px 0 0}
+.open-2027-page .cta h3{font-size:clamp(19px,3vw,26px);margin:0 0 8px}
+.open-2027-page .cta p{font-size:13px;margin:0 auto 18px;max-width:620px}
+.open-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+
+/* The poster is artwork, not a text background: never crop, tint, or obscure it. */
+.open-2027-page .official-cover{padding:0;background:#032e17;border:1px solid #175a32;border-radius:24px;box-shadow:0 18px 44px #053b1d26;overflow:hidden}
+.open-2027-page .official-cover::after{display:none}
+.official-cover .cover-art{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+.official-cover .cover-actions{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:22px 26px;border-top:1px solid #ecd27952;background:linear-gradient(110deg,#032e17,#084e2a)}
+.official-cover .cover-actions p{margin:0;font-size:13px;max-width:none;color:#e0f0dd}
+.official-cover .cover-actions strong{display:block;color:#ffe29a;font-size:15px}
+.official-cover .hero-bottom{margin:0}
+.open-2027-page .campaign-schedule,.open-2027-page .campaign-ages{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:24px;align-items:start;margin:24px 0 38px}
+.open-2027-page .campaign-schedule .event-info-grid{grid-template-columns:1fr;gap:16px;margin:0;min-width:0}
+.campaign-media{display:block;max-width:450px;width:100%;justify-self:center;border:1px solid #e1c46c66;border-radius:18px;overflow:hidden;box-shadow:0 12px 25px #063c1d1c;background:#06331d}
+.campaign-media img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain}
+.campaign-media:focus-visible{outline:3px solid #ad7c12;outline-offset:4px}
+.open-2027-page .campaign-ages{grid-template-columns:minmax(0,.8fr) minmax(0,1fr)}
+.campaign-age-info{display:grid;gap:12px;align-content:start}
+.campaign-age-info .section-head{text-align:left;margin:0 0 5px}
+.campaign-age-info .section-head h2{margin:0 0 8px}
+.campaign-age-info .section-head p{font-size:13px;color:#5b7163;max-width:520px}
+.campaign-age-row{display:flex;align-items:center;gap:16px;padding:16px 18px;background:#fff;border:1px solid #dae6d9;border-radius:14px;box-shadow:0 5px 18px #043b1a07}
+.campaign-age-row>strong{flex:none;width:62px;text-align:center;font-size:24px;color:#07532c;font-weight:900;letter-spacing:-1px}
+.campaign-age-row p{margin:0;font-size:13px;font-weight:700;color:#173e29}
+.campaign-age-row small{font-size:11px;color:#64766a}
+.campaign-minimum{padding:12px 15px;margin:1px 0 0;border-left:3px solid #eea833;background:#fff7df;border-radius:6px;color:#61470d;font-size:12px}
+.open-2027-page .fee-panel{grid-column:1/-1}
+.open-2027-page .fee-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+.open-2027-page .fee-option.fee-combo{grid-column:auto}
+
+/* Keep the main center site's identity unchanged outside its Open 2027 promotion. */
+#open-2027-promo{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,.9fr);gap:0;padding:0;border:1px solid #165b35;border-radius:21px;overflow:hidden;isolation:isolate;background:linear-gradient(120deg,#032d17,#07542b);box-shadow:0 14px 35px #073c2021}
+#open-2027-promo::before{display:none}
+#open-2027-promo .ld-promo-art{display:block;min-height:0;background:transparent;border-radius:0;align-self:stretch}
+#open-2027-promo .ld-promo-art img{display:block;width:100%;height:100%;aspect-ratio:16/9;object-fit:contain;object-position:center;background:#042f19}
+#open-2027-promo .ld-promo-copy{padding:clamp(20px,3vw,32px)}
+#open-2027-promo h2{font-size:clamp(20px,2.7vw,33px);line-height:1.2;letter-spacing:-.035em;color:#fff}
+#open-2027-promo h2 strong{color:#ffe38b}
+#open-2027-promo .ld-kicker{color:#ffda7e;letter-spacing:.08em}
+#open-2027-promo .ld-promo-copy p{color:#e6f4e6;margin-bottom:15px}
+#open-2027-promo .ld-btn-gold{background:linear-gradient(105deg,#ffe59b,#f4b748);color:#143a24}
+#open-2027-promo .ld-btn-light{background:transparent;border:1px solid #f8dc8a91;color:#ffe8a0}
+@media(max-width:760px){
+  .open-2027-page .official-cover{border-radius:16px}
+  .official-cover .cover-actions{gap:12px;padding:16px}
+  .official-cover .hero-bottom{width:100%;gap:8px}
+  .official-cover .hero-bottom .btn{justify-content:center;flex:1 1 140px;padding:12px 10px;font-size:11px}
+  .open-2027-page .campaign-schedule,.open-2027-page .campaign-ages{grid-template-columns:minmax(0,1fr);gap:16px;margin:22px 0 30px}
+  .open-2027-page .campaign-ages .campaign-age-info{order:-1}
+  .campaign-media{max-width:390px}
+  .open-2027-page .fee-options{grid-template-columns:1fr}
+  #open-2027-promo{grid-template-columns:minmax(0,1fr);border-radius:16px}
+  #open-2027-promo .ld-promo-art img{height:auto}
+  #open-2027-promo .ld-promo-copy{padding:18px}
+  #open-2027-promo .ld-promo-actions{gap:8px}
+  #open-2027-promo .ld-btn{flex:1 1 120px;justify-content:center;padding:11px 12px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#open-2027-promo .ld-btn{transition:none}.open-2027-page .btn{transition:none}}
