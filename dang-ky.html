@@ -123,7 +123,7 @@ footer{line-height:1.8}
 <div class="payment-grid">
 <div style="min-height:260px;border:2px solid #f3a6c5;border-radius:18px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center">
 <img src="https://quickchart.io/qr?text=00020101021138630010A000000727013300069710250119PSG26174165000000230208QRIBFTTA53037045802VN62560334mp_27743108_13bfiq7r050cvaip0agchd0514MM_fund_detail63047D98&size=420&margin=2&ecLevel=M" alt="Mã QR MoMo góp quỹ Trung tâm Cầu lông Linh Đàm" style="display:block;width:min(100%,260px);height:auto;image-rendering:pixelated" loading="eager"><b style="margin-top:10px;color:#BD1010">QUÉT MÃ QR MOMO</b><small style="color:#777;margin-top:4px">Vui lòng kiểm tra đúng người nhận trước khi xác nhận.</small>
-</div><div style="font-size:13px"><p><b>Ví nhận:</b> MoMo</p><p><b>Chủ ví:</b> NGUYEN BAO LAM</p><p><b>Mã nhận diện:</b> PSG2617416500000023</p><p><b>Số tiền cần chuyển:</b></p><strong id="paymentAmountDisplay" style="display:block;padding:12px;background:#fff8d7;border-radius:8px;color:#8f0909;font-size:22px">Chọn nội dung để tính lệ phí</strong><p style="margin-top:10px"><b>Nội dung chuyển khoản:</b></p><code id="transferContent" style="display:block;padding:12px;background:#fff8d7;border-radius:8px;overflow-wrap:anywhere">LE PHI DANG KY GIAI [SO DIEN THOAI DANG KY]</code><small style="color:#777">Đây là QR MoMo tĩnh do BTC cung cấp: hệ thống tự tính và hiển thị số tiền theo nội dung đăng ký, người chuyển cần nhập số tiền đó trên ứng dụng. QR không tự điền số tiền.</small></div>
+</div><div style="font-size:13px"><p><b>Ví nhận:</b> MoMo</p><p><b>Chủ ví:</b> NGUYEN BAO LAM</p><p><b>Mã nhận diện:</b> PSG2617416500000023</p><p><b>Số tiền cần chuyển:</b></p><strong id="paymentAmountDisplay" style="display:block;padding:12px;background:#fff8d7;border-radius:8px;color:#8f0909;font-size:22px">Chọn nội dung để tính lệ phí</strong><p style="margin-top:10px"><b>Nội dung chuyển khoản:</b></p><code id="transferContent" style="display:block;padding:12px;background:#fff8d7;border-radius:8px;overflow-wrap:anywhere">LE PHI DANG KY GIAI - [SDT] - [HO TEN]</code><small style="color:#777">Đây là QR MoMo tĩnh do BTC cung cấp: hệ thống tự tính và hiển thị số tiền theo nội dung đăng ký, người chuyển cần nhập số tiền đó trên ứng dụng. QR không tự điền số tiền.</small></div>
 </div></section>
 <div class="field full" id="proofField" style="margin-top:18px;padding:18px;border:1px solid #ead9a6;border-radius:16px;background:#fffdf5">
 <h2>Bước 2. Tải ảnh chuyển khoản</h2>
@@ -194,10 +194,13 @@ function updateGroupRoute(){
 function updateTransferContent(){
   const phoneValue=(document.getElementById('phone')?.value||'').trim().replace(/\s+/g,' ');
   const transfer=document.getElementById('transferContent');
-  if(transfer)transfer.textContent='LE PHI DANG KY GIAI '+(phoneValue||'[SO DIEN THOAI DANG KY]');
+  const nameValue=(document.getElementById('name')?.value||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/\s+/g,' ').toUpperCase();
+  if(transfer)transfer.textContent='LE PHI DANG KY GIAI - '+(phoneValue||'[SDT]')+' - '+(nameValue||'[HO TEN]');
 }
 document.getElementById('phone')?.addEventListener('input',updateTransferContent);
 document.getElementById('phone')?.addEventListener('change',updateTransferContent);
+document.getElementById('name')?.addEventListener('input',updateTransferContent);
+document.getElementById('name')?.addEventListener('change',updateTransferContent);
 updateTransferContent();
 
 function updateFee(){
