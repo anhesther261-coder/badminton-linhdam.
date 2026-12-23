@@ -22,6 +22,7 @@ function setup() {
   const newRows = oldRows.map(row => HEADERS.map(h => oldMap[h] === undefined ? '' : row[oldMap[h]]));
 
   sh.clearContents();
+  if (sh.getMaxColumns() < HEADERS.length) sh.insertColumnsAfter(sh.getMaxColumns(), HEADERS.length - sh.getMaxColumns());
   if (sh.getMaxColumns() > HEADERS.length) sh.deleteColumns(HEADERS.length + 1, sh.getMaxColumns() - HEADERS.length);
   sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
   if (newRows.length) sh.getRange(2, 1, newRows.length, HEADERS.length).setValues(newRows);
@@ -261,7 +262,7 @@ function adminUpdate_(p) {
   const sh=sheet_(),map=headerMap_(sh),row=Number(p.row),phone=normalizePhone_(p.phone);
   if (!Number.isInteger(row)||row<2||row>sh.getLastRow()) throw new Error('Hồ sơ không còn tồn tại. Vui lòng tải lại danh sách.');
   const r=readRecord_(sh.getRange(row,1,1,sh.getLastColumn()).getValues()[0],map);
-  if (!phone||normalizePhone_(r.phone)!==phone) throw new Error('Không xác định được hồ sơ cần cập nhật. Vui lòng tải lại danh sách.');
+  if (!phone||normalizePhone_(r.phone)!==phone||normalizeDuplicateText_(r.name)!==normalizeDuplicateText_(p.name)||formatDate_(r.date)!==String(p.date||'')) throw new Error('Hồ sơ đã thay đổi vị trí hoặc thông tin. Vui lòng tải lại danh sách trước khi cập nhật.');
   if (p.payment) sh.getRange(row,col_(map,'ThanhToan')).setValue(p.payment);
   if (p.payment==='Đã thanh toán'&&!p.status) sh.getRange(row,col_(map,'TrangThai')).setValue('Đăng ký thành công');
   if (p.status) sh.getRange(row,col_(map,'TrangThai')).setValue(p.status);
@@ -306,4 +307,3 @@ function output_(obj,callback) {
   if (callback&&/^[A-Za-z_$][\w$]*$/.test(callback)) return ContentService.createTextOutput(callback+'('+json+');').setMimeType(ContentService.MimeType.JAVASCRIPT);
   return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }
-function nextPairCode_() { return 'PAIR27-'+Utilities.getUuid().replace(/-/g,'').slice(0,8).toUpperCase(); }
