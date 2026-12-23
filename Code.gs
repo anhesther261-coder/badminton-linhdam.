@@ -245,7 +245,7 @@ function proofStatus_(row,phone) {
 }
 function publicList_() {
   const sh=sheet_(),map=headerMap_(sh),rows=sh.getDataRange().getValues();
-  const athletes=rows.slice(1).map(row=>readRecord_(row,map)).map(r=>({
+  const athletes=rows.slice(1).map(row=>readRecord_(row,map)).filter(r=>String(r.payment||'').trim()==='Đã thanh toán'&&String(r.status||'').trim()==='Đăng ký thành công').map(r=>({
     name:String(r.name||'').trim(),ageGroup:String(r.ageGroup||'').trim(),event:String(r.event||'').trim()
   })).filter(r=>r.name&&r.ageGroup&&r.event);
   return {ok:true,athletes};

@@ -131,7 +131,10 @@ input::placeholder{color:#89958c}
 @media(max-width:350px){.heading-poster{width:90px;flex-basis:90px}.record{grid-template-columns:1fr}.record-money{border-left:0;border-top:1px solid #e2eae1;padding:10px 0 0}.record-edit{grid-column:1}.status-grid{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr}.toolbar .search,.toolbar .actions{grid-column:1}.button-row{justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-</head>
+<style>
+.event-overview{margin:18px 0;padding:22px}.event-overview-header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}.event-overview-header h2{margin:0;font-size:19px}.event-overview-header p{font-size:13px;color:#597166;margin:6px 0 0}.event-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.event-age{background:#f3f8f4;border:1px solid #dae8de;border-radius:12px;padding:12px}.event-age>h3{font-size:16px;color:#07552f;margin:0 0 10px}.event-item{display:flex;gap:5px;align-items:stretch;margin:8px 0}.event-tile{flex:1;text-align:left;border:1px solid #d7e4da;border-radius:9px;background:#fff;padding:10px;cursor:pointer;font-family:inherit;color:#20392a;min-width:0}.event-tile[aria-pressed=true]{border:2px solid #087848;background:#e7f4e9}.event-tile strong{display:block;font-size:13px}.event-tile small{display:block;font-size:11px;margin-top:4px;color:#5c6f63}.event-tile .met{color:#08643d;font-weight:800}.event-progress{height:6px;background:#e1e8e2;border-radius:6px;margin-top:7px;overflow:hidden}.event-progress span{display:block;height:100%;background:#dfa93a}.event-tile .qualified span{background:#0a874a}.event-link{align-self:center;font-size:11px;color:#07552f;text-decoration:underline;padding:4px}.category-title{margin:10px 0 2px;font-size:15px;font-weight:800;color:#07552f}.group-filters{display:flex;gap:10px;padding:2px 0 14px;flex-wrap:wrap;align-items:end}.group-filters .field{min-width:150px;flex:1;max-width:240px}.group-filters .btn{white-space:nowrap}.group-filters label{display:block}.overview-note{font-size:12px;color:#526b5b;margin-top:10px}.list-heading{flex-wrap:wrap}
+@media(max-width:780px){.event-grid{grid-template-columns:1fr}.event-age{padding:10px}.event-overview{padding:14px}.group-filters .field{min-width:128px}.event-link{font-size:12px}}
+</style></head>
 <body>
 <header class="brand-bar"><div class="brand-inner"><div><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><div><div class="brand-title">LINHDAM OPEN II – 2027</div><span class="brand-sub">Khu vực Ban tổ chức</span></div></div><a class="brand-link" href="giai-dau-2027.html">Trang giải đấu</a></div></header>
 <main class="wrap">
@@ -145,6 +148,8 @@ input::placeholder{color:#89958c}
 <button type="button" class="stat paid" data-filter="paid" aria-pressed="false"><span>Đã thanh toán</span><strong id="nPaid">0</strong></button>
 <button type="button" class="stat done" data-filter="done" aria-pressed="false"><span>Đăng ký thành công</span><strong id="nDone">0</strong></button>
 </div>
+<section class="card event-overview" aria-label="Tiến độ nội dung"><div class="event-overview-header"><div><h2>Tiến độ theo nhóm tuổi &amp; nội dung</h2><p>Chỉ tính VĐV/cặp đã hoàn tất thanh toán và đăng ký.</p></div><a class="btn secondary" href="https://docs.google.com/spreadsheets/d/1NMa3vXGEbyWNqrv2cvXKp7zqqpLgudzuJbnXjh-xHH4/edit#gid=270099" target="_blank" rel="noopener noreferrer">Mở Google Sheet ↗</a></div><div id="eventOverview" class="event-grid"></div><div class="overview-note">Điều kiện tổ chức: đủ 16 VĐV với nội dung đơn hoặc 16 cặp đã ghép và được duyệt với nội dung đôi. Bấm nội dung để lọc hồ sơ.</div></section>
+<div class="group-filters"><div class="field"><label for="ageFilter">Nhóm tuổi</label><select id="ageFilter"><option value="">Tất cả nhóm tuổi</option><option>U14</option><option>U16</option><option>U19</option></select></div><div class="field"><label for="eventFilter">Nội dung</label><select id="eventFilter"><option value="">Tất cả nội dung</option><option>Đơn nam</option><option>Đơn nữ</option><option>Đôi nam</option><option>Đôi nam nữ</option></select></div><button id="clearGroup" type="button" class="btn secondary">Tất cả nhóm</button></div>
 <div class="card toolbar">
 <div class="field search"><label for="search">Tìm hồ sơ</label><input id="search" type="search" placeholder="Tên, số điện thoại, nội dung, đồng đội..."></div>
 <div class="field"><label for="paymentFilter">Thanh toán</label><select id="paymentFilter"><option value="">Tất cả</option><option>Chờ đối soát</option><option>Đã thanh toán</option><option>Hoàn tiền</option></select></div>
@@ -158,9 +163,12 @@ input::placeholder{color:#89958c}
 <p class="footer">Trung tâm Cầu lông Linh Đàm · Dữ liệu nội bộ Ban tổ chức</p>
 </section>
 </main>
+<script src="tournament-roster.js"></script>
 <script>
 'use strict';
 const API_URL='https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec';
+const Roster=window.TournamentRoster;
+const SHEET_URL='https://docs.google.com/spreadsheets/d/1NMa3vXGEbyWNqrv2cvXKp7zqqpLgudzuJbnXjh-xHH4/edit';
 const PAYMENT=['Chờ đối soát','Đã thanh toán','Hoàn tiền'];
 const STATUS=['Đã tiếp nhận','Đăng ký thành công','Cần bổ sung','Từ chối'];
 const $=id=>document.getElementById(id);
@@ -191,7 +199,7 @@ function updateStats(){
  $('nAll').textContent=records.length;
  $('nWaiting').textContent=records.filter(r=>r.payment==='Chờ đối soát').length;
  $('nPaid').textContent=records.filter(r=>r.payment==='Đã thanh toán').length;
- $('nDone').textContent=records.filter(r=>r.status==='Đăng ký thành công').length;
+ $('nDone').textContent=records.filter(Roster.approved).length;
  document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===quickFilter)));
 }
 function pairState(r){
@@ -204,8 +212,9 @@ function pairState(r){
 }
 function pendingRank(r){return r.payment==='Chờ đối soát'?0:1}
 function filtered(){
+ const age=$('ageFilter').value,event=$('eventFilter').value;
  const q=normalize($('search').value),p=$('paymentFilter').value,st=$('statusFilter').value,pair=$('pairFilter').value;
- return records.filter(r=>(!q||normalize([r.name,r.phone,r.event,r.partner,r.ageGroup].join(' ')).includes(q))&&(!p||r.payment===p)&&(!st||r.status===st)&&(!pair||pairState(r)===pair)).sort((a,b)=>pendingRank(a)-pendingRank(b));
+ return records.filter(r=>(!age||s(r.ageGroup).trim().toUpperCase()===age)&&(!event||Roster.categories.some(c=>c.event===event&&Roster.matches(r,c)))&&(!q||normalize([r.name,r.phone,r.event,r.partner,r.ageGroup].join(' ')).includes(q))&&(!p||r.payment===p)&&(!st||r.status===st)&&(!pair||pairState(r)===pair)).sort((a,b)=>pendingRank(a)-pendingRank(b));
 }
 function selectTone(select){const v=select.value;select.className=v==='Chờ đối soát'||v==='Cần bổ sung'?'wait':v==='Đã thanh toán'||v==='Đăng ký thành công'?'good':v==='Hoàn tiền'||v==='Từ chối'?'bad':'neutral'}
 function statusField(title,options,current,onChange,disable){
@@ -269,10 +278,35 @@ function makeRecord(r){
  edit.append(statusGrid,action,bottom);card.append(info,moneyBox,edit);return card;
 }
 function updateCount(){const n=filtered().length,dirty=dirtyCount();$('visibleCount').textContent=n+'/'+records.length+' hồ sơ'+(dirty?' · '+dirty+' chưa lưu':'')}
+function renderOverview(){
+ const root=$('eventOverview'),groups=Roster.groups(records);root.replaceChildren();
+ for(const age of ['U14','U16','U19']){
+   const box=element('section','event-age');box.append(element('h3','',age));
+   groups.filter(g=>g.age===age).forEach(g=>{
+     const row=element('div','event-item'),button=element('button','event-tile');button.type='button';
+     const selected=$('ageFilter').value===g.age&&$('eventFilter').value===g.event;
+     button.setAttribute('aria-pressed',String(selected));
+     button.append(element('strong','',g.event),element('small','',g.registrations+' hồ sơ · '+g.approvedAthletes+' VĐV đã duyệt'),element('small',g.qualified?'met':'',g.eligible+'/16 '+g.unit+' · '+(g.qualified?'Đủ điều kiện':'Thiếu '+g.missing+' '+g.unit)));
+     const progress=element('div','event-progress'+(g.qualified?' qualified':'')),bar=element('span');bar.style.width=Math.min(100,g.eligible/16*100)+'%';progress.append(bar);button.append(progress);
+     button.addEventListener('click',()=>{$('ageFilter').value=g.age;$('eventFilter').value=g.event;render();$('records').scrollIntoView({block:'start',behavior:'smooth'})});
+     const a=element('a','event-link','Sheet ↗');a.href=SHEET_URL+'#gid='+g.sheetId;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','Mở sheet '+g.age+' '+g.event);
+     row.append(button,a);box.append(row);
+   });
+   root.append(box);
+ }
+}
 function render(){
- updateStats();const list=$('records'),visible=filtered();list.replaceChildren();
+ updateStats();renderOverview();const list=$('records'),visible=filtered();list.replaceChildren();
  if(!visible.length)list.append(element('div','card empty',records.length?'Không có hồ sơ phù hợp với bộ lọc.':'Chưa có hồ sơ đăng ký.'));
- else for(const r of visible)list.append(makeRecord(r));
+ else {
+ const ages=['U14','U16','U19','Khác'];
+ for(const age of ages){
+   const items=visible.filter(r=>age==='Khác'?!ages.slice(0,3).includes(s(r.ageGroup).trim().toUpperCase()):s(r.ageGroup).trim().toUpperCase()===age);
+   if(!items.length)continue;
+   list.append(element('h3','category-title',age+($('eventFilter').value?' · '+$('eventFilter').value:'')+' — '+items.length+' hồ sơ'));
+   for(const r of items)list.append(makeRecord(r));
+ }
+ }
  updateCount();updateButtons();
 }
 async function load({initial=false,quiet=false}={}){
@@ -283,7 +317,7 @@ async function load({initial=false,quiet=false}={}){
    const result=await jsonp({action:'adminList',key:auth});
    if(!result?.ok)throw Error(result?.message||'Không tải được danh sách.');
    if(!Array.isArray(result.rows))throw Error('Dữ liệu hồ sơ không hợp lệ.');
-   activeKey=auth;records=result.rows;recordMap=new Map(records.map(r=>[keyOf(r),r]));
+   activeKey=auth;records=result.rows.filter(Roster.valid);recordMap=new Map(records.map(r=>[keyOf(r),r]));
    // Keep edits only if the identity is unchanged. Never overwrite another row.
    const ids=new Set(records.map(keyOf));for(const k of drafts.keys())if(!ids.has(k))drafts.delete(k);
    for(const r of records)if(!changed(r))drafts.delete(keyOf(r));
@@ -333,31 +367,31 @@ window.addEventListener('message',async e=>{
 });
 function selectFilter(filter){
  quickFilter=filter;
- $('paymentFilter').value=filter==='waiting'?'Chờ đối soát':filter==='paid'?'Đã thanh toán':'';
+ $('paymentFilter').value=filter==='waiting'?'Chờ đối soát':filter==='paid'||filter==='done'?'Đã thanh toán':'';
  $('statusFilter').value=filter==='done'?'Đăng ký thành công':'';
  render();
 }
 function manualFilter(){
  const p=$('paymentFilter').value,st=$('statusFilter').value;
- quickFilter=!p&&!st?'all':p==='Chờ đối soát'&&!st?'waiting':p==='Đã thanh toán'&&!st?'paid':!p&&st==='Đăng ký thành công'?'done':'custom';
+ quickFilter=!p&&!st?'all':p==='Chờ đối soát'&&!st?'waiting':p==='Đã thanh toán'&&!st?'paid':p==='Đã thanh toán'&&st==='Đăng ký thành công'?'done':'custom';
  render();
 }
 $('loginForm').addEventListener('submit',e=>{e.preventDefault();load({initial:true})});
 $('refresh').addEventListener('click',()=>load());
-$('search').addEventListener('input',render);
+$('search').addEventListener('input',render);$('ageFilter').addEventListener('change',render);$('eventFilter').addEventListener('change',render);$('clearGroup').addEventListener('click',()=>{$('ageFilter').value='';$('eventFilter').value='';render()});
 $('paymentFilter').addEventListener('change',manualFilter);$('statusFilter').addEventListener('change',manualFilter);$('pairFilter').addEventListener('change',render);
 document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>selectFilter(btn.dataset.filter)));
 $('logout').addEventListener('click',()=>{
  if(pending||loading)return;
  if(dirtyCount()&&!window.confirm('Có hồ sơ chưa lưu. Đăng xuất và bỏ các thay đổi này?'))return;
  activeKey='';records=[];recordMap.clear();drafts.clear();uncertain=false;quickFilter='all';
- $('search').value='';$('paymentFilter').value='';$('statusFilter').value='';$('pairFilter').value='';$('key').value='';
+ $('search').value='';$('ageFilter').value='';$('eventFilter').value='';$('paymentFilter').value='';$('statusFilter').value='';$('pairFilter').value='';$('key').value='';
  $('records').replaceChildren();$('msg').textContent='';$('loginMsg').textContent='';$('panel').hidden=true;$('loginCard').hidden=false;$('key').focus();
 });
 function csvCell(v){let value=s(v);if(/^[=+@\-\t\r]/.test(value))value="'"+value;return '"'+value.replace(/"/g,'""')+'"'}
 $('csv').addEventListener('click',()=>{
  const header=['Thời gian','Họ tên','Điện thoại','Ngày sinh','Nhóm tuổi','Nội dung','Đồng đội','SĐT đồng đội','Mã cặp','Trạng thái ghép cặp','Lệ phí','Thanh toán','Trạng thái','Ghi chú'];
- const rows=records.map(r=>[r.date,r.name,r.phone,r.birthDate,r.ageGroup,r.event,r.partner,r.partnerPhone,r.pairCode,r.pairStatus,r.fee,r.payment,r.status,r.note]);
+ const rows=filtered().map(r=>[r.date,r.name,r.phone,r.birthDate,r.ageGroup,r.event,r.partner,r.partnerPhone,r.pairCode,r.pairStatus,r.fee,r.payment,r.status,r.note]);
  const csv=[header,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n');
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='danh-sach-dang-ky-LinhDam-Open-II-2027.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
