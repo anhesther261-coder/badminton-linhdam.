@@ -226,6 +226,7 @@ function showRegistration(d){
 
 regForm.addEventListener('submit',async e=>{
   e.preventDefault();
+  if(registrationPending||registrationHandled||regForm.querySelector('.submit').disabled)return;
   if(!regForm.reportValidity())return;
   const chosenEvents=selectedEvents();
   if(!chosenEvents.length){alert('Vui lòng chọn ít nhất một nội dung thi đấu.');eventChoices.scrollIntoView({behavior:'smooth',block:'center'});return;}
@@ -271,30 +272,46 @@ regForm.addEventListener('submit',async e=>{
   const originalNote=noteField.dataset.originalNote??noteField.value;
   noteField.dataset.originalNote=originalNote;
   noteField.value='Nhóm tuổi: '+ageGroupSelect.value+'; Ngày sinh: '+birthDateInput.value+'; Các nội dung đăng ký: '+selectedEvents().join(', ')+'; '+(isDoubles?'Đồng đội: '+document.getElementById('partner').value+'; Ngày sinh đồng đội: '+document.getElementById('partnerBirthDate').value+'; SĐT đồng đội: '+document.getElementById('partnerPhone').value+'; ':'')+'Lệ phí dự kiến: '+feeAmount.value+'đ. '+originalNote;
-  regResult.style.display='none';
-  HTMLFormElement.prototype.submit.call(regForm);
-  if(responseTimer)clearTimeout(responseTimer);
-  responseTimer=setTimeout(()=>{
-    if(!registrationPending||registrationHandled)return;
-    registrationPending=false;
-    regResult.style.display='block';
-    regResult.textContent='Hệ thống chưa trả phản hồi xác nhận. Để tránh tạo hồ sơ trùng, vui lòng chưa gửi lại biểu mẫu ngay. Hãy liên hệ Ban tổ chức và cung cấp số điện thoại đã đăng ký để được hỗ trợ.';
-    button.disabled=false;button.innerHTML='<i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ';
-  },25000);
-});
-// Phản hồi trực tiếp là ưu tiên; iframe có thể không chuyển được postMessage trong một số môi trường.
-window.addEventListener('message',e=>{
-  if(!e.data||e.data.type!=='LDNV_RESPONSE')return;
-  const d=e.data.payload||{};
-  if(d.ok&&d.recordRow){showRegistration(d);return;}
-  if(registrationPending&&!registrationHandled&&d.ok===false){
-    registrationPending=false;
-    if(responseTimer)clearTimeout(responseTimer);
-    regResult.style.display='block';
-    regResult.textContent=d.message||'Máy chủ chưa tiếp nhận được hồ sơ. Vui lòng kiểm tra thông tin và thử gửi lại.';
-    const button=regForm.querySelector('.submit');
-    button.disabled=false;button.innerHTML='<i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ';
+  setRegistrationProgress('Đang gửi hồ sơ','Vui lòng giữ trang mở trong khi hệ thống lưu thông tin và ảnh minh chứng.');
+  const submittedAt=Date.now();
+  const fields=Object.fromEntries(new FormData(regForm).entries());
+  const request={...fields,action:'register'};
+  const check={action:'verify',phone:fields.So_dien_thoai,name:fields.Ho_va_ten,event:fields.Noi_dung_thi_dau,partner:fields.Dong_doi||'',since:submittedAt};
+  try{
+    const result=await registrationApi(request,25000);
+    if(result.ok&&result.recordRow){showRegistration(result);return;}
+    if(!result.uncertain&&result.ok===false){
+      registrationPending=false;
+      regResult.style.display='block';
+      regResult.textContent=result.message||'Hồ sơ chưa được tiếp nhận. Vui lòng kiểm tra lại.';
+      button.disabled=false;button.innerHTML='<i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ';
+      return;
+    }
+  }catch(_){}
+  // A lost response is not a failed registration. Never resend the POST automatically.
+  setRegistrationProgress('Đang xác minh hồ sơ','Hệ thống kiểm tra Google Sheet trước khi đưa ra kết quả. Vui lòng không gửi lại.');
+  for(let attempt=0;attempt<4;attempt++){
+    if(attempt)await new Promise(resolve=>setTimeout(resolve,2200));
+    try{
+      const checked=await registrationApi(check,9000);
+      if(checked.ok&&checked.verified&&checked.recordRow){showRegistration(checked);return;}
+    }catch(_){}
   }
+  registrationPending=false;
+  regResult.style.display='block';
+  regResult.textContent='Hệ thống chưa xác minh được hồ sơ vừa gửi. Để tránh hồ sơ trùng, vui lòng tra cứu bằng số điện thoại hoặc liên hệ Ban tổ chức trước khi gửi lại.';
+  button.textContent='CHƯA XÁC MINH ĐƯỢC';
+  // Leave the submit button disabled because the register request may have completed.
 });
+
+async function registrationApi(payload,timeout){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
+  try{
+    const response=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal,cache:'no-store'});
+    const result=await response.json();
+    if(!result||typeof result.ok!=='boolean')throw new Error('Phản hồi không hợp lệ');
+    return result;
+  }finally{clearTimeout(timer);}
+}
 
 </script><footer style="text-align:center;padding:20px 14px;color:#68746a;font-size:12px;border-top:1px solid #e5ece6;margin-top:28px">© 2027 Trung tâm Cầu lông Linh Đàm · <a href="https://www.facebook.com/profile.php?id=61577241694877" target="_blank" rel="noopener" style="color:#176b3a;font-weight:700">Fanpage Trung Tâm Cầu Lông Linh Đàm</a></footer></body></html>
