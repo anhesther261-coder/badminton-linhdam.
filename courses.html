@@ -108,12 +108,21 @@ button,input,select,textarea{font-size:inherit}
 footer{line-height:1.8}
 @media(max-width:600px){body{line-height:1.65}input,select,textarea{font-size:16px!important}nav a{line-height:1.5}h1,h2,h3{overflow-wrap:break-word}}
 </style>
+<link rel="stylesheet" href="ld-navigation.css">
+<script src="ld-navigation.js" defer></script>
 </head>
 <body>
 <div class="top">🏸 TRUNG TÂM CẦU LÔNG LINH ĐÀM · HỌC BÀI BẢN – LUYỆN TẬP HIỆU QUẢ</div>
-<header>
-<a class="brand" href="index.html"><img src="logo.png" alt="Logo Trung tâm"><span><strong>CẦU LÔNG LINH ĐÀM</strong><small>HỌC CẦU LÔNG - HỌC KỸ NĂNG - HỌC CHIẾN THẮNG</small></span></a>
-<nav><a href="index.html">Trang chủ</a><a class="active" href="courses.html">Khóa học</a><a href="giai-dau-2027.html">Giải đấu</a><a href="co-so.html">Hệ thống sân</a><a class="nav-cta" href="index.html#datlich">Đăng ký tư vấn</a></nav>
+<header class="ld-header">
+  <a class="ld-brand" href="index.html"><img src="logo.png" alt="Logo Linh Đàm"><span>Trung Tâm Cầu Lông<strong>Linh Đàm</strong></span></a>
+  <button class="ld-mobile-menu" type="button" aria-expanded="false" aria-controls="ld-site-nav"><span aria-hidden="true" class="ld-menu-icon"></span> Menu</button>
+  <nav class="ld-nav" id="ld-site-nav" aria-label="Điều hướng trung tâm">
+    <a class="ld-nav-direct" href="index.html">Trang chủ</a>
+    <div class="ld-nav-group" data-current="true"><button class="ld-nav-trigger" type="button" aria-expanded="false" aria-controls="ld-menu-courses">Khóa học<span class="ld-chevron" aria-hidden="true"></span></button><div class="ld-dropdown" id="ld-menu-courses" hidden><a href="courses.html" aria-current="page">Các khóa học</a><a href="index.html#tintuc">Đăng ký học thử</a><a href="index.html#datlich">Đăng ký tư vấn</a></div></div>
+    <a class="ld-nav-direct" href="co-so.html">Hệ thống sân</a>
+    <div class="ld-nav-group"><button class="ld-nav-trigger" type="button" aria-expanded="false" aria-controls="ld-menu-event">Giải đấu 2027<span class="ld-chevron" aria-hidden="true"></span></button><div class="ld-dropdown" id="ld-menu-event" hidden><a href="giai-dau-2027.html">Tổng quan giải đấu</a><a href="dieu-le-2027.html">Điều lệ</a><a href="dang-ky.html">Đăng ký giải</a><a href="tra-cuu.html">Tra cứu đăng ký</a><a href="danh-sach-vdv.html">Danh sách VĐV</a></div></div>
+    <a class="ld-nav-direct ld-coach" href="hlv.html">Cổng HLV</a>
+  </nav>
 </header>
 <section class="hero"><div class="hero-inner">
 <span class="kicker">LINH ĐÀM BADMINTON · TRAINING PROGRAMS</span>

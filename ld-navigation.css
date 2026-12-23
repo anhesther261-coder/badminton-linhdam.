@@ -1,0 +1,37 @@
+/* Shared navigation for public Linh Đàm pages. */
+header.ld-header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;flex-direction:row;gap:24px;padding:12px max(4%,calc((100% - 1200px)/2));background:#fff;border-bottom:1px solid #e1e9df;box-shadow:0 4px 20px #073a190b;overflow:visible}
+.ld-header .ld-brand{display:flex;align-items:center;gap:10px;flex:none;color:#064728;text-decoration:none;font:600 12px/1.35 Montserrat,Arial,sans-serif;letter-spacing:.01em}
+.ld-header .ld-brand img{display:block;width:52px;height:52px;object-fit:contain}
+.ld-header .ld-brand strong{display:block;font-size:18px;font-weight:800;letter-spacing:-.035em}
+.ld-header .ld-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(8px,1.5vw,24px);flex:1;min-width:0;width:auto;overflow:visible;padding:0;margin:0}
+.ld-header .ld-nav-group{position:relative;flex:none}
+.ld-header .ld-nav-direct,.ld-header .ld-nav-trigger{position:relative;display:flex;align-items:center;gap:7px;justify-content:center;min-height:44px;padding:9px 5px;white-space:nowrap;background:transparent;border:0;border-radius:0;box-shadow:none;color:#243c2d;font:650 14px/1.4 Montserrat,Arial,sans-serif;text-decoration:none;cursor:pointer}
+.ld-header .ld-nav-direct:hover,.ld-header .ld-nav-trigger:hover,.ld-header .ld-nav-trigger[aria-expanded="true"]{color:#07552f}
+.ld-header .ld-nav-direct[aria-current="page"]::after,.ld-header .ld-nav-group[data-current="true"]>.ld-nav-trigger::after,.ld-header .ld-nav-trigger[aria-expanded="true"]::after{content:"";position:absolute;height:3px;border-radius:3px;left:4px;right:4px;bottom:0;background:#d9b34e}
+.ld-header .ld-chevron{width:7px;height:7px;flex:none;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.ld-header .ld-nav-trigger[aria-expanded="true"] .ld-chevron{transform:rotate(225deg) translateY(-2px)}
+.ld-header .ld-dropdown{position:absolute;top:100%;right:0;min-width:225px;padding:7px 0;background:#fff;border:1px solid #e0e9df;border-top:3px solid #d9b34e;border-radius:0 0 12px 12px;box-shadow:0 14px 36px #123d2425;z-index:10}
+.ld-header .ld-dropdown[hidden]{display:none!important}
+.ld-header .ld-dropdown a{display:block;width:100%;padding:12px 17px;color:#30493a;font:550 13px/1.45 Montserrat,Arial,sans-serif;text-decoration:none;white-space:normal;background:transparent;border:0;border-radius:0;box-shadow:none}
+.ld-header .ld-dropdown a:hover,.ld-header .ld-dropdown a:focus-visible{background:#f0f6ed;color:#07552f}
+.ld-header .ld-dropdown a[aria-current="page"]{background:#eaf3e9;color:#064728;font-weight:750;box-shadow:inset 3px 0 #d9b34e}
+.ld-header .ld-nav-direct.ld-coach{background:#07552f;color:#fff;border:0;border-radius:8px;padding:10px 15px;font-size:13px}
+.ld-header .ld-nav-direct.ld-coach:hover{background:#096b3b;color:#fff}
+.ld-header .ld-mobile-menu{display:none}
+.ld-header :is(a,button):focus-visible{outline:2px solid #16834a;outline-offset:3px}
+@media(max-width:960px){
+ header.ld-header{padding:10px 16px;gap:12px;flex-wrap:wrap;align-items:center}
+ .ld-header .ld-brand img{width:44px;height:44px}
+ .ld-header .ld-brand strong{font-size:16px}
+ .ld-header .ld-mobile-menu{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px 13px;min-height:42px;box-shadow:none;border:1px solid #dbe7dd;background:#f5f8f3;color:#07552f;border-radius:8px;font:700 13px/1.3 Montserrat,Arial,sans-serif;cursor:pointer}
+ .ld-header .ld-menu-icon{position:relative;display:block;width:16px;height:12px;border-top:2px solid currentColor;border-bottom:2px solid currentColor}
+ .ld-header .ld-menu-icon::after{content:"";position:absolute;top:3px;left:0;width:100%;border-top:2px solid currentColor}
+ .ld-header .ld-nav{flex:0 0 100%;width:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding-top:4px;border-top:1px solid #e1e9df;max-height:65vh;overflow-y:auto}
+ .ld-header[data-ready] .ld-nav:not(.is-open){display:none}
+ .ld-header .ld-nav-direct,.ld-header .ld-nav-trigger{width:100%;justify-content:space-between;text-align:left;padding:12px 8px;min-height:46px;border-bottom:1px solid #edf2ec;font-size:14px}
+ .ld-header .ld-nav-direct[aria-current="page"]::after,.ld-header .ld-nav-group[data-current="true"]>.ld-nav-trigger::after,.ld-header .ld-nav-trigger[aria-expanded="true"]::after{left:0;right:auto;bottom:8px;top:8px;width:3px;height:auto}
+ .ld-header .ld-dropdown{position:static;min-width:0;margin:0 0 6px 9px;border:0;border-left:2px solid #dce7dc;border-radius:0;background:#f6f9f5;box-shadow:none}
+ .ld-header .ld-dropdown a{padding:11px 15px;font-size:13px}
+ .ld-header .ld-nav-direct.ld-coach{margin:8px 0 4px;width:100%;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.ld-header .ld-chevron{transition:none}}
