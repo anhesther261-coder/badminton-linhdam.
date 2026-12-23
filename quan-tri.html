@@ -25,7 +25,7 @@ $('save').onclick=()=>{
  const selected=records.find(r=>String(r.recordRow)===$('editRecord').value);
  if(!selected)return msg('Vui lòng chọn hồ sơ cần cập nhật.');
  const form=document.createElement('form');form.method='POST';form.action=API_URL;form.target='adminSubmitFrame';
- const data={action:'adminUpdate',key:$('key').value,row:selected.recordRow,phone:selected.phone,payment:$('payment').value,status:$('status').value,note:$('note').value};
+ const data={action:'adminUpdate',key:$('key').value,row:selected.recordRow,phone:selected.phone,name:selected.name,date:selected.date,payment:$('payment').value,status:$('status').value,note:$('note').value};
  Object.entries(data).forEach(([k,v])=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;form.appendChild(i)});
  document.body.appendChild(form);form.submit();form.remove();msg('Đang cập nhật hồ sơ…');
 };
