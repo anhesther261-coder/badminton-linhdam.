@@ -4,7 +4,7 @@
  const nav=header.querySelector('.ld-nav');
  const mobile=header.querySelector('.ld-mobile-menu');
  const groups=[...header.querySelectorAll('.ld-nav-group')];
- const desktop=matchMedia('(min-width: 961px) and (hover: hover)');
+ const desktop=matchMedia('(min-width: 1091px) and (hover: hover)');
  function setGroup(group,open){
    group.querySelector('.ld-nav-trigger').setAttribute('aria-expanded',String(open));
    group.querySelector('.ld-dropdown').hidden=!open;

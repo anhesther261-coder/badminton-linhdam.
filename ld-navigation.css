@@ -1,8 +1,8 @@
 /* Shared navigation for public Linh Đàm pages. */
 header.ld-header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;flex-direction:row;gap:24px;padding:12px max(4%,calc((100% - 1200px)/2));background:#fff;border-bottom:1px solid #e1e9df;box-shadow:0 4px 20px #073a190b;overflow:visible}
-.ld-header .ld-brand{display:flex;align-items:center;gap:10px;flex:none;color:#064728;text-decoration:none;font:600 12px/1.35 Montserrat,Arial,sans-serif;letter-spacing:.01em}
+.ld-header .ld-brand{display:flex;align-items:center;gap:10px;flex:none;color:#064728;text-decoration:none;font:800 12px/1.35 Montserrat,Arial,sans-serif;letter-spacing:.01em}.ld-header .ld-brand span{white-space:nowrap}
 .ld-header .ld-brand img{display:block;width:52px;height:52px;object-fit:contain}
-.ld-header .ld-brand strong{display:block;font-size:18px;font-weight:800;letter-spacing:-.035em}
+
 .ld-header .ld-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(8px,1.5vw,24px);flex:1;min-width:0;width:auto;overflow:visible;padding:0;margin:0}
 .ld-header .ld-nav-group{position:relative;flex:none}
 .ld-header .ld-nav-direct,.ld-header .ld-nav-trigger{position:relative;display:flex;align-items:center;gap:7px;justify-content:center;min-height:44px;padding:9px 5px;white-space:nowrap;background:transparent;border:0;border-radius:0;box-shadow:none;color:#243c2d;font:650 14px/1.4 Montserrat,Arial,sans-serif;text-decoration:none;cursor:pointer}
@@ -19,10 +19,10 @@ header.ld-header{position:sticky;top:0;z-index:50;display:flex;align-items:cente
 .ld-header .ld-nav-direct.ld-coach:hover{background:#096b3b;color:#fff}
 .ld-header .ld-mobile-menu{display:none}
 .ld-header :is(a,button):focus-visible{outline:2px solid #16834a;outline-offset:3px}
-@media(max-width:960px){
+@media(max-width:1090px){
  header.ld-header{padding:10px 16px;gap:12px;flex-wrap:wrap;align-items:center}
  .ld-header .ld-brand img{width:44px;height:44px}
- .ld-header .ld-brand strong{font-size:16px}
+ .ld-header .ld-brand{font-size:11px}.ld-header .ld-brand span{white-space:normal}
  .ld-header .ld-mobile-menu{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px 13px;min-height:42px;box-shadow:none;border:1px solid #dbe7dd;background:#f5f8f3;color:#07552f;border-radius:8px;font:700 13px/1.3 Montserrat,Arial,sans-serif;cursor:pointer}
  .ld-header .ld-menu-icon{position:relative;display:block;width:16px;height:12px;border-top:2px solid currentColor;border-bottom:2px solid currentColor}
  .ld-header .ld-menu-icon::after{content:"";position:absolute;top:3px;left:0;width:100%;border-top:2px solid currentColor}
