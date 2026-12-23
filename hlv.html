@@ -723,10 +723,119 @@ th{font-weight:800;letter-spacing:.055em}
 .annual-followup-card .scroll{max-height:430px}
 .annual-followup-card table{min-width:680px}
 @media(max-width:760px){.annual-summary-grid{grid-template-columns:1fr}.annual-mini-stats strong{font-size:19px}}
-.private-admin-reminders{margin:18px 0;padding:16px;border:1px solid #e8dfb8;border-radius:16px;background:#fff9e9}.private-admin-reminders h3{margin:0;color:#745711}.private-admin-reminders>.stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}.private-reminder-item{padding:12px;margin:7px 0;border:1px solid #eee7d0;border-radius:12px;background:white}.private-reminder-item .tag{margin-left:8px}@media(max-width:650px){.private-admin-reminders>.stats{grid-template-columns:1fr 1fr}}</style></head><body>
+.private-admin-reminders{margin:18px 0;padding:16px;border:1px solid #e8dfb8;border-radius:16px;background:#fff9e9}.private-admin-reminders h3{margin:0;color:#745711}.private-admin-reminders>.stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}.private-reminder-item{padding:12px;margin:7px 0;border:1px solid #eee7d0;border-radius:12px;background:white}.private-reminder-item .tag{margin-left:8px}@media(max-width:650px){.private-admin-reminders>.stats{grid-template-columns:1fr 1fr}}</style>
+<style id="coach-workspace-refresh">
+/* Visual and navigation layer: existing role actions and data remain unchanged. */
+:root{--g:#07552f;--g2:#12834b;--gold:#d6b34d;--ink:#172b22;--muted:#627369;--line:#dfe9e1;--bg:#f2f6f2;--white:#fff}
+html,body,button,input,select,textarea,summary,table,th,td,label,a,h1,h2,h3,h4,small,strong,b{font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important;font-kerning:normal}
+body{background:#f2f6f2;font-size:14px;line-height:1.6;color:var(--ink);letter-spacing:0}
+body>header{overflow:visible;min-height:72px;padding:10px max(3%,calc((100% - 1240px)/2));background:#fff;box-shadow:0 2px 14px #0b44220b;border-bottom:1px solid #dce7dd;gap:10px}
+body>header .brand{min-width:0;gap:9px;flex:1}
+body>header .brand-copy strong{font-size:13px;line-height:1.35;letter-spacing:0;font-weight:800;color:#07552f}
+body>header .brand-copy small{font-size:9px;line-height:1.35;letter-spacing:.055em;color:#6c786e}
+body>header .brand-logo{width:48px;height:48px;flex:none;box-shadow:none;filter:none;padding:0;border-radius:8px}
+body>header>a:last-child{border-radius:9px;white-space:nowrap;padding:9px 12px;font-size:12px;font-weight:650}
+body>header .pwa-install-btn{white-space:nowrap;min-height:40px}
+.portal-hero{padding:0;background:none;box-shadow:none;position:relative}
+.portal-hero::after{display:none}
+.portal-hero-inner{min-height:330px;display:flex;align-items:flex-end;max-width:1200px;overflow:hidden;border-radius:20px;background:linear-gradient(0deg,rgba(3,36,19,.96) 0%,rgba(5,57,31,.55) 40%,rgba(3,34,18,.06) 78%),url('giai1.jpg') center center/cover no-repeat;box-shadow:0 12px 30px #11391f15}
+.hero-gallery{display:none!important}
+.hero-copy{padding:34px;width:100%;max-width:560px}
+.hero-copy h1{font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-.025em;line-height:1.2}
+.hero-copy p{font-size:15px;line-height:1.7;color:#e9f4eb}
+.wrap{width:100%;max-width:1240px;padding:0 20px;margin:20px auto 50px}
+#login.panel.narrow,#config.panel.narrow{max-width:480px;border-radius:20px;margin:0 auto;padding:28px;background:#fff}
+.narrow:before{display:none}
+#login h1{font-size:27px;line-height:1.35}
+#login form label{font-size:13px;margin-top:15px}
+#login .recruit{box-shadow:none!important;background:#f6f9f5!important;border:1px solid #e0e9df!important;padding:15px!important}
+#login .recruit h2{font-size:15px}
+#login .recruit a{border-radius:9px!important;font-size:12px!important;background:#146cb4!important;font-weight:650!important}
+#login input{font-size:16px}
+@media(min-width:900px){
+ body:not(:has(#app:not(.hidden))){display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+ body:not(:has(#app:not(.hidden)))>header{grid-column:1/-1}
+ body:not(:has(#app:not(.hidden)))>.portal-hero{grid-column:1;width:100%;max-width:740px;margin:12px 0 36px auto;padding:0 0 0 28px}
+ body:not(:has(#app:not(.hidden)))>.portal-hero .portal-hero-inner{min-height:525px}
+ body:not(:has(#app:not(.hidden)))>.wrap{grid-column:2;max-width:520px;padding:0 28px 0 0;margin:12px auto 36px 0}
+}
+body:has(#app:not(.hidden))>.portal-hero{display:none}
+#app{padding:0!important;background:none;isolation:auto;border-radius:0}
+#app::before{display:none}
+#app>.workspace-welcome{background:linear-gradient(105deg,rgba(4,55,30,.97),rgba(5,82,43,.87) 60%,rgba(3,53,28,.46)),url('giai1.jpg') center 46%/cover;border:0;box-shadow:0 10px 26px #0b46241c;border-radius:18px;padding:23px 25px;margin-bottom:14px}
+#app>.workspace-welcome #welcome{color:white;font-size:clamp(19px,2vw,25px);font-weight:800;letter-spacing:0}
+#app>.workspace-welcome #roleText{color:#e0f1e3;font-size:13px}
+#app>.workspace-welcome #logout{background:#ffffff16;color:#fff;border:1px solid #ffffff70;box-shadow:none}
+#app>.workspace-welcome #logout:hover{background:#ffffff29}
+#app #coachAccountbar,.admin-accountbar{background:#fff;border:1px solid #e0e9e1;box-shadow:0 3px 12px #103a1b07;border-radius:15px;margin:0 0 12px;padding:14px 16px}
+#app .coach-account-identity small,#app .admin-account-identity small{font-size:10px;line-height:1.5;letter-spacing:0}
+#app .coach-avatar-actions,#app .admin-avatar-actions{gap:8px;align-items:center;flex-wrap:wrap}
+#app .coach-avatar-actions button,#app .admin-avatar-actions button{font-size:12px;font-weight:650;min-height:42px}
+#adminView:not(.hidden){display:block;padding-bottom:0}
+#coachView,#managerView{padding-bottom:0!important}
+#managerView>.manager-duplicate-welcome{display:none}
+#coachView>.panel,#adminView .admin-tab-panel>.panel,#managerView>.panel{background:#fff;backdrop-filter:none;border:1px solid #e0e9e1;box-shadow:0 4px 20px #123d1b07;border-radius:16px;padding:22px;margin-bottom:14px;min-width:0}
+#app .panel h2{font-size:19px;line-height:1.4;font-weight:750;letter-spacing:0;color:#07552f;margin:0 0 8px}
+#app .panel h3{font-size:15px;line-height:1.45;font-weight:700;letter-spacing:0}
+#app .panel .muted.small,.muted.small{font-size:12px;line-height:1.65}
+#app label{font-size:13px;font-weight:650;line-height:1.5;letter-spacing:0}
+#app .tag{font-size:10px;font-weight:650;letter-spacing:0}
+#app .stat{background:#f5f9f4;border:1px solid #e2ebe1;border-radius:12px;min-width:0}
+#app .stat b{font-variant-numeric:tabular-nums;font-size:clamp(19px,2.2vw,28px);line-height:1.35;overflow-wrap:anywhere;font-weight:750}
+#app input:not([type=checkbox]),#app select,#app textarea{font-size:14px;min-height:44px}
+#app table th{font-size:12px;font-weight:700;text-transform:none;letter-spacing:0;color:#43604d;background:#f2f7f2}
+#app table td{font-size:13px}
+#app .scroll,#app .horizontal-scroll,#app .session-strip{max-width:100%;overscroll-behavior-x:contain}
+#app .row>*{min-width:0;max-width:100%}
+#app .portal-task-nav{display:flex;align-items:stretch;gap:5px;padding:7px;margin:0 0 14px;background:#fff;border:1px solid #dce9df;border-radius:13px;box-shadow:0 5px 17px #123d1b0a;position:sticky;top:8px;z-index:40;overflow:visible}
+#app .portal-task-nav>button,#app .portal-nav-group>summary{border-radius:8px;min-height:46px;padding:11px 18px;font-size:13px;font-weight:700;color:#3d5747;background:transparent;border:0;box-shadow:none;text-align:center;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.4}
+#app .portal-nav-group{position:relative;min-width:0}
+#app .portal-nav-group>summary{list-style:none}
+#app .portal-nav-group>summary::-webkit-details-marker{display:none}
+#app .portal-chevron{display:block;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);flex:none}
+#app .portal-nav-group[open] .portal-chevron{transform:rotate(225deg) translateY(-2px)}
+#app .portal-task-nav>button:hover,#app .portal-nav-group>summary:hover,#app .portal-nav-group[open]>summary{background:#f2f7f1;color:#07552f;transform:none}
+#app .portal-task-nav>button.active,#app .portal-nav-group:has(.portal-nav-item.active)>summary{background:#e9f3e9;color:#07552f;box-shadow:inset 0 -3px #d6b34d}
+#app .portal-menu-list{position:absolute;top:calc(100% + 5px);left:0;min-width:240px;padding:6px;background:#fff;border:1px solid #dce8df;border-top:3px solid #d6b34d;border-radius:9px;box-shadow:0 12px 30px #173e2826;z-index:100}
+#app .portal-menu-list button{display:flex;justify-content:flex-start;width:100%;background:transparent;color:#30493a;text-align:left;padding:11px 12px;border:0;border-radius:6px;box-shadow:none;min-height:44px;font-size:13px;font-weight:600;transform:none;line-height:1.45}
+#app .portal-menu-list button:hover,#app .portal-menu-list button.active{background:#eaf3e9;color:#07552f}
+#app .portal-menu-list button.active{font-weight:750;box-shadow:inset 3px 0 #d6b34d}
+#app .portal-task-nav summary:focus-visible{outline:2px solid #12834b;outline-offset:2px}
+@media(max-width:899px){.portal-hero{padding:13px 13px 0}.portal-hero-inner{min-height:240px}.hero-copy{padding:24px}.hero-copy h1{font-size:27px}.hero-copy p{font-size:13px}.wrap{padding:0 13px;margin:14px auto 32px}#login.panel.narrow,#config.panel.narrow{padding:24px;margin:0 auto}}
+@media(max-width:650px){
+ body{font-size:14px}
+ body>header{padding:9px 12px;flex-wrap:wrap;gap:8px}
+ body>header .brand{flex:1 1 200px}
+ body>header .brand-logo{width:40px;height:40px}
+ body>header .brand-copy strong{font-size:11px}
+ body>header .brand-copy small{font-size:8px}
+ body>header .pwa-install-btn,body>header>a:last-child{min-height:36px;font-size:11px;padding:7px 9px}
+ .portal-hero-inner{min-height:205px;border-radius:14px}
+ .hero-copy{padding:20px 18px}
+ #app>.workspace-welcome{padding:16px;gap:12px;border-radius:14px}
+ #app>.workspace-welcome #roleText{font-size:12px}
+ #app #coachAccountbar,.admin-accountbar{padding:12px;gap:9px}
+ #app .coach-avatar-actions,#app .admin-avatar-actions{width:100%;justify-content:flex-start}
+ #app .coach-avatar-actions button,#app .admin-avatar-actions button{flex:1 1 auto;font-size:11px}
+ #coachView>.panel,#adminView .admin-tab-panel>.panel,#managerView>.panel{padding:15px 13px;border-radius:13px}
+ #app .panel h2{font-size:17px;line-height:1.4}
+ #app .panel h3{font-size:14px}
+ #app input:not([type=checkbox]),#app select,#app textarea{font-size:16px}
+ #app .portal-task-nav{position:sticky;top:5px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:5px;border-radius:11px}
+ #app .portal-task-nav>button,#app .portal-nav-group>summary{min-height:48px;font-size:12px;padding:9px 5px;gap:5px}
+ #app .portal-nav-group{position:static}
+ #app .portal-menu-list{top:calc(100% + 4px);left:0;right:0;min-width:0}
+ #app .portal-menu-list button{font-size:14px;min-height:46px}
+ #app .row{flex-wrap:wrap}
+ #app .row>*{flex-basis:min(100%,160px)}
+ #app table{min-width:570px}
+ #app table th,#app table td{font-size:12px}
+}
+</style>
+</head><body>
 <div id="pwaSplash" aria-hidden="true"><div class="pwa-splash-card"><div class="pwa-splash-brand">LINH DAM BADMINTON CENTER</div><div class="pwa-splash-logo-wrap"><img src="/logo.png" alt="Logo chính thức Trung tâm Cầu lông Linh Đàm"></div><h2>Coach - Linh Đàm</h2><p>ĐIỂM DANH · QUẢN LÝ LỊCH DẠY</p><div class="pwa-splash-rule"></div><div class="pwa-splash-loading" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
 <header><a class="brand" href="index.html"><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><span class="brand-copy"><strong>TRUNG TÂM CẦU LÔNG LINH ĐÀM</strong><small>LINH DAM BADMINTON CENTER</small></span></a><button type="button" id="pwaInstallBtn" class="pwa-install-btn" hidden>＋ Cài ứng dụng</button><a href="index.html">← Về trang chủ</a></header>
-<section class="portal-hero"><div class="portal-hero-inner"><div class="hero-copy"><span class="hero-kicker">TRUNG TÂM CẦU LÔNG LINH ĐÀM · LINH DAM BADMINTON CENTER</span><h1>Hệ thống quản lý đào tạo</h1><p>Quản lý lịch giảng dạy của đội ngũ huấn luyện viên.</p></div><div class="hero-gallery"><img class="hero-main-photo" src="giai1.jpg" alt="Hoạt động tập luyện tại Trung tâm Cầu lông Linh Đàm"><div class="hero-side-photos"><img src="giai3.jpg" alt="Học viên tại trung tâm"><img src="chuyensau5.jpg" alt="Hoạt động cầu lông của trung tâm"></div></div></div></section>
+<section class="portal-hero"><div class="portal-hero-inner"><div class="hero-copy"><h1>Coach – Linh Đàm</h1><p>Lịch dạy, điểm danh và theo dõi tiến độ học viên tại Trung tâm Cầu lông Linh Đàm.</p></div><div class="hero-gallery"><img class="hero-main-photo" src="giai1.jpg" alt="Hoạt động tập luyện tại Trung tâm Cầu lông Linh Đàm"><div class="hero-side-photos"><img src="giai3.jpg" alt="Học viên tại trung tâm"><img src="chuyensau5.jpg" alt="Hoạt động cầu lông của trung tâm"></div></div></div></section>
 <main class="wrap">
 <section id="config" class="panel narrow" hidden>
 <h1>Kết nối hệ thống HLV</h1><p class="muted">Nhập URL và khóa anon/public của dự án Supabase. Thông tin này chỉ lưu trên trình duyệt đang dùng.</p>
@@ -736,46 +845,42 @@ th{font-weight:800;letter-spacing:.055em}
 <button id="saveConfig" style="width:100%;margin-top:14px">Lưu cấu hình và tiếp tục</button>
 </section>
 <section id="login" class="panel narrow">
-<h1>Đăng nhập HLV / ADMIN</h1><p class="muted">Sử dụng tài khoản được trung tâm cấp.</p>
+<h1>Đăng nhập</h1><p class="muted">Sử dụng tài khoản do trung tâm cấp cho HLV, quản lý lớp hoặc quản trị viên.</p>
 <form id="loginForm"><label>Tên đăng nhập</label><input id="username" type="text" required autocomplete="username"><label>Mật khẩu</label><input id="password" type="password" required autocomplete="current-password"><button type="submit" style="width:100%;margin-top:16px">Đăng nhập</button></form>
 <div id="loginMsg" class="notice hidden"></div>
 <section class="recruit" id="recruit" style="margin:22px 0 0;background:#fff;border:1px solid #e1ebe2;border-radius:18px;padding:18px;display:block;box-shadow:0 8px 24px #173c1c0a">
-<div><span class="tag">CƠ HỘI ĐỒNG HÀNH CÙNG TRUNG TÂM</span><h2 style="margin:12px 0 8px">Bạn muốn trở thành HLV dạy cầu lông tại TTCL Linh Đàm?</h2><p class="muted small" style="max-width:100%;line-height:1.8">Trung tâm tìm kiếm HLV có chuyên môn và kỹ thuật cầu lông tốt, có kinh nghiệm thi đấu hoặc huấn luyện, yêu thích cầu lông, tâm huyết với công việc giảng dạy và có tinh thần trách nhiệm.</p></div>
-<a href="https://zalo.me/0981473028" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;background:#0878df;color:#fff;padding:11px 16px;margin-top:8px;border-radius:30px;font-weight:900;font-size:12px;text-decoration:none;white-space:nowrap">ĐĂNG KÝ NGAY QUA ZALO</a>
+<div><h2 style="margin:0 0 8px">Gia nhập đội ngũ HLV</h2><p class="muted small" style="max-width:100%;line-height:1.8">Liên hệ trung tâm nếu bạn có kinh nghiệm thi đấu hoặc huấn luyện và mong muốn đồng hành cùng các học viên.</p></div>
+<a href="https://zalo.me/0981473028" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;background:#0878df;color:#fff;padding:11px 16px;margin-top:8px;border-radius:30px;font-weight:900;font-size:12px;text-decoration:none;white-space:nowrap">Liên hệ qua Zalo</a>
 </section>
 </section>
 <section id="app" class="hidden">
 <div id="appMsg" class="notice hidden" role="status" aria-live="polite"></div>
 <div id="profileSettingsModal" class="profile-settings-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profileSettingsTitle"><div class="profile-settings-card"><div class="profile-settings-heading"><div><span class="tag">HỒ SƠ CÁ NHÂN</span><h2 id="profileSettingsTitle">Cài đặt tài khoản</h2><p class="muted small">Thông tin này chỉ áp dụng cho tài khoản đang đăng nhập.</p></div><button type="button" id="profileSettingsClose" class="secondary profile-settings-close" aria-label="Đóng">✕</button></div><form id="profileSettingsForm"><div class="profile-settings-grid"><label>Họ và tên<input id="settingsFullName" type="text" maxlength="120" required placeholder="Nhập họ và tên"></label><label>Ngày sinh<input id="settingsBirthDate" type="date"></label><label>Số điện thoại<input id="settingsPhone" type="tel" maxlength="20" placeholder="Nhập số điện thoại"></label><label>Chức vụ<input id="settingsJobTitle" type="text" maxlength="120" placeholder="Ví dụ: Huấn luyện viên"></label></div><div class="profile-settings-avatar"><div><strong>Ảnh đại diện</strong><p class="muted small">JPG, PNG hoặc WEBP · tối đa 5 MB</p></div><button type="button" id="settingsChangeAvatar" class="secondary">＋ Đổi ảnh đại diện</button></div><p id="profileSettingsStatus" class="notice hidden" aria-live="polite"></p><div class="profile-settings-actions"><button type="button" id="profileSettingsCancel" class="secondary">Hủy</button><button type="submit" id="profileSettingsSave">Lưu thay đổi</button></div></form></div></div>
-<div class="panel topline"><div><h1 id="welcome">Xin chào</h1><p class="muted" id="roleText">Cổng quản lý lịch dạy</p></div><button id="logout" class="secondary">Đăng xuất</button></div>
+<div class="panel topline workspace-welcome"><div><h1 id="welcome">Xin chào</h1><p class="muted" id="roleText">Cổng quản lý lịch dạy</p></div><button id="logout" class="secondary">Đăng xuất</button></div>
 <div id="coachAccountbar" class="coach-accountbar">
  <div class="coach-account-identity"><div class="coach-avatar-wrap"><img id="coachAvatarImage" class="coach-avatar hidden" alt="Ảnh đại diện HLV"><span id="coachAvatarFallback">HLV</span></div><div><strong id="coachProfileName">Huấn luyện viên</strong><small id="coachProfileTitle">HUẤN LUYỆN VIÊN · TRUNG TÂM CẦU LÔNG LINH ĐÀM</small></div></div>
  <div class="coach-avatar-actions"><button type="button" class="secondary profile-settings-open" data-open-profile-settings>⚙ Cài đặt tài khoản</button><button id="coachInboxButton" type="button" class="coach-inbox-button" aria-label="Mở trung tâm thông báo"><span aria-hidden="true">🔔</span><span>Thông báo</span><b id="coachInboxCount" class="coach-inbox-count hidden">0</b></button><input id="coachAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="coachAvatarChoose" class="secondary" type="button">＋ Cập nhật ảnh đại diện</button><span id="coachAvatarStatus" class="muted small"></span></div>
 </div>
 <div id="managerView" class="hidden">
- <div class="panel topline"><div><h1>Xin chào, Cẩm Nhung!</h1><p class="muted" id="managerRoleText">Quản lý lớp · Theo dõi hoạt động toàn trung tâm</p></div><button id="managerLogout" class="secondary">Đăng xuất</button></div>
- <nav class="admin-tabs" style="margin:12px 0"><button type="button" class="admin-tab active" data-manager-tab="classes">Lớp học & học viên</button><button type="button" class="admin-tab" data-manager-tab="private">Lịch dạy 1-1</button><button type="button" class="admin-tab" data-manager-tab="messages">Lời nhắn HLV</button></nav>
+ <div class="panel topline manager-duplicate-welcome"><div><h1>Xin chào, Cẩm Nhung!</h1><p class="muted" id="managerRoleText">Quản lý lớp · Theo dõi hoạt động toàn trung tâm</p></div><button id="managerLogout" class="secondary">Đăng xuất</button></div>
+ <nav class="portal-task-nav" aria-label="Điều hướng quản lý lớp"><button type="button" class="portal-nav-item active" data-manager-tab="classes">Lớp học & học viên</button><details class="portal-nav-group"><summary>Điều phối HLV<span class="portal-chevron" aria-hidden="true"></span></summary><div class="portal-menu-list"><button type="button" class="portal-nav-item" data-manager-tab="private">Lịch dạy 1-1</button><button type="button" class="portal-nav-item" data-manager-tab="messages">Lời nhắn HLV</button></div></details></nav>
  <section id="managerClassesPanel" class="panel">
-  <div class="topline"><div><h2>THEO DÕI CÁC LỚP TOÀN TRUNG TÂM</h2><p class="muted small">Được xem lịch, HLV phụ trách, điểm danh và tiến độ học viên ở tất cả các lớp.</p></div><button type="button" class="secondary" id="managerRefresh">↻ Làm mới</button></div>
+  <div class="topline"><div><h2>Theo dõi các lớp toàn trung tâm</h2><p class="muted small">Được xem lịch, HLV phụ trách, điểm danh và tiến độ học viên ở tất cả các lớp.</p></div><button type="button" class="secondary" id="managerRefresh">↻ Làm mới</button></div>
   <label>Chọn lớp<select id="managerClassSelect" class="class-picker"></select></label>
   <div id="managerClassMeta" style="margin:12px 0"></div>
   <div id="managerGroupRoster"><p class="muted small">Chọn lớp để xem danh sách học viên.</p></div>
  </section>
- <section id="managerPrivatePanel" class="panel hidden"><div class="topline"><div><h2>LỊCH DẠY KÈM RIÊNG 1-1 TOÀN TRUNG TÂM</h2><p class="muted small">Theo dõi đầy đủ khóa đang dạy, khóa dự kiến và lịch sử các khóa đã hoàn thành của tất cả HLV; chỉ xem, không chỉnh sửa.</p></div><button type="button" class="secondary" id="managerRefreshPrivate">↻ Làm mới</button></div><div id="managerPrivateSchedule"><p class="muted small">Đang tải lịch 1-1...</p></div></section>
+ <section id="managerPrivatePanel" class="panel hidden"><div class="topline"><div><h2>Lịch dạy kèm riêng 1-1 toàn trung tâm</h2><p class="muted small">Theo dõi đầy đủ khóa đang dạy, khóa dự kiến và lịch sử các khóa đã hoàn thành của tất cả HLV; chỉ xem, không chỉnh sửa.</p></div><button type="button" class="secondary" id="managerRefreshPrivate">↻ Làm mới</button></div><div id="managerPrivateSchedule"><p class="muted small">Đang tải lịch 1-1...</p></div></section>
  <section id="managerMessagesPanel" class="panel hidden">
-  <div class="topline"><div><h2>GỬI LỜI NHẮN NHẮC NHỞ HLV</h2><p class="muted small">Tin nhắn hiển thị trong mục Thông báo của tài khoản HLV được chọn.</p></div><button type="button" class="secondary" id="managerRefreshMessages">↻ Làm mới</button></div>
+  <div class="topline"><div><h2>Gửi lời nhắn cho HLV</h2><p class="muted small">Tin nhắn hiển thị trong mục Thông báo của tài khoản HLV được chọn.</p></div><button type="button" class="secondary" id="managerRefreshMessages">↻ Làm mới</button></div>
   <div id="managerCoachMessages"><p class="muted small">Đang tải danh sách HLV...</p></div>
  </section>
 </div>
 <div id="coachView" class="hidden">
-<nav class="coach-quick-nav" aria-label="Điều hướng HLV">
- <button type="button" class="coach-nav-btn active" data-coach-target="coachWorkGroup"><span>▦</span><small>Lịch dạy</small></button>
- <button type="button" class="coach-nav-btn" data-coach-target="coachPrivateGroup"><span>◎</span><small>Kèm riêng 1-1</small></button>
- 
-</nav>
-<div id="coachSchedulePanel" class="panel"><div class="topline"><div><h2>Lịch dạy của tôi</h2><p class="muted small">Chỉ hiển thị các lớp ADMIN đã phân công cho tài khoản này.</p></div><input id="monthPick" type="month" style="max-width:190px"></div><label for="coachClassSelect">Chọn lớp đang phụ trách</label><select id="coachClassSelect" class="class-picker"></select><div id="coachClasses"></div><div class="group-roster-inline"><div class="topline" style="margin:16px 0 8px"><div><h3 style="margin:0;color:var(--g)">BẢNG ĐIỂM DANH LỚP ĐANG MỞ</h3><p class="muted small" style="margin:4px 0 0">Điểm danh theo từng buổi học của lớp đang chọn; khóa theo gói hiển thị đủ số buổi đã đăng ký.</p></div><span class="tag">ĐIỂM DANH THEO BUỔI</span></div><div id="groupRoster"><p class="muted small">Chọn lớp để tải danh sách học viên.</p></div></div></div>
+<nav class="portal-task-nav" aria-label="Điều hướng HLV"><details class="portal-nav-group"><summary>Lịch dạy & điểm danh<span class="portal-chevron" aria-hidden="true"></span></summary><div class="portal-menu-list"><button type="button" class="portal-nav-item active" data-coach-target="coachWorkGroup">Lớp nhóm</button><button type="button" class="portal-nav-item" data-coach-target="coachPrivateGroup">Lớp kèm riêng 1-1</button></div></details><details class="portal-nav-group"><summary>Báo cáo<span class="portal-chevron" aria-hidden="true"></span></summary><div class="portal-menu-list"><button type="button" class="portal-nav-item" data-coach-target="coachProgressGroup">Tiến độ học viên</button><button type="button" class="portal-nav-item" data-coach-target="coachSummaryGroup">Tổng hợp công dạy</button></div></details></nav>
+<div id="coachSchedulePanel" class="panel"><div class="topline"><div><h2>Lịch dạy của tôi</h2><p class="muted small">Chỉ hiển thị các lớp ADMIN đã phân công cho tài khoản này.</p></div><input id="monthPick" type="month" style="max-width:190px"></div><label for="coachClassSelect">Chọn lớp đang phụ trách</label><select id="coachClassSelect" class="class-picker"></select><div id="coachClasses"></div><div class="group-roster-inline"><div class="topline" style="margin:16px 0 8px"><div><h3 style="margin:0;color:var(--g)">Điểm danh lớp đang mở</h3><p class="muted small" style="margin:4px 0 0">Điểm danh theo từng buổi học của lớp đang chọn; khóa theo gói hiển thị đủ số buổi đã đăng ký.</p></div><span class="tag">ĐIỂM DANH THEO BUỔI</span></div><div id="groupRoster"><p class="muted small">Chọn lớp để tải danh sách học viên.</p></div></div></div>
 <div id="coachProgressPanel" class="panel">
- <div class="topline"><div><h2>BÁO CÁO TIẾN ĐỘ HỌC VIÊN</h2><p class="muted small">Tra cứu theo tháng hoặc lũy kế từ ngày bắt đầu đăng ký khóa học đến hiện tại.</p></div><div class="row" style="gap:8px"><button type="button" class="secondary" id="exportStudentProgress">↓ Tải báo cáo</button><button type="button" class="secondary" id="refreshStudentProgress">↻ Tra cứu</button></div></div>
+ <div class="topline"><div><h2>Báo cáo tiến độ học viên</h2><p class="muted small">Tra cứu theo tháng hoặc lũy kế từ ngày bắt đầu đăng ký khóa học đến hiện tại.</p></div><div class="row" style="gap:8px"><button type="button" class="secondary" id="exportStudentProgress">↓ Tải báo cáo</button><button type="button" class="secondary" id="refreshStudentProgress">↻ Tra cứu</button></div></div>
  <div class="row" style="align-items:end;gap:12px;flex-wrap:wrap;margin:12px 0">
   <label style="min-width:190px;flex:1">Phạm vi báo cáo<select id="progressMode"><option value="month">Theo tháng</option><option value="all">Từ ngày bắt đầu học đến hiện tại</option></select></label>
   <label id="progressMonthWrap" style="min-width:170px">Tháng báo cáo<input id="progressMonth" type="month"></label>
@@ -783,7 +888,7 @@ th{font-weight:800;letter-spacing:.055em}
  <div id="studentProgressReport"><p class="muted small">Chọn lớp đang phụ trách rồi nhấn Tra cứu.</p></div>
 </div>
 <div id="coachSummaryPanel" class="panel"><h2>Tổng hợp công dạy</h2><div class="stats"><div class="stat"><span class="muted small">Số ca đã xác nhận</span><b id="monthCount">0</b></div><div class="stat"><span class="muted small">Tháng đang xem</span><b id="monthLabel">—</b></div></div><div id="coachHistory" class="scroll"></div></div>
-<div id="coachPrivatePanel" class="panel"><div class="topline"><div><h2>ĐIỂM DANH & TIẾN TRÌNH HỌC VIÊN 1-1</h2><p class="muted small">Thầy chọn học viên, mở bảng buổi học, cập nhật ngày học và đánh dấu đã dạy sau mỗi buổi.</p></div><button type="button" id="togglePrivateRoster" class="secondary" aria-controls="privateLessonRosterWrap" aria-expanded="false">Mở điểm danh 1-1</button></div><div id="privateLessonRosterWrap" class="hidden"><label for="privateLessonFilter">Lọc lớp / học viên</label><select id="privateLessonFilter" class="class-picker"><option value="all">Tất cả học viên được phân công</option></select><div id="privateLessonCoach"></div></div></div>
+<div id="coachPrivatePanel" class="panel"><div class="topline"><div><h2>Điểm danh & tiến độ học viên 1-1</h2><p class="muted small">Thầy chọn học viên, mở bảng buổi học, cập nhật ngày học và đánh dấu đã dạy sau mỗi buổi.</p></div><button type="button" id="togglePrivateRoster" class="secondary" aria-controls="privateLessonRosterWrap" aria-expanded="false">Mở điểm danh 1-1</button></div><div id="privateLessonRosterWrap" class="hidden"><label for="privateLessonFilter">Lọc lớp / học viên</label><select id="privateLessonFilter" class="class-picker"><option value="all">Tất cả học viên được phân công</option></select><div id="privateLessonCoach"></div></div></div>
 
 </div>
 <div id="adminView" class="hidden">
@@ -792,28 +897,21 @@ th{font-weight:800;letter-spacing:.055em}
  <div class="admin-avatar-actions"><button type="button" class="secondary profile-settings-open" data-open-profile-settings>⚙ Cài đặt tài khoản</button><input id="adminAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="adminAvatarChoose" class="secondary" type="button">＋ Cập nhật ảnh đại diện</button><span id="adminAvatarStatus" class="muted small"></span></div>
 </div>
 <section class="panel annual-summary-panel" id="annualSummary">
- <div class="topline"><div><h2>TỔNG KẾT HOẠT ĐỘNG TRUNG TÂM</h2><p class="muted small">Thống kê từ dữ liệu đăng ký, điểm danh lớp nhóm và lịch sử khóa học 1-1.</p></div><label style="min-width:130px;margin:0">Năm báo cáo<select id="annualYear"><option value="2026">2026</option><option value="2025">2025</option><option value="2027">2027</option></select></label></div>
+ <div class="topline"><div><h2>Tổng kết hoạt động trung tâm</h2><p class="muted small">Thống kê từ dữ liệu đăng ký, điểm danh lớp nhóm và lịch sử khóa học 1-1.</p></div><label style="min-width:130px;margin:0">Năm báo cáo<select id="annualYear"><option value="2026">2026</option><option value="2025">2025</option><option value="2027">2027</option></select></label></div>
  <div id="annualSummaryStats" class="stats" style="margin:16px 0"><div class="stat"><span class="muted small">Đang tải dữ liệu</span><b>—</b></div></div>
  <div class="annual-summary-grid">
-  <div class="annual-summary-card"><h3>KHÓA HỌC CÁ NHÂN 1-1</h3><div id="annualPrivateStats" class="annual-mini-stats"></div><div id="annualPrivateCoaches" class="annual-summary-list"></div></div>
-  <div class="annual-summary-card"><h3>ĐĂNG KÝ LỚP NHÓM</h3><div id="annualGroupStats" class="annual-mini-stats"></div><p class="muted small" id="annualGroupNote"></p></div>
+  <div class="annual-summary-card"><h3>Khóa học cá nhân 1-1</h3><div id="annualPrivateStats" class="annual-mini-stats"></div><div id="annualPrivateCoaches" class="annual-summary-list"></div></div>
+  <div class="annual-summary-card"><h3>Đăng ký lớp nhóm</h3><div id="annualGroupStats" class="annual-mini-stats"></div><p class="muted small" id="annualGroupNote"></p></div>
  </div>
- <div class="annual-summary-card annual-followup-card"><div class="topline"><div><h3>THEO DÕI TÌNH HÌNH HỌC VIÊN LỚP NHÓM</h3><p class="muted small">Gợi ý dựa trên điểm danh đã ghi nhận; Admin có thể kiểm tra lý do trước khi liên hệ.</p></div><span class="tag">Dữ liệu điểm danh</span></div><div id="annualStudentCare"></div></div>
+ <div class="annual-summary-card annual-followup-card"><div class="topline"><div><h3>Theo dõi học viên lớp nhóm</h3><p class="muted small">Gợi ý dựa trên điểm danh đã ghi nhận; Admin có thể kiểm tra lý do trước khi liên hệ.</p></div><span class="tag">Dữ liệu điểm danh</span></div><div id="annualStudentCare"></div></div>
  <p class="muted small" id="annualDataNote" style="margin:12px 0 0"></p>
 </section>
-<nav class="admin-tabs" aria-label="Điều hướng quản trị">
- <button type="button" class="admin-tab active" data-admin-tab="overview">Tổng quan</button>
-  <button type="button" class="admin-tab" data-admin-tab="students">Học viên & đăng ký</button>
- <button type="button" class="admin-tab" data-admin-tab="messages">Lời nhắn HLV</button>
- <button type="button" class="admin-tab" data-admin-tab="centers">Cơ sở & lớp học</button>
- <button type="button" class="admin-tab" data-admin-tab="private">Theo dõi lịch 1-1</button>
- <button type="button" class="admin-tab" data-admin-tab="payroll">Chấm công & bảng lương</button>
-</nav>
-<div class="panel admin-work-panel"><div class="topline"><div><h2>HỌC VIÊN & ĐĂNG KÝ KHÓA HỌC</h2><p class="muted small">Danh sách tổng hợp theo từng lần đăng ký, số buổi đã học, còn lại và học phí.</p></div><button id="refreshEnrollmentList" type="button" class="secondary">Làm mới</button></div><div class="row" style="margin:12px 0"><label style="flex:2;min-width:220px">Tìm học viên<input id="enrollmentSearch" type="search" placeholder="Nhập tên hoặc số điện thoại..."></label><label style="min-width:160px">Trạng thái<select id="enrollmentStatusFilter"><option value="all">Tất cả trạng thái</option><option value="active">Đang học</option><option value="paused">Tạm dừng</option><option value="completed">Hoàn tất</option><option value="cancelled">Đã hủy</option></select></label></div><div id="enrollmentStats" class="stats"></div><div id="adminEnrollmentList" class="scroll"><p class="muted small">Đang tải danh sách đăng ký...</p></div><p id="enrollmentDataNote" class="muted small" style="margin-top:10px"></p></div>
+<nav class="portal-task-nav" aria-label="Điều hướng quản trị"><button type="button" class="portal-nav-item active" data-admin-tab="overview">Tổng quan</button><details class="portal-nav-group"><summary>Quản lý đào tạo<span class="portal-chevron" aria-hidden="true"></span></summary><div class="portal-menu-list"><button type="button" class="portal-nav-item" data-admin-tab="students">Học viên & đăng ký</button><button type="button" class="portal-nav-item" data-admin-tab="centers">Cơ sở, lịch dạy & phân công</button><button type="button" class="portal-nav-item" data-admin-tab="private">Theo dõi lớp 1-1</button></div></details><details class="portal-nav-group"><summary>Điều hành<span class="portal-chevron" aria-hidden="true"></span></summary><div class="portal-menu-list"><button type="button" class="portal-nav-item" data-admin-tab="messages">Lời nhắn & khả năng nhận lịch</button><button type="button" class="portal-nav-item" data-admin-tab="payroll">Chấm công & bảng lương</button></div></details></nav>
+<div class="panel admin-work-panel"><div class="topline"><div><h2>Học viên & đăng ký khóa học</h2><p class="muted small">Danh sách tổng hợp theo từng lần đăng ký, số buổi đã học, còn lại và học phí.</p></div><button id="refreshEnrollmentList" type="button" class="secondary">Làm mới</button></div><div class="row" style="margin:12px 0"><label style="flex:2;min-width:220px">Tìm học viên<input id="enrollmentSearch" type="search" placeholder="Nhập tên hoặc số điện thoại..."></label><label style="min-width:160px">Trạng thái<select id="enrollmentStatusFilter"><option value="all">Tất cả trạng thái</option><option value="active">Đang học</option><option value="paused">Tạm dừng</option><option value="completed">Hoàn tất</option><option value="cancelled">Đã hủy</option></select></label></div><div id="enrollmentStats" class="stats"></div><div id="adminEnrollmentList" class="scroll"><p class="muted small">Đang tải danh sách đăng ký...</p></div><p id="enrollmentDataNote" class="muted small" style="margin-top:10px"></p></div>
  <div class="panel"><h2>Tổng quan toàn trung tâm</h2><div class="stats"><div class="stat"><span class="muted small">HLV đang hoạt động</span><b id="coachCount">0</b></div><div class="stat"><span class="muted small">Lớp đang hoạt động</span><b id="classCount">0</b></div><div class="stat"><span class="muted small">Ca đã xác nhận trong tháng</span><b id="adminCount">0</b></div></div></div>
-<div class="panel"><div class="topline"><div><h2>THEO DÕI HỌC VIÊN 1-1 TOÀN TRUNG TÂM</h2><p class="muted small">Theo dõi theo từng học viên và từng ngày học. Có dấu x là đã học; ô trống là chưa học hoặc chưa xác nhận.</p></div><div class="row" style="align-items:end;gap:10px"><label style="min-width:190px;margin:0">Lọc theo HLV<select id="privateRosterCoachFilter"><option value="all">Tất cả HLV</option></select></label><button id="refreshPrivateRoster" class="secondary">Làm mới</button></div></div><div class="stats" style="margin-bottom:15px"><div class="stat"><span class="muted small">Đang học</span><b id="privateActiveCount">0</b></div><div class="stat"><span class="muted small">Học xong rồi</span><b id="privateCompletedCount">0</b></div><div class="stat"><span class="muted small">Tổng học viên</span><b id="privateTotalCount">0</b></div></div><section class="private-admin-reminders" id="adminPrivateReminder"><h3>🔔 NHẮC LỊCH DẠY 1-1 TOÀN TRUNG TÂM</h3><p class="muted small">Admin theo dõi lịch hôm nay, 7 ngày tới và các buổi quá ngày chưa cập nhật.</p><div id="adminPrivateReminderStats" class="stats"></div><div id="adminPrivateReminderList"></div></section><p class="muted small" style="margin:0 0 10px">Quy ước: <strong style="color:#08713d">x</strong> = đã học · ô trống = chưa học / chưa xác nhận.</p><div id="privateRoster"><p class="muted small">Đang tải danh mục...</p></div></div>
+<div class="panel"><div class="topline"><div><h2>Theo dõi học viên 1-1 toàn trung tâm</h2><p class="muted small">Theo dõi theo từng học viên và từng ngày học. Có dấu x là đã học; ô trống là chưa học hoặc chưa xác nhận.</p></div><div class="row" style="align-items:end;gap:10px"><label style="min-width:190px;margin:0">Lọc theo HLV<select id="privateRosterCoachFilter"><option value="all">Tất cả HLV</option></select></label><button id="refreshPrivateRoster" class="secondary">Làm mới</button></div></div><div class="stats" style="margin-bottom:15px"><div class="stat"><span class="muted small">Đang học</span><b id="privateActiveCount">0</b></div><div class="stat"><span class="muted small">Học xong rồi</span><b id="privateCompletedCount">0</b></div><div class="stat"><span class="muted small">Tổng học viên</span><b id="privateTotalCount">0</b></div></div><section class="private-admin-reminders" id="adminPrivateReminder"><h3>Nhắc lịch dạy 1-1 toàn trung tâm</h3><p class="muted small">Admin theo dõi lịch hôm nay, 7 ngày tới và các buổi quá ngày chưa cập nhật.</p><div id="adminPrivateReminderStats" class="stats"></div><div id="adminPrivateReminderList"></div></section><p class="muted small" style="margin:0 0 10px">Quy ước: <strong style="color:#08713d">x</strong> = đã học · ô trống = chưa học / chưa xác nhận.</p><div id="privateRoster"><p class="muted small">Đang tải danh mục...</p></div></div>
 
-<div class="panel"><h2>💬 LỜI NHẮN TỪ ADMIN ĐẾN TỪNG HLV</h2><p class="muted small">Mỗi HLV chỉ nhìn thấy lời nhắn dành riêng cho mình. Admin có thể chỉnh sửa và lưu bất cứ lúc nào.</p><div id="adminCoachMessages"><p class="muted small">Đang tải lời nhắn...</p></div></div><div class="panel"><h2>📅 KHẢ NĂNG NHẬN LỊCH TRONG TUẦN</h2><p class="muted small">Ghi chú HLV đã gửi về ngày bận và khung giờ có thể nhận lớp 1-1 hoặc dạy thay trong tuần này.</p><div id="adminCoachAvailability"><p class="muted small">Đang tải ghi chú của HLV...</p></div></div><div class="panel"><h2>Danh sách lớp</h2><p class="muted small">Danh mục được sắp xếp theo cơ sở; lớp cuối tuần tại 918 và Đại Thanh là cùng một lớp kế thừa, dùng chung mã lớp.</p><div id="classDirectory"></div></div>
+<div class="panel"><h2>Lời nhắn đến từng HLV</h2><p class="muted small">Mỗi HLV chỉ nhìn thấy lời nhắn dành riêng cho mình. Admin có thể chỉnh sửa và lưu bất cứ lúc nào.</p><div id="adminCoachMessages"><p class="muted small">Đang tải lời nhắn...</p></div></div><div class="panel"><h2>Khả năng nhận lịch trong tuần</h2><p class="muted small">Ghi chú HLV đã gửi về ngày bận và khung giờ có thể nhận lớp 1-1 hoặc dạy thay trong tuần này.</p><div id="adminCoachAvailability"><p class="muted small">Đang tải ghi chú của HLV...</p></div></div><div class="panel"><h2>Danh sách lớp</h2><p class="muted small">Danh mục được sắp xếp theo cơ sở; lớp cuối tuần tại 918 và Đại Thanh là cùng một lớp kế thừa, dùng chung mã lớp.</p><div id="classDirectory"></div></div>
 <div class="panel"><h2>Thêm lịch giảng dạy</h2><p class="muted small">Chọn loại hình trước khi nhập. Lớp nhóm cơ bản và lớp 1-1 được lưu ở hai danh mục riêng để không gộp công và lương.</p><form id="classForm">
 <label>Loại hình giảng dạy</label><select id="classType"><option value="group_basic">Lớp theo nhóm cơ bản</option><option value="private_1_1">Lớp 1-1 (kèm riêng)</option></select>
 <div id="groupClassFields">
@@ -916,7 +1014,7 @@ function initProfileSettings(){
 }
 
 /* Khai báo nhóm tab HLV trước mọi luồng đăng nhập/khởi tạo giao diện để tránh lỗi TDZ. */
-var COACH_TAB_GROUPS = Object.freeze({coachWorkGroup:['coachSchedulePanel','coachProgressPanel','coachSummaryPanel'],coachPrivateGroup:['coachPrivatePanel']});
+var COACH_TAB_GROUPS = Object.freeze({coachWorkGroup:['coachSchedulePanel'],coachPrivateGroup:['coachPrivatePanel'],coachProgressGroup:['coachProgressPanel'],coachSummaryGroup:['coachSummaryPanel']});
 
 function initClient(){
  // Luôn dùng cấu hình Supabase chính thức của trung tâm; không để cấu hình cũ
@@ -1540,7 +1638,7 @@ function organizeAdminWorkspace(){
  const tabs=[
   {id:'overview',match:'#coachCount'},
    {id:'students',match:'#adminEnrollmentList'},
-  {id:'messages',match:'#adminCoachMessages'},
+  {id:'messages',match:'#adminCoachMessages, #adminCoachAvailability'},
   {id:'centers',match:'#classDirectory'},
   {id:'private',match:'#privateRoster'},
   {id:'payroll',match:'#adminAttendance, #payrollTable'}
@@ -1563,7 +1661,7 @@ function initCoachProfile(){
  const title=profile.job_title||((typeof COACH_TITLES!=='undefined'&&COACH_TITLES[profile.full_name])||profile.title)||(profile.role==='admin'?'Quản trị viên':'HLV');
  $('coachProfileName').textContent=profile.full_name||'Huấn luyện viên';
  $('coachProfileTitle').textContent=String(title).toLocaleUpperCase('vi-VN')+' · TRUNG TÂM CẦU LÔNG LINH ĐÀM';
- fallback.textContent=(profile.full_name||'HLV').split(/\\s+/).slice(-2).map(x=>x[0]).join('').toUpperCase();
+ fallback.textContent=(profile.full_name||'HLV').split(/\s+/).slice(-2).map(x=>x[0]).join('').toUpperCase();
  const render=()=>{if(profile?.avatar_url){img.src=profile.avatar_url;img.classList.remove('hidden');fallback.classList.add('hidden')}else{img.removeAttribute('src');img.classList.add('hidden');fallback.classList.remove('hidden')}};
  render();$('coachAvatarChoose').onclick=()=>file.click();
  file.onchange=async()=>{
@@ -1748,6 +1846,27 @@ function downloadCsv(rows,name){const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+Stri
 $('exportCsv').onclick=()=>{const rows=[['HLV','Ngày','Thứ','Lớp','Sân','Giờ'],...adminRows.map(a=>[a.coach.full_name,a.session_date,shortDay(a.session_date),a.classes.title,venueForDate(a.classes,a.session_date),classTime(a.classes)])];downloadCsv(rows,'cham-cong-hlv-'+$('adminMonth').value+'.csv')};
 $('exportPayroll').onclick=()=>{const rows=getPayrollRows().filter(r=>$('payrollCoachFilter').value==='all'||r.coach.id===$('payrollCoachFilter').value);const data=[['Tháng','HLV','Chức vụ','Số buổi','Mức công/buổi','Tổng tiền'],...rows.map(r=>[$('adminMonth').value,r.coach.full_name,COACH_TITLES[r.coach.full_name]||'HLV',r.count,r.rate,r.total])];const suffix=rows.length===1?rows[0].coach.full_name.replaceAll(' ','-'):'toan-trung-tam';downloadCsv(data,'bang-luong-'+$('adminMonth').value+'-'+suffix+'.csv')};
 $('adminView').querySelectorAll('[data-admin-tab]').forEach(btn=>btn.addEventListener('click',()=>setAdminTab(btn.dataset.adminTab)));
+
+// Disclosure navigation: use the existing permission-aware role tabs.
+(function(){
+ const navs=[...document.querySelectorAll('.portal-task-nav')];
+ const closeAll=(except)=>navs.forEach(nav=>nav.querySelectorAll('details[open]').forEach(d=>{if(d!==except)d.open=false}));
+ navs.forEach(nav=>{
+  nav.querySelectorAll('details').forEach(d=>{
+   d.addEventListener('toggle',()=>{if(d.open)closeAll(d)});
+  });
+  nav.querySelectorAll('.portal-nav-item').forEach(b=>b.addEventListener('click',()=>{
+   closeAll();
+   if(b.dataset.coachTarget==='coachPrivateGroup'){
+    // Use existing handler after tab selection; no extra data writes.
+    setTimeout(()=>{const wrap=document.getElementById('privateLessonRosterWrap'),button=document.getElementById('togglePrivateRoster');if(wrap?.classList.contains('hidden')&&button&&!button.disabled)button.click()},0);
+   }
+  }));
+ });
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.portal-task-nav'))closeAll()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const opened=document.querySelector('.portal-task-nav details[open]');if(opened){opened.open=false;opened.querySelector('summary').focus()}}});
+})();
+
 // initClient đã được gọi ở đầu phần khởi tạo.
 </script>
 <script>
@@ -1838,7 +1957,7 @@ async function loadStudentProgressReport(){
  host.innerHTML='<p class="muted small">Phạm vi: '+title+'. Chỉ tính các lượt điểm danh đã được ghi nhận; học thử được tách riêng và không trừ gói.</p>'+cards+table;
 }
 $('refreshStudentProgress')?.addEventListener('click',loadStudentProgressReport);
-document.querySelector('[data-coach-target="coachWorkGroup"]')?.addEventListener('click',()=>loadStudentProgressReport());
+document.querySelector('[data-coach-target="coachProgressGroup"]')?.addEventListener('click',()=>loadStudentProgressReport());
 $('coachClassSelect')?.addEventListener('change',()=>{
  if(!$('coachProgressPanel')?.classList.contains('hidden'))loadStudentProgressReport();
 });
