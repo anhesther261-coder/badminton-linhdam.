@@ -1,5 +1,5 @@
 /** Google Apps Script backend — LINH ĐÀM MỞ RỘNG – LINHDAM OPEN II 2027
- * Script Properties: SPREADSHEET_ID, ADMIN_KEY, optional PROOF_FOLDER_ID.
+ * Script Properties: SPREADSHEET_ID, ADMIN_KEY_BAOBINH, ADMIN_KEY_NHUNG, ADMIN_KEY_LAM, optional PROOF_FOLDER_ID.
  * Web App: Execute as Me; access Anyone.
  * Hồ sơ được tra cứu bằng số điện thoại; định danh nội bộ bằng số dòng + số điện thoại.
  */
@@ -300,8 +300,19 @@ function sheet_() {
   return sh;
 }
 function requireAdmin_(key) {
-  const expected=PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
-  if (!expected||String(key||'')!==expected) throw new Error('Mã quản trị không chính xác.');
+  const props = PropertiesService.getScriptProperties();
+  const entered = String(key || '');
+  const admins = [
+    ['Bảo Bình', 'ADMIN_KEY_BAOBINH'],
+    ['Cẩm Nhung', 'ADMIN_KEY_NHUNG'],
+    ['Bảo Lâm', 'ADMIN_KEY_LAM']
+  ];
+  if (!entered) throw new Error('Mã quản trị không chính xác.');
+  for (const [name, property] of admins) {
+    const expected = props.getProperty(property);
+    if (expected && entered === expected) return name;
+  }
+  throw new Error('Mã quản trị không chính xác.');
 }
 function output_(obj,callback) {
   const json=JSON.stringify(obj);
