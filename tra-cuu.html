@@ -51,7 +51,7 @@ footer{line-height:1.8}
   </nav>
 </header>
 <main class="wrap"><section class="hero"><div class="eyebrow">LINHDAM OPEN II · 2027</div><h1>TRA CỨU HỒ SƠ<br>ĐĂNG KÝ THI ĐẤU</h1><p>Tra cứu tất cả hồ sơ đăng ký bằng số điện thoại vận động viên đã sử dụng khi gửi biểu mẫu.</p></section>
-<section class="card"><h2>Thông tin tra cứu</h2><p class="sub">Chỉ cần nhập số điện thoại liên hệ đã dùng khi đăng ký. Nếu số điện thoại có nhiều hồ sơ, hệ thống sẽ hiển thị tất cả.</p><form id="lookupForm"><div class="field"><label for="phone">Số điện thoại vận động viên</label><input id="phone" required inputmode="tel" autocomplete="tel" placeholder="Nhập số điện thoại đã đăng ký"></div><button type="submit">TRA CỨU HỒ SƠ</button></form><div id="message" class="msg" role="status"></div><div id="result"><hr style="border:0;border-top:1px solid #eee;margin:20px 0"><h2>Kết quả hồ sơ</h2><div id="records"></div><p class="sub" style="margin-top:16px">Ban tổ chức sẽ kiểm tra và xác nhận giao dịch. Bạn có thể theo dõi trạng thái từng hồ sơ tại đây.</p></div></section><section class="card" style="display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center"><div style="aspect-ratio:1;border-radius:14px;background:#eef6ff;border:1px dashed #78a9d9;display:grid;place-items:center;color:#1768b2;text-align:center;padding:10px"><b style="font-size:12px">ZALO<br>QR SẼ CẬP NHẬT</b></div><div><h2>Nhóm Zalo giải đấu</h2><p class="sub" style="margin:6px 0 10px">Nhắn Ban tổ chức để nhận link nhóm Zalo chính thức trong thời gian chờ cập nhật QR.</p><a href="https://zalo.me/0981473028" style="color:#1768b2;font-weight:800;font-size:12px" target="_blank" rel="noopener">Liên hệ Ban tổ chức qua Zalo</a></div></section><p class="foot">Nếu số điện thoại đã đăng ký không tìm thấy hồ sơ, vui lòng liên hệ Ban tổ chức.</p></main>
+<section class="card"><h2>Thông tin tra cứu</h2><p class="sub">Chỉ cần nhập số điện thoại liên hệ đã dùng khi đăng ký. Nếu số điện thoại có nhiều hồ sơ, hệ thống sẽ hiển thị tất cả.</p><form id="lookupForm"><div class="field"><label for="phone">Số điện thoại vận động viên</label><input id="phone" required inputmode="tel" autocomplete="tel" placeholder="Nhập số điện thoại đã đăng ký"></div><button type="submit">TRA CỨU HỒ SƠ</button></form><div id="message" class="msg" role="status"></div><div id="result"><hr style="border:0;border-top:1px solid #eee;margin:20px 0"><h2>Kết quả hồ sơ</h2><div id="records"></div><p class="sub" style="margin-top:16px">Ban tổ chức sẽ kiểm tra và xác nhận giao dịch. Bạn có thể theo dõi trạng thái từng hồ sơ tại đây.</p></div></section><section class="card" id="lookupZalo" hidden style="grid-template-columns: minmax(0,160px) minmax(0,1fr);gap:18px;align-items:center"><img src="zalo-linhdam-open-ii-2027.webp" alt="Mã QR nhóm Zalo giải cầu lông Linh Đàm Open II 2027" style="width:100%;height:auto;border-radius:12px;border:1px solid #dce6df"><div><h2>Tham gia nhóm Zalo giải đấu</h2><p class="sub" style="margin:6px 0 10px">Quét mã QR để nhận lịch thi đấu và thông báo từ Ban tổ chức. Nếu dùng điện thoại, hãy lưu mã QR rồi mở Zalo để quét từ thư viện ảnh.</p><a href="zalo-linhdam-open-ii-2027.webp" download style="color:#07552f;font-weight:800;font-size:13px">Lưu mã QR</a><p class="sub" style="margin:12px 0 0">Gặp khó khăn khi tham gia? Liên hệ BTC: <a href="https://zalo.me/0948256541" target="_blank" rel="noopener" style="color:#07552f;font-weight:700">0948 256 541 (BTC - Cẩm Nhung)</a>.</p></div></section><p class="foot">Nếu số điện thoại đã đăng ký không tìm thấy hồ sơ, vui lòng liên hệ Ban tổ chức.</p></main>
 <script>
 const API_URL='https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec';
 const form=document.getElementById('lookupForm'),msg=document.getElementById('message'),result=document.getElementById('result');
@@ -61,7 +61,7 @@ if(initialPhone){phoneInput.value=initialPhone;setTimeout(()=>form.requestSubmit
 form.addEventListener('submit',e=>{
   e.preventDefault();
   msg.textContent='Đang tìm hồ sơ…';
-  result.style.display='none';
+  result.style.display='none';document.getElementById('lookupZalo').hidden=true;document.getElementById('lookupZalo').style.display='none';
   const phone=phoneInput.value.trim();
   const cb='ldnv'+Date.now();
   window[cb]=data=>{
@@ -92,7 +92,7 @@ form.addEventListener('submit',e=>{
       fields.forEach(([label,value])=>{const item=document.createElement('div');item.className='detail';const small=document.createElement('small');small.textContent=label;const strong=document.createElement('b');strong.textContent=value||'—';item.append(small,strong);grid.appendChild(item);});
       card.appendChild(grid);host.appendChild(card);
     });
-    result.style.display='block';
+    result.style.display='block';document.getElementById('lookupZalo').hidden=false;document.getElementById('lookupZalo').style.display='grid';
   };
   const query='action=lookupByPhone&phone='+encodeURIComponent(phone);
   const script=document.createElement('script');
