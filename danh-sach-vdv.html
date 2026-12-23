@@ -40,7 +40,7 @@ footer{line-height:1.8}
 <style>
 .roster-groups{display:grid;gap:20px}.roster-age{margin:6px 0 0;color:#07552f;font-size:20px;font-weight:800}.roster-card{border:1px solid #d5e6d9;border-radius:14px;background:#fff;overflow:hidden}.roster-head{padding:17px 20px;background:#f2f8f3;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.roster-head h3{color:#07552f;font-size:17px;margin:0}.roster-meta{font-size:12px;color:#657469;margin-top:3px}.roster-pill{font-size:12px;font-weight:700;color:#72501a;background:#fdf1d2;padding:6px 11px;border-radius:30px}.roster-pill.good{color:#07552f;background:#dcefe1}.roster-progress{height:5px;background:#e6eee8}.roster-progress span{display:block;height:100%;background:#dfa93a}.roster-progress.good span{background:#16874c}.roster-names{list-style:none;margin:0;padding:6px 20px}.roster-names li{display:flex;align-items:baseline;gap:9px;padding:10px 0;border-bottom:1px solid #edf2ed;color:#173c28;font-size:14px;font-weight:600}.roster-names li:last-child{border:0}.roster-no{color:#78877c;font-size:11px;min-width:24px;font-weight:500}.roster-waiting{padding:10px 20px 12px;border-top:1px solid #e8eee8;font-size:13px;color:#5a6e62}.roster-empty{padding:14px 20px;color:#687b6e;font-size:13px}.roster-note{font-size:13px;color:#617368;margin-top:14px}.roster-banner{font-weight:600;color:#07552f}.stats{flex-wrap:wrap;gap:8px}.hero p{max-width:760px}
 @media(max-width:600px){.roster-head{padding:14px}.roster-names,.roster-waiting,.roster-empty{padding-left:14px;padding-right:14px}}
-</style></head><body class="open-2027-page">
+table{min-width:0} .stats{justify-content:space-between;align-items:center;margin:20px 0 8px}.table-wrap{margin-top:0}.hero{padding:22px 26px}.hero h1{font-size:clamp(22px,3vw,30px)}@media(max-width:600px){th,td{padding:11px 7px;font-size:12px}.num{width:32px}.toolbar{grid-template-columns:1fr 1fr}.toolbar button{grid-column:1/-1}.hero{padding:18px}.panel{padding:12px}}</style></head><body class="open-2027-page">
 <div class="top">TRUNG TÂM CẦU LÔNG LINH ĐÀM • LINHDAM OPEN II – 2027</div><header class="ld-header">
   <a class="ld-brand" href="index.html"><img src="logo.png" alt="Logo Linh Đàm"><span>TRUNG TÂM CẦU LÔNG LINH ĐÀM</span></a>
   <button class="ld-mobile-menu" type="button" aria-expanded="false" aria-controls="ld-site-nav"><span aria-hidden="true" class="ld-menu-icon"></span> Menu</button>
@@ -52,8 +52,8 @@ footer{line-height:1.8}
     <a class="ld-nav-direct ld-coach" href="hlv.html">Cổng HLV</a>
   </nav>
 </header>
-<main class="wrap"><section class="hero"><small>LINHDAM OPEN II · 2027</small><h1>DANH SÁCH VẬN ĐỘNG VIÊN</h1><p>Chỉ hiển thị vận động viên đã được Ban tổ chức xác nhận thanh toán và đăng ký thành công. Danh sách chia theo nhóm tuổi và nội dung.</p></section>
-<section class="panel"><div class="toolbar"><input id="search" type="search" placeholder="Tìm tên vận động viên..." aria-label="Tìm vận động viên"><select id="age" aria-label="Nhóm tuổi"><option value="">Tất cả nhóm tuổi</option><option>U14</option><option>U16</option><option>U19</option></select><select id="event" aria-label="Nội dung"><option value="">Tất cả nội dung</option><option>Đơn nam</option><option>Đơn nữ</option><option>Đôi nam</option><option>Đôi nam nữ</option></select><button id="refresh" type="button">LÀM MỚI</button></div><div class="stats"><span><b id="total">—</b> VĐV đã được duyệt · <b id="qualified">—</b>/7 nội dung đủ điều kiện</span><span id="updated" role="status">Đang tải danh sách…</span></div><p class="roster-note">Mỗi nội dung cần đủ <strong>16 VĐV hoặc 16 cặp</strong> để diễn ra. Nội dung đôi chỉ tính cặp khi cả hai VĐV đã được duyệt và ghép cặp thành công.</p><div id="groups" class="roster-groups"><p class="roster-empty">Đang tải dữ liệu…</p></div><p class="roster-note">Danh sách không công khai số điện thoại, ngày sinh hoặc thông tin thanh toán.</p></section><p class="foot">Ban tổ chức LINHDAM OPEN II – 2027</p></main>
+<main class="wrap"><section class="hero"><small>LINHDAM OPEN II · 2027</small><h1>DANH SÁCH VẬN ĐỘNG VIÊN</h1><p>Danh sách vận động viên đăng ký thành công.</p></section>
+<section class="panel"><div class="toolbar"><input id="search" type="search" placeholder="Tìm tên vận động viên..." aria-label="Tìm vận động viên"><select id="age" aria-label="Nhóm tuổi"><option value="">Tất cả nhóm tuổi</option><option>U14</option><option>U16</option><option>U19</option></select><select id="event" aria-label="Nội dung"><option value="">Tất cả nội dung</option><option>Đơn nam</option><option>Đơn nữ</option><option>Đôi nam</option><option>Đôi nam nữ</option></select><button id="refresh" type="button">LÀM MỚI</button></div><div class="stats"><span><b id="total">—</b> vận động viên theo bộ lọc</span><span id="updated" role="status">Đang tải danh sách…</span></div><div id="groups" class="roster-groups"><p class="roster-empty">Đang tải dữ liệu…</p></div></section><p class="foot">Ban tổ chức LINHDAM OPEN II – 2027</p></main>
 <script>
 'use strict';
 let roster=null;
@@ -63,25 +63,19 @@ const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 function render(){
  if(!roster)return;
  const q=norm($('search').value),age=$('age').value,event=$('event').value,root=$('groups');root.replaceChildren();
- $('total').textContent=roster.totalAthletes;
- $('qualified').textContent=roster.groups.filter(g=>g.qualified).length;
- let last='',shown=0;
+ const rows=[];
  for(const g of roster.groups){
   if((age&&g.age!==age)||(event&&g.event!==event))continue;
-  const entries=g.entries.filter(pair=>!q||pair.some(name=>norm(name).includes(q)));
-  const waiting=g.waiting.filter(name=>!q||norm(name).includes(q));
-  if(q&&!entries.length&&!waiting.length)continue;
-  if(last!==g.age){root.append(el('h2','roster-age',g.age));last=g.age}shown++;
-  const card=el('section','roster-card'),head=el('div','roster-head'),title=el('div');
-  title.append(el('h3','',g.event),el('div','roster-meta',g.eligible+'/16 '+g.unit+' hợp lệ'));
-  head.append(title,el('span','roster-pill'+(g.qualified?' good':''),g.qualified?'Đủ điều kiện':'Còn thiếu '+g.missing+' '+g.unit));
-  const progress=el('div','roster-progress'+(g.qualified?' good':'')),bar=el('span');bar.style.width=Math.min(100,g.eligible/16*100)+'%';progress.append(bar);card.append(head,progress);
-  if(entries.length){const list=el('ol','roster-names');entries.forEach(pair=>{const li=el('li');li.append(el('span','roster-no',String(g.entries.indexOf(pair)+1).padStart(2,'0')),el('span','',pair.join(' & ')));list.append(li)});card.append(list)}
-  else card.append(el('div','roster-empty',g.unit==='cặp'?'Chưa có cặp đủ điều kiện.':'Chưa có vận động viên được duyệt.'));
-  if(waiting.length){const w=el('div','roster-waiting');w.append(el('strong','','VĐV đã duyệt · Chờ đủ cặp'),el('p','',waiting.join(' · ')));card.append(w)}
-  root.append(card);
+  const names=[...g.entries.flat(),...g.waiting];
+  for(const name of names){if(!q||norm(name).includes(q))rows.push({name,age:g.age,event:g.event});}
  }
- if(!shown)root.append(el('p','roster-empty','Không có nội dung phù hợp với bộ lọc.'));
+ $('total').textContent=rows.length;
+ if(!rows.length){root.append(el('p','roster-empty','Chưa có vận động viên phù hợp.'));return;}
+ const wrap=el('div','table-wrap'),table=el('table'),head=el('thead'),tr=el('tr');
+ for(const label of ['STT','Họ và tên','Nhóm tuổi','Nội dung'])tr.append(el('th','',label));
+ head.append(tr);table.append(head);const body=el('tbody');
+ rows.forEach((r,i)=>{const tr=el('tr');tr.append(el('td','num',i+1),el('td','name',r.name),el('td','',r.age),el('td','event',r.event));body.append(tr)});
+ table.append(body);wrap.append(table);root.append(wrap);
 }
 async function load(){
  $('refresh').disabled=true;$('updated').textContent='Đang cập nhật…';
@@ -91,7 +85,7 @@ async function load(){
   const data=await response.json();
   if(!data?.ok||!Array.isArray(data.groups))throw Error();
   roster=data;$('updated').textContent='Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});render();
- }catch(_){roster=null;$('total').textContent='—';$('qualified').textContent='—';$('updated').textContent='Chưa tải được danh sách';$('groups').replaceChildren(el('p','roster-empty','Chưa tải được danh sách đã duyệt. Vui lòng bấm Làm mới.'))}
+ }catch(_){roster=null;$('total').textContent='—';$('updated').textContent='Chưa tải được danh sách';$('groups').replaceChildren(el('p','roster-empty','Chưa tải được danh sách đã duyệt. Vui lòng bấm Làm mới.'))}
  finally{$('refresh').disabled=false}
 }
 $('search').addEventListener('input',render);$('age').addEventListener('change',render);$('event').addEventListener('change',render);$('refresh').addEventListener('click',load);load();
