@@ -12,12 +12,15 @@
    nav.insertBefore(shop,nav.querySelector('.ld-coach')||null);
  }
  if(!document.querySelector('.ld-contact-dock')){
-   const dock=document.createElement('details');dock.className='ld-contact-dock';dock.open=matchMedia('(min-width: 761px)').matches;
-   const summary=document.createElement('summary');summary.textContent='Liên hệ';dock.append(summary);
-   const links=document.createElement('div');links.className='ld-contact-links';
-   [['Zalo','https://zalo.me/0981473028'],['Gọi điện','tel:0981473028'],['Facebook','https://www.facebook.com/profile.php?id=61577241694877']].forEach(([label,href])=>{
-     const a=document.createElement('a');a.textContent=label;a.href=href;if(href.startsWith('https:')){a.target='_blank';a.rel='noopener'}links.append(a);
-   });dock.append(links);document.body.append(dock);
+   const dock=document.createElement('aside');dock.className='ld-contact-dock';dock.setAttribute('aria-label','Liên hệ trung tâm');
+   const contacts=[
+     {name:'Zalo',href:'https://zalo.me/0981473028',type:'zalo',icon:'<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="#fff" d="M6 3.5h20a4.5 4.5 0 0 1 4.5 4.5v15a4.5 4.5 0 0 1-4.5 4.5H15l-7.5 3v-3H6A4.5 4.5 0 0 1 1.5 23V8A4.5 4.5 0 0 1 6 3.5Z"/><text x="16" y="20" font-size="10.5" font-family="Arial,sans-serif" font-weight="800" text-anchor="middle" fill="#0068ff">Zalo</text></svg>'},
+     {name:'Gọi điện',href:'tel:0981473028',type:'phone',icon:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M7.1 3.3 10 8.1c.3.5.2 1.1-.2 1.5l-1.7 1.7a14 14 0 0 0 4.6 4.6l1.7-1.7c.4-.4 1-.5 1.5-.2l4.8 2.9c.5.3.7.9.5 1.5l-.7 2.1c-.2.6-.8 1-1.4 1C10 21.5 2.5 14 2.5 4.9c0-.6.4-1.2 1-1.4l2.1-.7c.6-.2 1.2 0 1.5.5Z" fill="currentColor"/></svg>'},
+     {name:'Facebook',href:'https://www.facebook.com/profile.php?id=61577241694877',type:'facebook',icon:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14.2 22v-8.7h2.9l.4-3.4h-3.3V7.7c0-1 .3-1.7 1.7-1.7h1.8V3a24 24 0 0 0-2.6-.1c-2.6 0-4.4 1.6-4.4 4.5v2.5H7.8v3.4h2.9V22z"/></svg>'}
+   ];
+   contacts.forEach(({name,href,type,icon})=>{
+     const a=document.createElement('a');a.className='ld-contact-icon ld-contact-'+type;a.href=href;a.setAttribute('aria-label',name);a.title=name;a.innerHTML=icon;if(href.startsWith('https:')){a.target='_blank';a.rel='noopener'}dock.append(a);
+   });document.body.append(dock);
  }
  const groups=[...header.querySelectorAll('.ld-nav-group')];
  const desktop=matchMedia('(min-width: 1191px) and (hover: hover)');

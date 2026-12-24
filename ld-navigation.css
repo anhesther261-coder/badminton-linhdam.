@@ -36,8 +36,14 @@ header.ld-header{position:sticky;top:0;z-index:50;display:flex;align-items:cente
 }
 @media(prefers-reduced-motion:reduce){.ld-header .ld-chevron{transition:none}}
 
-/* Public contact panel */
-.ld-contact-dock{position:fixed;z-index:45;right:14px;bottom:22px;border:1px solid #d7e4d8;border-radius:13px;box-shadow:0 8px 26px #063c2429;background:#fff;color:#07552f;overflow:hidden;font:650 12px/1.4 Montserrat,Arial,sans-serif;max-width:calc(100vw - 28px)}
-.ld-contact-dock summary{list-style:none;cursor:pointer;background:#07552f;color:#fff;padding:12px 14px;text-align:center;min-width:92px;display:block}.ld-contact-dock summary::-webkit-details-marker{display:none}.ld-contact-dock summary::after{content:' +';font-weight:800}.ld-contact-dock[open] summary::after{content:' −'}
-.ld-contact-links{display:grid;padding:4px 7px}.ld-contact-links a{padding:11px 7px;color:#07552f;text-decoration:none;text-align:center;min-height:40px;border-bottom:1px solid #e6eee5}.ld-contact-links a:last-child{border-bottom:0}.ld-contact-links a:hover{background:#eff5ec}.ld-contact-dock :is(summary,a):focus-visible{outline:2px solid #d9b34e;outline-offset:-3px}
-@media(max-width:760px){.ld-contact-dock{right:10px;bottom:max(10px,env(safe-area-inset-bottom));font-size:11px}.ld-contact-dock summary{min-width:76px;padding:10px 12px}}
+/* Floating contact icons, shared by public pages. */
+.ld-contact-dock{position:fixed;z-index:45;right:18px;bottom:24px;display:flex;flex-direction:column;align-items:center;gap:11px;width:auto;padding:0;margin:0;background:transparent;border:0;box-shadow:none}
+.ld-contact-dock .ld-contact-icon{display:grid;place-items:center;width:52px;height:52px;border:2px solid #fff;border-radius:50%;padding:0;color:#fff;text-decoration:none;box-shadow:0 3px 13px #073a1939;transition:transform .18s ease,box-shadow .18s ease;flex:none}
+.ld-contact-dock .ld-contact-icon svg{display:block;width:27px;height:27px;pointer-events:none}
+.ld-contact-dock .ld-contact-zalo{background:#0068ff}
+.ld-contact-dock .ld-contact-phone{background:#0b8147}
+.ld-contact-dock .ld-contact-facebook{background:#1877f2}
+.ld-contact-dock .ld-contact-icon:hover,.ld-contact-dock .ld-contact-icon:focus-visible{transform:translateY(-2px);box-shadow:0 6px 18px #073a194c}
+.ld-contact-dock .ld-contact-icon:focus-visible{outline:3px solid #e8c45e;outline-offset:3px}
+@media(max-width:760px){.ld-contact-dock{right:10px;bottom:max(16px,env(safe-area-inset-bottom));gap:8px}.ld-contact-dock .ld-contact-icon{width:45px;height:45px}.ld-contact-dock .ld-contact-icon svg{width:23px;height:23px}}
+@media(prefers-reduced-motion:reduce){.ld-contact-dock .ld-contact-icon{transition:none}}
