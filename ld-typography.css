@@ -29,3 +29,83 @@ body :is(.matrix-table th small,.private-progress-ring-inner small,.private-prog
 body #app>.workspace-welcome #roleText{color:#e0f1e3!important}
 /* Preserve the brighter text set on dark banners and footers. */
 body :is(.hero,.shop-hero,.intro,.portal-hero,.cta,.workspace-welcome,footer) :is(.muted,.sub,.hint,.footnote):not(#roleText){color:inherit!important}
+
+/* Readability scale shared by every public page. Do not scale icon artwork.
+   Body 17 / mobile 16, data 16, controls 16, captions 14. */
+body:has(header.ld-header){font-size:16px!important;line-height:1.65}
+body:has(header.ld-header):not(:has(.rules-document,#profiles)) main :is(p,li):not([class*="kicker"]):not([class*="eyebrow"]):not(.foot){
+  font-size:17px!important;line-height:1.75!important;
+}
+body:has(header.ld-header):not(:has(.rules-document,#profiles)) main :is(h1,h2,h3,h4){line-height:1.35!important;letter-spacing:-.015em}
+body:has(header.ld-header) main :is(.card,.form-card,.panel) h2{font-size:24px!important;line-height:1.4!important}
+body:has(header.ld-header) main :is(.course-body h3,.card-body h3,.panel-heading h3,.detail-card h3,.shop-product h3,.shop-category h3){font-size:21px!important;line-height:1.45!important}
+body:has(header.ld-header) main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),select,textarea){font-size:16px!important;line-height:1.5;min-width:0}
+body:has(header.ld-header) main :is(label,legend,.shop-field){font-size:15px!important;line-height:1.55}
+body:has(header.ld-header) main :is(.hint,.footnote,.consent,.subtle,.status,.share-settings,.mini-label,.course-tag,.eyebrow,.kicker,.event-kicker,.shop-eyebrow,.roster-pill,.tag,.age,.num,.photo-credit,.event-name,.panel-heading small,.fact small,.venue-line small,.fee-option small,.score-item small,.detail small,.shop-price small,.shop-item-size,.shop-item-remove,.course-meta,.step,.roster-meta,.roster-no,.zalo-visual small,.campaign-age-row small,.section-head>span,.fee-top small,.format-heading small,.detail-card>small,.event small,.event-photo-art figcaption,.rules-inline-art figcaption){font-size:14px!important;line-height:1.55}
+body:has(header.ld-header) main :is(.muted,.sub,.info,.msg,.foot,.notice,.registration-intro,.registration-club-note,.board-help,.roster-note,.roster-empty,.roster-waiting,.group-notice,.shop-desc,.shop-cart-note,.shop-status,.shop-item-name,.shop-item-total,.course-link,.contact-strip,.address,.hours,.note,.fee-note,.format-note,.match-promise span,.fee-option span,.score-item span,.round-item p,.timeline-item p,.board-row,.match-message,.match-agree,.detail b,.zalo-copy p,.zalo-visual b,.campaign-minimum,.campaign-age-row p,.list-count,.steps span,.goal-text,.profile-top p,.profile-level){
+  font-size:16px!important;line-height:1.65;
+}
+body:has(header.ld-header) main :is(.foot,.footnote){color:#405448!important}
+body:has(header.ld-header) main :is(.btn,button:not(.icon-btn),.filter,.shop-primary,.shop-secondary,.course-link,.registration-rules,.zalo-link,.shop-category a,.rules-toc-register,.back a){font-size:15px!important;line-height:1.5}
+body:has(header.ld-header) main :is(.btn,button:not(.icon-btn),.filter,.shop-primary,.shop-secondary,.registration-rules){min-height:44px}
+body:has(header.ld-header) main :is(th,td){font-size:16px!important;line-height:1.55;vertical-align:middle}
+body:has(header.ld-header) main th{font-weight:700}
+body:has(header.ld-header) main .table-wrap{max-width:100%;overflow-x:auto}
+body:has(header.ld-header) :is(footer,.shop-footer,.copyright){font-size:14px!important;line-height:1.7}
+body:has(header.ld-header) :is(.course-teaser p,.facility-teaser p,.ld-promo-copy p){font-size:16px!important;line-height:1.7}
+body:has(header.ld-header) :is(.course-teaser-btn,.facility-teaser a,.ld-btn){font-size:15px!important;line-height:1.5}
+body:has(header.ld-header) :is(.course-teaser-kicker,.ld-kicker,.ld-art-label){font-size:13px!important;line-height:1.5}
+body:has(header.ld-header) .top-bar,body:has(header.ld-header) .top{font-size:12px!important;line-height:1.5}
+
+/* Tournament overview’s compact information groups need real space for the text. */
+body:has(.event-facts) :is(.timeline-item b,.venue-line b,.round-item b){font-size:16px!important;line-height:1.55}
+body:has(.event-facts) .timeline-item{flex-wrap:wrap}
+body:has(.event-facts) .timeline-item>div{flex:1;min-width:0}
+body:has(.event-facts) .timeline-item em{font-size:12px!important;white-space:normal;margin-left:0}
+body:has(.event-facts) .event-facts .fact small{color:#334b3b!important}
+body:has(.event-facts) .campaign-age-row{align-items:flex-start}
+body:has(.event-facts) .campaign-age-row>div{min-width:0}
+body:has(.event-facts) .campaign-age-row small{font-size:14px!important;line-height:1.55}
+
+/* Athlete roster: filter values, counts, headers, every dynamic table cell. */
+body:has(#groups.roster-groups) .wrap{width:100%;max-width:1300px}
+body:has(#groups.roster-groups) .hero h1{font-size:clamp(27px,3.1vw,44px);line-height:1.28!important}
+body:has(#groups.roster-groups) .toolbar{grid-template-columns:minmax(210px,1fr) minmax(165px,.55fr) minmax(170px,.55fr) auto;gap:12px}
+body:has(#groups.roster-groups) .toolbar :is(input,select,button){min-height:48px;font-size:16px!important;color:#203127}
+body:has(#groups.roster-groups) .toolbar button{color:#fff}
+body:has(#groups.roster-groups) .stats{font-size:16px!important;color:#405448;line-height:1.55;margin:20px 0 12px}
+body:has(#groups.roster-groups) .stats b{font-size:21px!important;margin-right:4px}
+body:has(#groups.roster-groups) #groups table{width:100%;min-width:0}
+body:has(#groups.roster-groups) #groups :is(th,td){font-size:17px!important;line-height:1.55;padding:15px 14px;color:#213b2a}
+body:has(#groups.roster-groups) #groups th{color:#124a2d;background:#eaf3e8;font-weight:700}
+body:has(#groups.roster-groups) #groups td.name{font-weight:700}
+body:has(#groups.roster-groups) #groups td.event{font-weight:600}
+body:has(#groups.roster-groups) #groups .num{width:60px;color:#405448}
+body:has(#groups.roster-groups) .foot{font-size:14px!important}
+
+/* Respect the compact coach workspace, while making working data readable. */
+body:has(#app):not(:has(header.ld-header)){font-size:15px!important}
+body:has(#app):not(:has(header.ld-header)) :is(#login,#app) :is(label,legend){font-size:15px!important;line-height:1.5}
+body:has(#app):not(:has(header.ld-header)) :is(#login,#app) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px!important}
+body:has(#app):not(:has(header.ld-header)) #app :is(th,td){font-size:15px!important;line-height:1.5}
+body:has(#app):not(:has(header.ld-header)) #app :is(.muted,.muted.small,.private-reminder-detail span,.coach-group-reminder-item span,.annual-mini-stats span,.private-course-section-title span,.coach-message-card .message-meta,.roster-help,.admin-account-identity small,.coach-account-identity small){font-size:14px!important;line-height:1.6}
+body:has(#app):not(:has(header.ld-header)) #app .panel h2{font-size:21px!important;line-height:1.4}
+body:has(#app):not(:has(header.ld-header)) #app .panel h3{font-size:17px!important;line-height:1.45}
+@media(max-width:900px){
+  body:has(#groups.roster-groups) .toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body:has(#groups.roster-groups) .toolbar input,body:has(#groups.roster-groups) .toolbar button{grid-column:1/-1}
+}
+@media(max-width:700px){
+  body:has(header.ld-header):not(:has(.rules-document,#profiles)) main :is(p,li):not([class*="kicker"]):not([class*="eyebrow"]):not(.foot){font-size:16px!important}
+  body:has(header.ld-header) main :is(.card,.form-card,.panel) h2{font-size:22px!important}
+  body:has(header.ld-header) main :is(th,td){font-size:15px!important}
+  body:has(header.ld-header) main :is(.hint,.footnote,.consent,.subtle,.status,.mini-label,.course-meta,.roster-meta,.photo-credit,.event-photo-art figcaption){font-size:14px!important}
+  body:has(#groups.roster-groups) #groups table{table-layout:fixed}
+  body:has(#groups.roster-groups) #groups :is(th,td){font-size:15px!important;padding:11px 7px;overflow-wrap:anywhere}
+  body:has(#groups.roster-groups) #groups th:first-child{width:42px}
+  body:has(#groups.roster-groups) #groups th:nth-child(2){width:38%}
+  body:has(#groups.roster-groups) #groups th:nth-child(3){width:23%}
+  body:has(#groups.roster-groups) .stats{font-size:14px!important}
+  body:has(#groups.roster-groups) .toolbar select{font-size:15px!important}
+  body:has(#app):not(:has(header.ld-header)) #app :is(th,td){font-size:14px!important}
+}
