@@ -24,15 +24,15 @@
 <form id="profileForm">
 <div class="avatar-editor"><div class="avatar preview-avatar" id="avatarPreview" aria-hidden="true">🏸</div><div><label class="photo-label">Ảnh đại diện (nếu muốn)<input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"></label><p class="muted">Ảnh công khai. Ưu tiên ảnh vợt, cầu hoặc hình đại diện không nhận diện trẻ em.</p><button type="button" class="btn outline small" id="removeAvatar" hidden>Bỏ ảnh</button></div></div>
 <div class="form-grid">
-<label>Tên hiển thị <span>*</span><input id="alias" maxlength="28" placeholder="VD: Vợt Xanh" required></label>
-<label>Nhóm tuổi thi đấu <span>*</span><select id="age" required><option value="">Chọn nhóm tuổi</option><option>U14</option><option>U16</option><option>U19</option></select></label>
-<label>Giới tính <span>*</span><select id="gender" required><option value="">Chọn giới tính</option><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select></label>
-<label>Trình độ tự đánh giá <span>*</span><select id="level" required><option value="">Chọn trình độ</option></select></label>
+<label><span>Tên hiển thị *</span><input id="alias" maxlength="28" placeholder="VD: Vợt Xanh" required></label>
+<label><span>Nhóm tuổi thi đấu *</span><select id="age" required><option value="">Chọn nhóm tuổi</option><option>U14</option><option>U16</option><option>U19</option></select></label>
+<label><span>Giới tính *</span><select id="gender" required><option value="">Chọn giới tính</option><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select></label>
+<label><span>Trình độ tự đánh giá *</span><select id="level" required><option value="">Chọn trình độ</option></select></label>
 </div>
 <fieldset><legend>Muốn tìm đồng đội đánh *</legend><div class="choice-row" id="eventChoices"><p class="muted">Chọn giới tính trước.</p></div></fieldset>
 <fieldset><legend>Sở trường (nếu muốn, tối đa 3)</legend><div class="choice-row" id="strengthChoices"></div></fieldset>
-<label>Mong muốn đồng đội <span>*</span><select id="goal" required><option value="">Chọn kiểu đồng đội bạn muốn</option></select></label>
-<div class="contact-box"><label>Số Zalo liên hệ <span>*</span><input type="tel" id="phone" inputmode="tel" autocomplete="tel" placeholder="Số của VĐV đủ 18 tuổi hoặc phụ huynh" required></label><p>Số Zalo không hiển thị công khai mà chỉ được mở khi kết nối.</p><details class="share-settings"><summary>Cài đặt mở số Zalo</summary><label class="checkline"><input type="radio" name="shareMode" value="instant" checked><span>Mở ngay khi nhận lời mời phù hợp</span></label><label class="checkline"><input type="radio" name="shareMode" value="approval"><span>Chỉ mở sau khi tôi đồng ý</span></label></details><label class="checkline"><input type="checkbox" id="publishConsent" required><span>Tôi là VĐV đủ 18 tuổi hoặc phụ huynh/người giám hộ; đồng ý đăng công khai hồ sơ (và ảnh nếu có), chia sẻ số Zalo của người lớn khi kết nối theo cài đặt trên.</span></label></div>
+<label><span>Mong muốn đồng đội *</span><select id="goal" required><option value="">Chọn kiểu đồng đội bạn muốn</option></select></label>
+<div class="contact-box"><label><span>Số Zalo liên hệ *</span><input type="tel" id="phone" inputmode="tel" autocomplete="tel" placeholder="Số của VĐV đủ 18 tuổi hoặc phụ huynh" required></label><p>Số Zalo không hiển thị công khai mà chỉ được mở khi kết nối.</p><details class="share-settings"><summary>Cài đặt mở số Zalo</summary><label class="checkline"><input type="radio" name="shareMode" value="instant" checked><span>Mở ngay khi nhận lời mời phù hợp</span></label><label class="checkline"><input type="radio" name="shareMode" value="approval"><span>Chỉ mở sau khi tôi đồng ý</span></label></details><label class="checkline"><input type="checkbox" id="publishConsent" required><span>Tôi là VĐV đủ 18 tuổi hoặc phụ huynh/người giám hộ; đồng ý đăng công khai hồ sơ (và ảnh nếu có), chia sẻ số Zalo của người lớn khi kết nối theo cài đặt trên.</span></label></div>
 <button type="submit" class="btn gold block" id="saveProfile">Đăng hồ sơ tìm đồng đội</button><p class="message" id="formMessage" role="status" hidden></p></form></div>
 <div id="signedIn" hidden>
 <div class="panel" id="ownPanel"></div>
