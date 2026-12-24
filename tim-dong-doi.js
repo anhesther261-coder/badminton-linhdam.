@@ -138,7 +138,7 @@ function openInvite(p){
   else{
    body.append(node('p','','Chọn nội dung muốn kết nối. Khi lời mời được chấp nhận, hai bên sẽ thấy số Zalo đã đồng ý chia sẻ.'));
    const select=node('select');addOptions(select,options);select.setAttribute('aria-label','Nội dung muốn ghép');
-   const consent=node('label','checkline'),check=node('input');check.type='checkbox';consent.append(check,node('span','','Tôi đồng ý chia sẻ số Zalo của người lớn đã đăng ký với hồ sơ này khi lời mời được chấp nhận.'));
+   const consent=node('label','checkline'),check=node('input');check.type='checkbox';consent.append(check,node('span','','Tôi đồng ý chia sẻ số Zalo liên hệ đã đăng ký khi lời mời được chấp nhận.'));
    const send=button('Gửi lời mời','btn gold block',async()=>{
     if(!check.checked){message($('inviteMessage'),'Vui lòng xác nhận chia sẻ số Zalo khi kết nối.',true);return;}
     send.disabled=true;
