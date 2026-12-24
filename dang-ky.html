@@ -80,16 +80,13 @@ footer{line-height:1.8}
 @media(max-width:680px){.zalo-panel.zalo-group-qr{grid-template-columns:minmax(0,1fr);padding:16px;gap:16px}.zalo-qr-image{max-width:300px}.zalo-group-qr .zalo-link{width:100%}}
 </style>
 <style>
-/* Decorative artwork is confined to the two empty desktop gutters. */
+/* Edge-to-edge artwork: fade into the original page background and behind the form. */
 .ld-registration-art{display:none;pointer-events:none}
 @media(min-width:1280px) and (min-height:570px){
- .ld-registration-art{display:block;position:fixed;top:96px;bottom:24px;width:calc((100vw - 900px)/2 - 34px);max-width:420px;z-index:0;overflow:hidden;border-radius:17px;background-color:#102426;background-repeat:no-repeat;background-size:cover;box-shadow:0 8px 24px #05231b21}
- .ld-registration-art--thor{left:17px;background-image:url('assets/registration-thor.webp');background-position:60% center}
- .ld-registration-art--iron{right:17px;background-image:url('assets/registration-ironman.webp');background-position:53% center}
-}
-@media(min-width:1900px){
- .ld-registration-art--thor{left:calc((100vw - 1740px)/2)}
- .ld-registration-art--iron{right:calc((100vw - 1740px)/2)}
+ .ld-registration-art{display:block;position:fixed;inset-block:0;width:clamp(300px,calc((100vw - 900px)/2 + 110px),540px);z-index:0;border:0;border-radius:0;box-shadow:none;background-repeat:no-repeat;background-size:cover}
+ .ld-registration-art--thor{left:0;background-image:url('assets/registration-thor.webp');background-position:92% center;-webkit-mask-image:linear-gradient(to right,#000 0%,#000 45%,#000e 62%,#0005 83%,transparent 100%);mask-image:linear-gradient(to right,#000 0%,#000 45%,#000e 62%,#0005 83%,transparent 100%)}
+ .ld-registration-art--iron{right:0;background-image:url('assets/registration-ironman.webp');background-position:50% center;-webkit-mask-image:linear-gradient(to left,#000 0%,#000 45%,#000e 62%,#0005 83%,transparent 100%);mask-image:linear-gradient(to left,#000 0%,#000 45%,#000e 62%,#0005 83%,transparent 100%)}
+ body.open-2027-page>.wrap,body.open-2027-page>footer{position:relative}
 }
 </style>
 </head>
