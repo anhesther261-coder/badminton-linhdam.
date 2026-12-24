@@ -4,7 +4,7 @@
 body{background:#f3f6f3}
 body>.wrap{--gutter:clamp(18px,3.8vw,56px);width:100%;max-width:none;margin:0 auto;padding:0 var(--gutter) 42px}
 .hero{min-height:310px;margin:0 calc(-1 * var(--gutter));padding:clamp(30px,4vw,60px) clamp(24px,5vw,80px);background:linear-gradient(110deg,#042e20b8,#093e2bdb),url('assets/partner-nebula.webp') 20% 38%/cover;border:0;border-radius:0;box-shadow:none}
-.hero::before{content:"";position:absolute;inset:0 0 0 43%;background:url('giai1.jpg') 58% 48%/cover no-repeat;z-index:-2}
+.hero::before{content:"";position:absolute;inset:0 0 0 43%;background:url('giai1.jpg') 58% 48%/cover no-repeat;z-index:-2;mask-image:linear-gradient(to right,transparent,#000 24%)}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#042b1c88 0%,#073e2ba3 34%,#073e2bcf 44%,#073e2b62 65%,#042b1c0d 92%),linear-gradient(0deg,#062f224d,transparent 58%);z-index:-1}
 .hero>div:first-child{max-width:min(640px,57%)}
 .hero .event-name{font-size:11px;letter-spacing:.15em;font-weight:700;margin-bottom:12px}
@@ -28,8 +28,10 @@ body>.wrap{--gutter:clamp(18px,3.8vw,56px);width:100%;max-width:none;margin:0 au
  header.ld-header{padding-inline:clamp(24px,3vw,48px)}
 }
 @media(min-width:1000px){
+ #browse .filters{padding-right:26px}
+ #browse .section-heading{padding-right:10px}
  #profiles{display:flex;flex-direction:column;gap:10px}
- #profiles .profile-card{display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(100px,.95fr) minmax(90px,.85fr) minmax(90px,.85fr) minmax(130px,1.1fr) minmax(125px,auto);align-items:center;gap:16px;padding:17px 20px}
+ #profiles .profile-card{display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(100px,.95fr) minmax(90px,.85fr) minmax(90px,.85fr) minmax(130px,1.1fr) minmax(125px,auto);align-items:center;gap:16px;padding:17px 30px 17px 20px}
  #profiles .profile-card>.btn{grid-column:6;width:auto;margin:0;white-space:nowrap;min-height:42px;padding:10px 15px}
  #profiles .profile-card:not(:has(>:nth-child(6)))>div:nth-last-child(2){grid-column:4/6}
  #profiles .profile-card .profile-level{background:#f8f5e6}
@@ -44,7 +46,7 @@ body>.wrap{--gutter:clamp(18px,3.8vw,56px);width:100%;max-width:none;margin:0 au
  body>.wrap{--gutter:12px;padding-bottom:30px}
  .hero{min-height:292px;padding:26px 18px}
  .hero>div:first-child{max-width:100%}
- .hero::before{inset:0;background-position:63% center;opacity:.45}
+ .hero::before{inset:0;background-position:63% center;opacity:.45;mask-image:none}
  .hero::after{background:linear-gradient(90deg,#052e20f0,#073e2bc4 60%,#073e2b4d),linear-gradient(0deg,#052e20d9,transparent 72%)}
  .hero h1{font-size:clamp(31px,7vw,42px)}
  .hero-copy{max-width:390px;font-size:13px}
