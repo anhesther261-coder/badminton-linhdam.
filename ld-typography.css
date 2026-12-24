@@ -1,0 +1,31 @@
+/* Shared Vietnamese typography — Linh Dam Badminton.
+   Keep semantic colors, images, icons, layouts and behavior intact. */
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap');
+
+html body {
+  --ink:#203127 !important;
+  --muted:#405448 !important;
+  font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif !important;
+  color:#203127 !important;
+  font-kerning:normal;
+}
+/* Direct elements and inherited font rules; exclude all icon glyphs. */
+body :is(h1,h2,h3,h4,h5,h6,p,a,button,input,select,textarea,summary,label,legend,th,td,li,dt,dd,small,strong,b,span,div,section,article,aside,nav,header,footer):not([class^="fa-"]):not([class*=" fa-"]):not(.fa):not(.fas):not(.far):not(.fab):not(.material-icons) {
+  font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif !important;
+}
+body :is(input,textarea)::placeholder{color:#526458!important;opacity:1}
+body :is(.muted,.sub,.hint,.footnote,.registration-intro,.registration-club-note,.board-help,.roster-meta,.roster-note,.shop-desc,.shop-cart-note,.fee-note,.format-note,.course-meta):not(#roleText):not([class*="hero"]) {
+  color:#405448!important;
+}
+body :is(.section-title p,.news-info p,.tournament-info p,.course-body p,.detail-content p,.detail-content li,.detail-card p,.section-head p,.fact small,.venue-line small,.fee-option small,.score-item small,.detail small,.shop-price small,.campaign-age-row small,.campaign-age-info .section-head p,.zalo-visual small) {
+  color:#334b3b!important;
+}
+body:not(.open-2027-page) :is(.intro p,.note){color:#334b3b!important}
+body :is(.form-card,.card,.panel,.filters,.toolbar,.shop-request,.shop-cart,.shop-controls) :is(label,legend) {color:#273d30!important}
+body :is(.hint,.footnote,.sub,.muted,.registration-club-note,.board-help,.roster-note,.shop-cart-note){font-weight:500}
+body .ld-header :is(.ld-nav-direct,.ld-nav-trigger){font-weight:650}
+body .ld-header .ld-dropdown a{font-weight:550;color:#293f32}
+body :is(.matrix-table th small,.private-progress-ring-inner small,.private-progress-stats>small,.coach-message-card .message-meta,.admin-account-identity small,.coach-account-identity small,.admin-class-item small,.private-reminder-detail span,.private-course-section-title span,.coach-group-reminder-item span,.annual-mini-stats span,header .brand-copy small){color:#405448!important}
+body #app>.workspace-welcome #roleText{color:#e0f1e3!important}
+/* Preserve the brighter text set on dark banners and footers. */
+body :is(.hero,.shop-hero,.intro,.portal-hero,.cta,.workspace-welcome,footer) :is(.muted,.sub,.hint,.footnote):not(#roleText){color:inherit!important}
