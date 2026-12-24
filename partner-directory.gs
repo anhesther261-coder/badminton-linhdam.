@@ -4,7 +4,8 @@ const LDM_INVITE_PREFIX='LDM27_I_';
 const LDM_AGES=['U14','U16','U19'];
 const LDM_LEVELS=['Mới tập','Cơ bản','Trung bình','Khá','Nâng cao','Thi đấu phong trào'];
 const LDM_STRENGTHS=['Cầu lưới','Tấn công','Phòng thủ','Điều cầu','Di chuyển','Phối hợp đánh đôi'];
-const LDM_GOALS=['Giao lưu, tích lũy kinh nghiệm','Học hỏi, cải thiện kỹ thuật','Thi đấu hết mình','Hướng tới thành tích'];
+const LDM_GOALS=['Giao lưu, tích lũy kinh nghiệm','Học hỏi, cải thiện kỹ thuật','Thi đấu hết mình','Hướng tới thành tích','Cùng trình độ','Trình độ nhỉnh hơn','Tấn công tốt','Phòng thủ tốt','Cầu lưới tốt','Phối hợp đánh đôi tốt','Không yêu cầu, vui vẻ là chính'];
+function ldmAvatar_(v){const x=String(v||'');if(x&&(x.length>3000||!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/=]+$/.test(x)))throw new Error('Ảnh đại diện chưa hợp lệ. Vui lòng chọn lại ảnh hoặc bỏ qua.');return x;}
 const LDM_EVENTS=['Đôi nam','Đôi nữ','Đôi nam nữ'];
 function ldmHash_(v){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,v,Utilities.Charset.UTF_8).map(x=>('0'+((x+256)%256).toString(16)).slice(-2)).join('');}
 function ldmProps_(){return PropertiesService.getScriptProperties();}
@@ -16,12 +17,12 @@ function ldmAuth_(p){const key=ldmKey_(p.token),v=ldmParse_(ldmProps_().getPrope
 function ldmAllowed_(gender){return gender==='Nam'?['Đôi nam','Đôi nam nữ']:gender==='Nữ'?['Đôi nữ','Đôi nam nữ']:[];}
 function ldmPhone_(v){let s=String(v||'').replace(/\s|[-.()]/g,'');if(/^\+84[0-9]{9}$/.test(s))s='0'+s.slice(3);if(!/^0[0-9]{9}$/.test(s))throw new Error('Vui lòng nhập số Zalo 10 chữ số hợp lệ.');return s;}
 function ldmSafeAlias_(value){const s=String(value||'').trim().replace(/\s+/g,' ');if(s.length<2||s.length>28||! /^[\p{L}\p{M} ._'-]+$/u.test(s))throw new Error('Tên hiển thị dài 2–28 ký tự, chỉ dùng chữ hoặc bí danh, không nhập số điện thoại hay địa chỉ.');return s;}
-function ldmPublic_(v){return {id:v.id,alias:v.alias,age:v.age,gender:v.gender,events:v.events,level:v.level,strengths:v.strengths,goal:v.goal,updated:v.updated,active:v.active};}
+function ldmPublic_(v){return {id:v.id,alias:v.alias,age:v.age,gender:v.gender,events:v.events,level:v.level,strengths:v.strengths,goal:v.goal,avatar:v.avatar||'',updated:v.updated,active:v.active};}
 function ldmProfileData_(p){
  const alias=ldmSafeAlias_(p.alias), age=String(p.age||''),gender=String(p.gender||''),level=String(p.level||''),goal=String(p.goal||'');
  const events=[...new Set(String(p.events||'').split('|').filter(Boolean))];
  const strengths=[...new Set(String(p.strengths||'').split('|').filter(Boolean))];
- if(!LDM_AGES.includes(age)||!ldmAllowed_(gender).length||!LDM_LEVELS.includes(level)||!LDM_GOALS.includes(goal)||!events.length||events.some(e=>!ldmAllowed_(gender).includes(e))||!strengths.length||strengths.length>3||strengths.some(s=>!LDM_STRENGTHS.includes(s)))throw new Error('Vui lòng chọn đầy đủ nhóm tuổi, nội dung, trình độ, sở trường và mục tiêu.');
+ if(!LDM_AGES.includes(age)||!ldmAllowed_(gender).length||!LDM_LEVELS.includes(level)||!LDM_GOALS.includes(goal)||!events.length||events.some(e=>!ldmAllowed_(gender).includes(e))||strengths.length>3||strengths.some(s=>!LDM_STRENGTHS.includes(s)))throw new Error('Vui lòng chọn đầy đủ nhóm tuổi, nội dung, trình độ và mong muốn đồng đội.');
  if(p.adultConsent!=='yes'||p.shareConsent!=='yes')throw new Error('Cần xác nhận quyền sử dụng và chia sẻ số Zalo của người lớn.');
  const mode=p.shareMode==='instant'?'instant':'approval';
  return {alias,age,gender,events,level,strengths,goal,phone:ldmPhone_(p.phone),shareMode:mode,active:true,updated:Date.now(),consentAt:Date.now()};
@@ -44,7 +45,9 @@ function ldmSave_(p){
  if(!old&&all.length>=240)throw new Error('Danh sách tạm đầy. Vui lòng liên hệ BTC.');
  if(all.filter(x=>x.key!==key&&x.value.active&&x.value.phone===data.phone).length>=5)throw new Error('Số liên hệ này đã tạo đủ số hồ sơ.');
  const id=old?old.id:'LDM-'+key.slice(LDM_PROFILE_PREFIX.length,LDM_PROFILE_PREFIX.length+16);
- const profile={...data,id,created:old?old.created:Date.now()};
+ const avatar=p.avatar===undefined?(old&&old.avatar||''):ldmAvatar_(p.avatar);
+ const profile={...data,id,avatar,created:old?old.created:Date.now()};
+ if(avatar){const existing=props.getProperties();let used=Object.keys(existing).reduce((n,k)=>n+(k===key?0:Utilities.newBlob(k+existing[k]).getBytes().length),0);if(used+Utilities.newBlob(key+JSON.stringify(profile)).getBytes().length>385000)throw new Error('Kho ảnh đã đầy. Bạn vẫn có thể đăng hồ sơ không kèm ảnh.');}
  props.setProperty(key,JSON.stringify(profile));
  return {ok:true,profile:{...ldmPublic_(profile),phone:profile.phone,shareMode:profile.shareMode}};
 }
