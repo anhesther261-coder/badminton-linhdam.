@@ -1,6 +1,15 @@
 // Same-origin registration bridge. No credentials or registration data are logged.
 const APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec';
-const registrationFields = ['Ho_va_ten','So_dien_thoai','Noi_dung_thi_dau','Ngay_sinh','Nhom_tuoi','Dong_doi','SDT_dong_doi','Don_vi_cau_lac_bo','Ghi_chu','fileData','Xac_nhan_thong_tin'];
+const registrationFields = ['Ho_va_ten','So_dien_thoai','Noi_dung_thi_dau','Ngay_sinh','Ngay_sinh_dong_doi','Nhom_tuoi','Dong_doi','SDT_dong_doi','Don_vi_cau_lac_bo','Ghi_chu','fileData','Xac_nhan_thong_tin'];
+// Accept a four-digit year; older cached forms may still pass an ISO date.
+function normalizeBirthYear(value) {
+  const match=String(value||'').trim().match(/^([0-9]{4})(?:-[0-9]{2}-[0-9]{2})?$/);
+  return match ? match[1] : '';
+}
+function validBirthYear(value,age) {
+  const year=Number(value);
+  return !!value && year<=2027 && ({U14:year>=2013,U16:year>=2011&&year<=2014,U19:year>=2008&&year<=2011})[age]===true;
+}
 module.exports = async (req,res) => {
   res.setHeader('Cache-Control','no-store');
   if (req.method !== 'POST') { res.setHeader('Allow','POST'); return res.status(405).json({ok:false,message:'Chỉ hỗ trợ POST.'}); }
@@ -16,8 +25,15 @@ module.exports = async (req,res) => {
     } else if (body.action === 'register') {
       if (body.Xac_nhan_thong_tin !== 'Đồng ý') return res.status(400).json({ok:false,message:'Vui lòng xác nhận thông tin.'});
       if (typeof body.fileData !== 'string' || body.fileData.length > 4200000) return res.status(400).json({ok:false,message:'Ảnh minh chứng quá lớn hoặc không hợp lệ.'});
+      const birthYear=normalizeBirthYear(body.Ngay_sinh);
+      const partnerYear=normalizeBirthYear(body.Ngay_sinh_dong_doi);
+      if (!validBirthYear(birthYear,body.Nhom_tuoi)) return res.status(400).json({ok:false,message:'Năm sinh chưa khớp nhóm tuổi thi đấu.'});
+      const doubles=String(body.Noi_dung_thi_dau||'').split(' + ').some(item=>item.startsWith('Đôi'));
+      if (doubles && !validBirthYear(partnerYear,body.Nhom_tuoi)) return res.status(400).json({ok:false,message:'Năm sinh đồng đội chưa khớp nhóm tuổi thi đấu.'});
       const params = new URLSearchParams({action:'register',responseFormat:'json'});
       for (const key of registrationFields) params.set(key,String(body[key]||''));
+      params.set('Ngay_sinh',birthYear);
+      params.set('Ngay_sinh_dong_doi',doubles?partnerYear:'');
       options = {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:params,redirect:'follow'};
     } else return res.status(400).json({ok:false,message:'Yêu cầu không hợp lệ.'});
     const response = await fetch(url,{...options,signal:AbortSignal.timeout(20000)});

@@ -1026,15 +1026,146 @@ footer{line-height:1.8}
   </nav>
 </header>
 
-    <section class="hero">
-        <div class="hero-badge">Ưu đãi đặc biệt đến hết tháng 12/2026</div>
-        <h2>Dạy Cầu Lông Miễn Phí Tại Hà Đông & Đại Thanh</h2>
-        <p>Chương trình trải nghiệm và rèn luyện kỹ năng cầu lông miễn phí tại Sân Ngọc Vân (Hà Đông) và Sân Đại Thanh dành cho học viên mới!</p>
-        <div class="hero-buttons">
-            <a href="#tintuc" class="btn-main"><i class="fa-solid fa-gift"></i> Xem Chi Tiết & Đăng Ký</a>
-            <a href="https://zalo.me/0981473028" target="_blank" class="btn-secondary"><i class="fa-solid fa-comment-dots"></i> Tư Vấn Qua Zalo</a>
+    <section class="ld-home-feature" aria-label="Thông tin nổi bật" aria-roledescription="băng chuyền">
+        <div class="ld-feature-window">
+            <div class="ld-feature-track">
+                <article class="ld-feature-slide ld-feature-free" aria-label="1 / 2: Học thử miễn phí">
+                    <div class="ld-feature-copy">
+                        <p class="ld-feature-kicker">HỌC THỬ MIỄN PHÍ · ĐẾN HẾT T12/2026</p>
+                        <h2>Học cầu lông miễn phí tại Hà Đông &amp; Đại Thanh</h2>
+                        <p class="ld-feature-desc">Trải nghiệm sân tập và rèn luyện kỹ năng cùng HLV tại Sân Ngọc Vân và Sân Đại Thanh dành cho học viên mới.</p>
+                        <div class="ld-feature-actions">
+                            <a href="#tintuc" class="ld-feature-primary">Đăng ký học thử <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                            <a href="https://zalo.me/0981473028" target="_blank" rel="noopener" class="ld-feature-secondary">Tư vấn qua Zalo</a>
+                        </div>
+                    </div>
+                    <div class="ld-feature-photo" aria-hidden="true"></div>
+                </article>
+                <article class="ld-feature-slide ld-feature-open" aria-label="2 / 2: Giải đấu Linh Đàm Open II" aria-hidden="true" inert>
+                    <div class="ld-feature-copy">
+                        <p class="ld-feature-kicker">17/01/2027 · SÂN ĐẠI THANH</p>
+                        <h2>Giải cầu lông Linh Đàm Open II – 2027</h2>
+                        <p class="ld-feature-desc">Sân chơi thi đấu mở rộng cho cộng đồng cầu lông. Hạn đăng ký: 20:00 ngày 14/01/2027.</p>
+                        <div class="ld-feature-actions">
+                            <a href="dang-ky.html" class="ld-feature-primary">Đăng ký giải <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                            <a href="giai-dau-2027.html" class="ld-feature-secondary">Xem thông tin giải</a>
+                        </div>
+                    </div>
+                    <a href="giai-dau-2027.html" class="ld-feature-poster" aria-label="Xem thông tin giải Linh Đàm Open II"><img src="open-2027-cover.webp" alt="Poster chính thức Linh Đàm Open II – 17/01/2027 tại Sân Đại Thanh" width="1600" height="900"></a>
+                </article>
+            </div>
+            <button class="ld-feature-arrow ld-feature-prev" type="button" aria-label="Thông tin trước"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+            <button class="ld-feature-arrow ld-feature-next" type="button" aria-label="Thông tin tiếp theo"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <div class="ld-feature-controls" aria-label="Điều khiển banner">
+            <button type="button" class="ld-feature-dot" aria-label="Học thử miễn phí" aria-current="true"></button>
+            <button type="button" class="ld-feature-dot" aria-label="Giải đấu 2027" aria-current="false"></button>
+            <button type="button" class="ld-feature-pause" aria-label="Tạm dừng tự chuyển" aria-pressed="false"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>
         </div>
     </section>
+    <style>
+        .ld-home-feature{max-width:1360px;margin:24px auto 0;padding:0 clamp(14px,3.2vw,36px)}
+        .ld-feature-window{position:relative;overflow:hidden;border-radius:24px;box-shadow:0 18px 45px #153c1b19;background:#063f22}
+        .ld-feature-track{display:flex;align-items:stretch;transition:transform .65s cubic-bezier(.22,.7,.18,1);touch-action:pan-y}
+        .ld-feature-slide{flex:0 0 100%;min-width:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:400px;position:relative;overflow:hidden;color:#fff;background:#064322}
+        .ld-feature-copy{z-index:1;position:relative;padding:42px 12px 42px clamp(56px,6vw,86px)}
+        .ld-feature-kicker{font-size:11px!important;line-height:1.5;font-weight:800;letter-spacing:1px;color:#f7d678;margin:0 0 14px}
+        .ld-feature-copy h2{font-size:clamp(29px,3.5vw,52px);line-height:1.13;letter-spacing:-1.4px;font-weight:900;color:#fff;margin:0 0 17px;text-wrap:balance}
+        .ld-feature-desc{font-size:clamp(13px,1.2vw,16px);line-height:1.7;color:#e3f3e5;margin:0 0 25px;max-width:470px}
+        .ld-feature-actions{display:flex;flex-wrap:wrap;gap:10px}
+        .ld-feature-actions a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:10px 17px;border-radius:12px;font-size:13px;font-weight:800;text-decoration:none;transition:background .2s,transform .2s}
+        .ld-feature-primary{background:#f5d16c;color:#153e21}
+        .ld-feature-secondary{background:#ffffff12;color:white;border:1px solid #ffffff70}
+        .ld-feature-actions a:hover{transform:translateY(-2px)}
+        .ld-feature-primary:hover{background:#ffe18e}
+        .ld-feature-secondary:hover{background:#ffffff26}
+        .ld-feature-free{background:#074a27}
+        .ld-feature-photo{align-self:stretch;min-width:0;background:linear-gradient(90deg,#074a27 0%,#074a2700 42%),url('anhbia.jpg') center 48%/cover no-repeat}
+        .ld-feature-open{background:linear-gradient(120deg,#063c21,#0d6435 67%,#07502a)}
+        .ld-feature-poster{margin:26px 55px 26px 12px;display:block;border-radius:16px;overflow:hidden;box-shadow:0 13px 32px #001d155e;line-height:0}
+        .ld-feature-poster img{display:block;width:100%;height:auto;object-fit:contain}
+        .ld-feature-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff4f;border-radius:50%;background:#fffffff0;color:#164726;cursor:pointer;box-shadow:0 5px 18px #0002}
+        .ld-feature-arrow:hover{background:#f5d16c}
+        .ld-feature-prev{left:12px}.ld-feature-next{right:12px}
+        .ld-feature-controls{display:flex;align-items:center;justify-content:center;gap:9px;padding:13px 0 0}
+        .ld-feature-dot{width:26px;height:30px;border:0;cursor:pointer;background:transparent;display:grid;place-items:center}
+        .ld-feature-dot::before{content:"";display:block;width:9px;height:9px;border-radius:20px;background:#cad8cb;transition:width .3s,background .3s}
+        .ld-feature-dot[aria-current="true"]::before{width:25px;background:#076223}
+        .ld-feature-pause{border:0;background:transparent;color:#526e55;width:34px;height:30px;cursor:pointer;font-size:12px}
+        .ld-feature-arrow:focus-visible,.ld-feature-actions a:focus-visible,.ld-feature-poster:focus-visible{outline:3px solid #f5d16c;outline-offset:3px}
+        @media(max-width:820px){
+            .ld-feature-slide{min-height:350px;grid-template-columns:1.08fr .92fr}
+            .ld-feature-copy{padding:32px 8px 32px 48px}
+            .ld-feature-copy h2{font-size:clamp(25px,4.3vw,36px);letter-spacing:-.7px}
+            .ld-feature-poster{margin:20px 45px 20px 6px}
+            .ld-feature-arrow{width:34px;height:34px}
+            .ld-feature-prev{left:7px}.ld-feature-next{right:7px}
+        }
+        @media(max-width:600px){
+            .ld-home-feature{margin-top:15px}
+            .ld-feature-window{border-radius:18px}
+            .ld-feature-slide{grid-template-columns:1fr;grid-template-rows:auto 1fr;min-height:0}
+            .ld-feature-copy{padding:25px 40px 16px}
+            .ld-feature-kicker{font-size:9px!important;letter-spacing:.55px;margin-bottom:9px}
+            .ld-feature-copy h2{font-size:clamp(25px,6.7vw,34px);margin-bottom:10px}
+            .ld-feature-desc{font-size:12px;margin-bottom:15px}
+            .ld-feature-actions{gap:7px}
+            .ld-feature-actions a{font-size:11px;padding:9px 10px}
+            .ld-feature-photo{min-height:174px;background-image:linear-gradient(180deg,#074a27,transparent 36%),url('anhbia.jpg');background-position:center 48%}
+            .ld-feature-poster{margin:0 40px 20px;align-self:center;border-radius:10px}
+            .ld-feature-arrow{top:50%;width:30px;height:36px;background:#ffffffe8;border-radius:9px}
+            .ld-feature-prev{left:5px}.ld-feature-next{right:5px}
+        }
+        @media(prefers-reduced-motion:reduce){.ld-feature-track,.ld-feature-dot::before{transition:none}}
+    </style>
+    <script>
+    (function(){
+      const root=document.querySelector('.ld-home-feature');
+      if(!root)return;
+      const track=root.querySelector('.ld-feature-track'), slides=[...root.querySelectorAll('.ld-feature-slide')], dots=[...root.querySelectorAll('.ld-feature-dot')];
+      const pause=root.querySelector('.ld-feature-pause'), motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+      let current=0,timer=null,userPaused=motion.matches,hovered=false,focused=false,touchStart=null;
+      function schedule(){
+        clearTimeout(timer);
+        if(!userPaused&&!hovered&&!focused&&!document.hidden)timer=setTimeout(()=>show(current+1),5000);
+      }
+      function show(index){
+        current=(index+slides.length)%slides.length;
+        track.style.transform='translateX(-'+(100*current)+'%)';
+        slides.forEach((slide,i)=>{slide.inert=i!==current;slide.setAttribute('aria-hidden',String(i!==current));});
+        dots.forEach((dot,i)=>dot.setAttribute('aria-current',String(i===current)));
+        schedule();
+      }
+      function updatePause(){
+        pause.setAttribute('aria-pressed',String(userPaused));
+        pause.setAttribute('aria-label',userPaused?'Tiếp tục tự chuyển':'Tạm dừng tự chuyển');
+        pause.querySelector('i').className=userPaused?'fa-solid fa-play':'fa-solid fa-pause';
+        schedule();
+      }
+      root.querySelector('.ld-feature-prev').addEventListener('click',()=>show(current-1));
+      root.querySelector('.ld-feature-next').addEventListener('click',()=>show(current+1));
+      dots.forEach((dot,i)=>dot.addEventListener('click',()=>show(i)));
+      pause.addEventListener('click',()=>{userPaused=!userPaused;updatePause();});
+      root.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){hovered=true;schedule();}});
+      root.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse'){hovered=false;schedule();}});
+      root.addEventListener('focusin',event=>{focused=event.target.matches(':focus-visible');schedule();});
+      root.addEventListener('focusout',event=>{if(!root.contains(event.relatedTarget)){focused=false;schedule();}});
+      root.addEventListener('keydown',event=>{
+        if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();show(current+(event.key==='ArrowRight'?1:-1));}
+      });
+      track.addEventListener('touchstart',event=>{const t=event.changedTouches[0];touchStart={x:t.clientX,y:t.clientY};clearTimeout(timer);},{passive:true});
+      track.addEventListener('touchend',event=>{
+        if(!touchStart){schedule();return;}
+        const t=event.changedTouches[0],dx=t.clientX-touchStart.x,dy=t.clientY-touchStart.y;
+        touchStart=null;
+        if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.25)show(current+(dx<0?1:-1));else schedule();
+      },{passive:true});
+      track.addEventListener('touchcancel',()=>{touchStart=null;schedule();},{passive:true});
+      document.addEventListener('visibilitychange',schedule);
+      motion.addEventListener?.('change',event=>{if(event.matches){userPaused=true;updatePause();}});
+      show(0);updatePause();
+    })();
+    </script>
 
     <div class="container">
 
