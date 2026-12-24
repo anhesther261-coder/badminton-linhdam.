@@ -87,7 +87,7 @@ async function refreshSession(silent=false){
 function openEdit(){
  showTab('mine');editing=true;$('editBox').hidden=false;$('signedOut').hidden=true;
  const p=my&&my.profile;$('editTitle').textContent=p?'Cập nhật hồ sơ':'Tạo hồ sơ tìm đồng đội';
- $('profileForm').reset();$('alias').value=p?.alias||'';$('age').value=p?.age||'';$('gender').value=p?.gender||'';$('level').value=p?.level||'';$('goal').replaceChildren(new Option('Chọn kiểu đồng đội bạn muốn',''));addOptions($('goal'),GOALS);if(p?.goal&&OLD_GOALS.includes(p.goal))addOptions($('goal'),[p.goal]);$('goal').value=p?.goal||'';avatarVersion++;avatarLoading=false;$('saveProfile').disabled=false;avatarData=p?.avatar||'';previewAvatar();$('phone').value=p?.phone||'';
+ $('profileForm').reset();$('alias').value=p?.alias||'';$('age').value=p?.age||'';$('gender').value=p?.gender||'';$('level').value=p?.level||'';$('goal').replaceChildren(new Option('Chọn kiểu đồng đội bạn muốn',''));addOptions($('goal'),GOALS);if(p?.goal&&OLD_GOALS.includes(p.goal))addOptions($('goal'),[p.goal]);$('goal').value=p?.goal||'';avatarVersion++;avatarLoading=false;$('saveProfile').disabled=false;avatarData=p?.avatar||'';previewAvatar();$('phone').value=p?.phone||'';$('profilePin').required=!p?.hasPin;$('pinLabel').textContent=p?.hasPin?'Đổi PIN (nếu muốn)':'Tạo PIN riêng 6 số *';$('pinHint').textContent=p?.hasPin?'Để trống nếu giữ PIN cũ. Nếu đổi số Zalo, hãy nhập PIN mới.':'Ghi nhớ PIN để mở và sửa hồ sơ bằng số Zalo.';
  renderEvents(p?.events||[]);choices($('strengthChoices'),STRENGTHS,'strength',p?.strengths||[]);
  const mode=p?.shareMode||'instant';document.querySelector('input[name="shareMode"][value="'+mode+'"]').checked=true;
  message($('formMessage'),'');$('editBox').scrollIntoView({behavior:'smooth',block:'start'});
@@ -108,10 +108,8 @@ function renderMine(){
  host.append(head,dataGroup('NỘI DUNG MUỐN GHÉP',tags(p.events)),...(p.strengths?.length?[dataGroup('SỞ TRƯỜNG',tags(p.strengths,true))]:[]),dataGroup('MONG MUỐN ĐỒNG ĐỘI',node('p','goal-text',p.goal)),node('p','muted',p.shareMode==='instant'?'Mở số Zalo ngay khi bạn nhận lời mời phù hợp.':'Mở số Zalo sau khi bạn chấp nhận lời mời.'));
  const actions=node('div','own-actions');actions.append(button(p.active?'Sửa hồ sơ':'Mở lại hồ sơ','btn outline',openEdit),link('Đăng ký thi đấu','btn gold','dang-ky.html'));
  if(p.active)actions.append(button('Đã tìm được / Ẩn hồ sơ','btn outline',async()=>{if(!confirm('Ẩn hồ sơ khỏi danh sách tìm đồng đội? Bạn có thể mở lại sau.'))return;try{const data=await api('matchHide',{token});setSession(data.session);await refreshList();showMessage('Đã ẩn hồ sơ khỏi danh sách tìm đồng đội.');}catch(e){showMessage(e.message,true);}}));
- actions.append(button('Đăng xuất','btn outline',()=>{saveToken('');my=null;editing=false;pendingToken='';renderMine();renderProfiles();showMessage('Đã đăng xuất. Mã truy cập đã lưu vẫn có thể dùng để mở lại hồ sơ.');}));host.append(actions);
- const details=node('details','key-box'),summary=node('summary','','Mã truy cập riêng — lưu lại để dùng trên thiết bị khác'),code=node('code','',token);
- const copy=button('Sao chép mã','btn outline small',async()=>{try{await navigator.clipboard.writeText(token);copy.textContent='Đã sao chép';}catch(_){showMessage('Hãy chọn và sao chép mã thủ công.');}});
- details.append(summary,node('p','muted','Không gửi mã này cho người khác. Ai có mã đều có thể quản lý hồ sơ của bạn.'),code,copy);host.append(details);
+ actions.append(button('Đăng xuất','btn outline',()=>{saveToken('');my=null;editing=false;pendingToken='';renderMine();renderProfiles();showMessage('Đã đăng xuất. Bạn có thể mở lại hồ sơ bằng số Zalo và PIN.');}));host.append(actions);
+ const details=node('div','key-box');details.append(node('strong','','Mã hồ sơ: '+p.phone),node('p','muted',p.hasPin?'Dùng số Zalo và PIN riêng để mở hồ sơ trên thiết bị khác.':'Hồ sơ cũ chưa có PIN. Hãy cập nhật hồ sơ để tạo PIN 6 số.'));if(!p.hasPin)details.append(button('Tạo PIN','btn solid small',openEdit));host.append(details);
  const list=$('invites');list.replaceChildren();
  const incoming=my.invites.filter(i=>i.direction==='incoming'&&i.state==='pending').length;
  $('unread').hidden=!incoming;$('unread').textContent=incoming;
@@ -166,14 +164,16 @@ $('profileForm').addEventListener('submit',async e=>{
  if(avatarLoading)return;if(!events.length){message($('formMessage'),'Chọn ít nhất một nội dung muốn ghép.',true);return;}
  if(!$('publishConsent').checked){message($('formMessage'),'Vui lòng xác nhận quyền sử dụng và chia sẻ số Zalo.',true);return;}
  const chosenToken=token||pendingToken||randomToken();pendingToken=chosenToken;
+ const pin=$('profilePin').value;if(!pin&&(!my?.profile.hasPin||$('phone').value.trim()!==my?.profile.phone)){message($('formMessage'),'Tạo PIN 6 số để truy cập bằng số Zalo.',true);return;}
  const submit=$('saveProfile');submit.disabled=true;message($('formMessage'),'Đang lưu hồ sơ…');
  try{
-  await api('matchSave',{token:chosenToken,alias:$('alias').value,age:$('age').value,gender:$('gender').value,events,level:$('level').value,strengths,goal:$('goal').value,avatar:avatarData,phone:$('phone').value,shareMode:document.querySelector('input[name="shareMode"]:checked').value,adultConsent:'yes',shareConsent:'yes'});
-  saveToken(chosenToken);pendingToken='';editing=false;await refreshSession(false);await refreshList();renderMine();showMessage('Đã đăng hồ sơ công khai! Bạn có thể sửa, ẩn hoặc lưu mã truy cập tại mục Hồ sơ & lời mời của tôi.');$('filterAge').value='';$('filterEvent').value='';$('filterLevel').value='';$('filterName').value='';renderProfiles();showTab('browse');window.scrollTo({top:0,behavior:'smooth'});
+  const saved=await api('matchSave',{token:chosenToken,pin,edit:my?'yes':'no',alias:$('alias').value,age:$('age').value,gender:$('gender').value,events,level:$('level').value,strengths,goal:$('goal').value,avatar:avatarData,phone:$('phone').value,shareMode:document.querySelector('input[name="shareMode"]:checked').value,adultConsent:'yes',shareConsent:'yes'});
+  saveToken(saved.token||chosenToken);pendingToken='';editing=false;await refreshSession(false);await refreshList();renderMine();showMessage('Đã đăng hồ sơ công khai! Dùng số Zalo và PIN để quản lý tại mục Hồ sơ & lời mời của tôi.');$('filterAge').value='';$('filterEvent').value='';$('filterLevel').value='';$('filterName').value='';renderProfiles();showTab('browse');window.scrollTo({top:0,behavior:'smooth'});
  }catch(e){message($('formMessage'),e.message,true);}
  finally{submit.disabled=false;}
 });
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const candidate=$('accessCode').value.trim().toLowerCase();if(!/^[0-9a-f]{64}$/.test(candidate)){showMessage('Mã truy cập gồm 64 ký tự chữ/số. Vui lòng kiểm tra lại.',true);return;}try{const data=await api('matchSession',{token:candidate});saveToken(candidate);$('accessCode').value='';editing=false;setSession(data);showMessage('Đã mở hồ sơ.');}catch(e){showMessage(e.message,true);}});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const form=$('loginForm'),submit=form.querySelector('button[type=submit]');submit.disabled=true;try{const data=await api('matchLogin',{phone:$('loginPhone').value,pin:$('loginPin').value});saveToken(data.token);$('loginPin').value='';editing=false;setSession(data);showMessage('Đã mở hồ sơ.');}catch(e){showMessage(e.message,true);}finally{submit.disabled=false;}});
+$('legacyForm').addEventListener('submit',async e=>{e.preventDefault();const candidate=$('accessCode').value.trim().toLowerCase();if(!/^[0-9a-f]{64}$/.test(candidate)){showMessage('Mã truy cập gồm 64 ký tự chữ/số. Vui lòng kiểm tra lại.',true);return;}try{const data=await api('matchSession',{token:candidate});saveToken(candidate);$('accessCode').value='';editing=false;setSession(data);showMessage('Đã mở hồ sơ cũ. Hãy cập nhật để tạo PIN riêng.');if(!data.profile.hasPin)openEdit();}catch(e){showMessage(e.message,true);}});
 refreshList();if(token)refreshSession(true);
 setInterval(()=>{if(token&&!editing&&!document.hidden)refreshSession(true);},25000);
 })();
