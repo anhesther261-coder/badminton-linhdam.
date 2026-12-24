@@ -7,8 +7,20 @@
  if(eventMenu&&!eventMenu.querySelector('a[href="tim-dong-doi.html"]')){
    const a=document.createElement('a');a.href='tim-dong-doi.html';a.textContent='Tìm đồng đội';eventMenu.appendChild(a);
  }
+ if(nav&&!nav.querySelector('a[href="cua-hang.html"]')){
+   const shop=document.createElement('a');shop.className='ld-nav-direct';shop.href='cua-hang.html';shop.textContent='Cửa hàng';if(location.pathname.endsWith('/cua-hang.html'))shop.setAttribute('aria-current','page');
+   nav.insertBefore(shop,nav.querySelector('.ld-coach')||null);
+ }
+ if(!document.querySelector('.ld-contact-dock')){
+   const dock=document.createElement('details');dock.className='ld-contact-dock';dock.open=matchMedia('(min-width: 761px)').matches;
+   const summary=document.createElement('summary');summary.textContent='Liên hệ';dock.append(summary);
+   const links=document.createElement('div');links.className='ld-contact-links';
+   [['Zalo','https://zalo.me/0981473028'],['Gọi điện','tel:0981473028'],['Facebook','https://www.facebook.com/profile.php?id=61577241694877']].forEach(([label,href])=>{
+     const a=document.createElement('a');a.textContent=label;a.href=href;if(href.startsWith('https:')){a.target='_blank';a.rel='noopener'}links.append(a);
+   });dock.append(links);document.body.append(dock);
+ }
  const groups=[...header.querySelectorAll('.ld-nav-group')];
- const desktop=matchMedia('(min-width: 1091px) and (hover: hover)');
+ const desktop=matchMedia('(min-width: 1191px) and (hover: hover)');
  function setGroup(group,open){
    group.querySelector('.ld-nav-trigger').setAttribute('aria-expanded',String(open));
    group.querySelector('.ld-dropdown').hidden=!open;

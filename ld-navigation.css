@@ -19,7 +19,7 @@ header.ld-header{position:sticky;top:0;z-index:50;display:flex;align-items:cente
 .ld-header .ld-nav-direct.ld-coach:hover{background:#096b3b;color:#fff}
 .ld-header .ld-mobile-menu{display:none}
 .ld-header :is(a,button):focus-visible{outline:2px solid #16834a;outline-offset:3px}
-@media(max-width:1090px){
+@media(max-width:1190px){
  header.ld-header{padding:10px 16px;gap:12px;flex-wrap:wrap;align-items:center}
  .ld-header .ld-brand img{width:44px;height:44px}
  .ld-header .ld-brand{font-size:11px}.ld-header .ld-brand span{white-space:normal}
@@ -35,3 +35,9 @@ header.ld-header{position:sticky;top:0;z-index:50;display:flex;align-items:cente
  .ld-header .ld-nav-direct.ld-coach{margin:8px 0 4px;width:100%;justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){.ld-header .ld-chevron{transition:none}}
+
+/* Public contact panel */
+.ld-contact-dock{position:fixed;z-index:45;right:14px;bottom:22px;border:1px solid #d7e4d8;border-radius:13px;box-shadow:0 8px 26px #063c2429;background:#fff;color:#07552f;overflow:hidden;font:650 12px/1.4 Montserrat,Arial,sans-serif;max-width:calc(100vw - 28px)}
+.ld-contact-dock summary{list-style:none;cursor:pointer;background:#07552f;color:#fff;padding:12px 14px;text-align:center;min-width:92px;display:block}.ld-contact-dock summary::-webkit-details-marker{display:none}.ld-contact-dock summary::after{content:' +';font-weight:800}.ld-contact-dock[open] summary::after{content:' −'}
+.ld-contact-links{display:grid;padding:4px 7px}.ld-contact-links a{padding:11px 7px;color:#07552f;text-decoration:none;text-align:center;min-height:40px;border-bottom:1px solid #e6eee5}.ld-contact-links a:last-child{border-bottom:0}.ld-contact-links a:hover{background:#eff5ec}.ld-contact-dock :is(summary,a):focus-visible{outline:2px solid #d9b34e;outline-offset:-3px}
+@media(max-width:760px){.ld-contact-dock{right:10px;bottom:max(10px,env(safe-area-inset-bottom));font-size:11px}.ld-contact-dock summary{min-width:76px;padding:10px 12px}}
