@@ -3,6 +3,10 @@
  if(!header)return;
  const nav=header.querySelector('.ld-nav');
  const mobile=header.querySelector('.ld-mobile-menu');
+ const eventMenu=header.querySelector('#ld-menu-event');
+ if(eventMenu&&!eventMenu.querySelector('a[href="tim-dong-doi.html"]')){
+   const a=document.createElement('a');a.href='tim-dong-doi.html';a.textContent='Tìm đồng đội';eventMenu.appendChild(a);
+ }
  const groups=[...header.querySelectorAll('.ld-nav-group')];
  const desktop=matchMedia('(min-width: 1091px) and (hover: hover)');
  function setGroup(group,open){

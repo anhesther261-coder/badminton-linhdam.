@@ -1,0 +1,160 @@
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const LEVELS=['Mới tập','Cơ bản','Trung bình','Khá','Nâng cao','Thi đấu phong trào'];
+const STRENGTHS=['Cầu lưới','Tấn công','Phòng thủ','Điều cầu','Di chuyển','Phối hợp đánh đôi'];
+const GOALS=['Giao lưu, tích lũy kinh nghiệm','Học hỏi, cải thiện kỹ thuật','Thi đấu hết mình','Hướng tới thành tích'];
+const KEY='ldm27_private_access';
+let token='',pendingToken='',my=null,profiles=[],editing=false,target=null;
+try{token=localStorage.getItem(KEY)||'';}catch(_){}
+function node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+function button(text,cls,handler){const b=node('button',cls,text);b.type='button';b.addEventListener('click',handler);return b;}
+function link(text,cls,href){const a=node('a',cls,text);a.href=href;return a;}
+function externalZalo(phone){const a=link('Mở Zalo','btn solid','https://zalo.me/'+phone);a.target='_blank';a.rel='noopener noreferrer';return a;}
+function message(el,text,error=false){el.hidden=!text;el.textContent=text||'';el.classList.toggle('error',error);}
+function showMessage(text,error=false){message($('globalMessage'),text,error);}
+function saveToken(v){token=v;try{if(v)localStorage.setItem(KEY,v);else localStorage.removeItem(KEY);}catch(_){}}
+function randomToken(){return [...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function api(action,fields={}){
+ const r=await fetch('/api/match',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...fields})});
+ const data=await r.json();if(!data.ok)throw Error(data.message||'Hệ thống chưa phản hồi. Vui lòng thử lại.');return data;
+}
+function showTab(which){
+ const browse=which==='browse';$('browse').hidden=!browse;$('mine').hidden=browse;
+ $('tabBrowse').classList.toggle('active',browse);$('tabMine').classList.toggle('active',!browse);
+ $('tabBrowse').setAttribute('aria-selected',String(browse));$('tabMine').setAttribute('aria-selected',String(!browse));
+ if(!browse){renderMine();if(token&&!editing)refreshSession(true);}
+}
+function addOptions(el,items){items.forEach(x=>el.append(new Option(x,x)));}
+addOptions($('level'),LEVELS);addOptions($('filterLevel'),LEVELS);addOptions($('goal'),GOALS);
+function choices(host,items,name,selected=[]){host.replaceChildren();items.forEach(item=>{
+ const label=node('label','choice');const input=node('input');input.type='checkbox';input.name=name;input.value=item;input.checked=selected.includes(item);label.append(input,node('span','',item));host.append(label);
+});}
+function checked(name){return [...document.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>x.value);}
+function renderEvents(selected=[]){const gender=$('gender').value;const options=gender==='Nam'?['Đôi nam','Đôi nam nữ']:gender==='Nữ'?['Đôi nữ','Đôi nam nữ']:[];choices($('eventChoices'),options,'matchEvent',selected);if(!options.length)$('eventChoices').append(node('p','muted','Chọn nội dung đơn trước.'));}
+$('gender').addEventListener('change',()=>renderEvents());
+choices($('strengthChoices'),STRENGTHS,'strength');
+$('strengthChoices').addEventListener('change',e=>{if(e.target.checked&&checked('strength').length>3){e.target.checked=false;message($('formMessage'),'Chỉ chọn tối đa 3 sở trường.',true);}else message($('formMessage'),'');});
+function tags(items,neutral=false){const box=node('div','tags');(items||[]).forEach(x=>box.append(node('span','tag'+(neutral?' neutral':''),x)));return box;}
+function dataGroup(label,child){const box=node('div');box.append(node('span','mini-label',label),child);return box;}
+function avatar(alias){return node('div','avatar',Array.from(String(alias||'V'))[0].toLocaleUpperCase('vi-VN'));}
+function heading(p){const top=node('div','profile-top'),text=node('div');text.append(node('h3','',p.alias),node('p','',p.age+' · Đơn '+p.gender.toLocaleLowerCase('vi-VN')));top.append(avatar(p.alias),text);return top;}
+function filtered(){const age=$('filterAge').value,e=$('filterEvent').value,l=$('filterLevel').value,t=$('filterName').value.trim().toLocaleLowerCase('vi-VN');return profiles.filter(p=>(!age||p.age===age)&&(!e||p.events.includes(e))&&(!l||p.level===l)&&(!t||p.alias.toLocaleLowerCase('vi-VN').includes(t)));}
+function renderProfiles(){
+ const items=filtered(),host=$('profiles');host.replaceChildren();$('listCount').textContent=items.length+' hồ sơ phù hợp · '+profiles.length+' VĐV đang tìm đồng đội';
+ if(!items.length){const empty=node('div','empty'),box=node('div');box.append(node('h3','',profiles.length?'Chưa có hồ sơ phù hợp':'Chưa có VĐV đăng hồ sơ'),node('p','',profiles.length?'Thử thay đổi bộ lọc hoặc tạo hồ sơ để người khác tìm thấy bạn.':'Hãy là người đầu tiên tạo hồ sơ và mời bạn bè cùng tìm đồng đội.'));box.append(button(my?'Hồ sơ của tôi':'Tạo hồ sơ tìm đồng đội','btn gold',()=>my?showTab('mine'):openEdit()));empty.append(box);host.append(empty);return;}
+ items.forEach(p=>{
+  const card=node('article','profile-card');card.append(heading(p),node('div','profile-level','Trình độ: '+p.level),dataGroup('MUỐN GHÉP',tags(p.events)),dataGroup('SỞ TRƯỜNG',tags(p.strengths,true)),dataGroup('MỤC TIÊU',node('p','goal-text',p.goal)));
+  if(my&&my.profile.id===p.id){const b=button('Hồ sơ của bạn','btn outline',()=>showTab('mine'));card.append(b);}
+  else card.append(button('Gửi lời mời','btn gold',()=>openInvite(p)));
+  host.append(card);
+ });
+}
+async function refreshList(){
+ $('refreshList').disabled=true;
+ try{const data=await api('matchList');profiles=Array.isArray(data.profiles)?data.profiles:[];renderProfiles();}
+ catch(e){$('listCount').textContent='Chưa tải được hồ sơ.';showMessage(e.message,true);}
+ finally{$('refreshList').disabled=false;}
+}
+function renderContact(phone){
+ const box=node('div','contact-result');box.append(node('span','mini-label','SỐ ZALO ĐÃ ĐƯỢC ĐỒNG Ý CHIA SẺ'),node('span','number',phone),externalZalo(phone));return box;
+}
+function setSession(data){my=data;renderMine();renderProfiles();$('heroCreate').textContent='Hồ sơ & lời mời của tôi';}
+async function refreshSession(silent=false){
+ if(!token)return;
+ try{const data=await api('matchSession',{token});setSession(data);}
+ catch(e){if(!silent)showMessage(e.message,true);}
+}
+function openEdit(){
+ showTab('mine');editing=true;$('editBox').hidden=false;$('signedOut').hidden=true;
+ const p=my&&my.profile;$('editTitle').textContent=p?'Cập nhật hồ sơ':'Tạo hồ sơ tìm đồng đội';
+ $('profileForm').reset();$('alias').value=p?.alias||'';$('age').value=p?.age||'';$('gender').value=p?.gender||'';$('level').value=p?.level||'';$('goal').value=p?.goal||'';$('phone').value=p?.phone||'';
+ renderEvents(p?.events||[]);choices($('strengthChoices'),STRENGTHS,'strength',p?.strengths||[]);
+ const mode=p?.shareMode||'approval';document.querySelector('input[name="shareMode"][value="'+mode+'"]').checked=true;
+ message($('formMessage'),'');$('editBox').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeEdit(){editing=false;$('editBox').hidden=true;renderMine();}
+function statusText(s){return {pending:'Chờ phản hồi',accepted:'Đã kết nối',declined:'Đã từ chối',cancelled:'Đã hủy'}[s]||'Không xác định';}
+function stateBadge(s){return node('span','state '+(s==='accepted'?'ok':['declined','cancelled'].includes(s)?'closed':''),statusText(s));}
+async function respond(i,response,buttonElement){
+ buttonElement.disabled=true;
+ try{const data=await api('matchRespond',{token,invite:i.id,response});setSession(data.session);showMessage(response==='accept'?'Đã đồng ý kết nối. Bạn có thể mở Zalo.':'Đã cập nhật lời mời.');}
+ catch(e){showMessage(e.message,true);buttonElement.disabled=false;}
+}
+function renderMine(){
+ $('signedOut').hidden=!!my||editing;$('signedIn').hidden=!my;$('editBox').hidden=!editing;
+ if(!my){$('unread').hidden=true;$('heroCreate').textContent='Tạo hồ sơ tìm đồng đội';return;}
+ const p=my.profile,host=$('ownPanel');host.replaceChildren();
+ const head=node('div','own-head'),info=node('div');info.append(node('h2','',p.alias),node('p','muted',p.age+' · '+p.level+' · '+(p.active?'Đang tìm đồng đội':'Đã ẩn hồ sơ')));head.append(avatar(p.alias),info);
+ host.append(head,dataGroup('NỘI DUNG MUỐN GHÉP',tags(p.events)),dataGroup('SỞ TRƯỜNG',tags(p.strengths,true)),node('p','muted',p.shareMode==='instant'?'Mở số Zalo ngay khi bạn nhận lời mời phù hợp.':'Mở số Zalo sau khi bạn chấp nhận lời mời.'));
+ const actions=node('div','own-actions');actions.append(button(p.active?'Sửa hồ sơ':'Mở lại hồ sơ','btn outline',openEdit),link('Đăng ký thi đấu','btn gold','dang-ky.html'));
+ if(p.active)actions.append(button('Đã tìm được / Ẩn hồ sơ','btn outline',async()=>{if(!confirm('Ẩn hồ sơ khỏi danh sách tìm đồng đội? Bạn có thể mở lại sau.'))return;try{const data=await api('matchHide',{token});setSession(data.session);await refreshList();showMessage('Đã ẩn hồ sơ khỏi danh sách tìm đồng đội.');}catch(e){showMessage(e.message,true);}}));
+ actions.append(button('Đăng xuất','btn outline',()=>{saveToken('');my=null;editing=false;pendingToken='';renderMine();renderProfiles();showMessage('Đã đăng xuất. Mã truy cập đã lưu vẫn có thể dùng để mở lại hồ sơ.');}));host.append(actions);
+ const details=node('details','key-box'),summary=node('summary','','Mã truy cập riêng — lưu lại để dùng trên thiết bị khác'),code=node('code','',token);
+ const copy=button('Sao chép mã','btn outline small',async()=>{try{await navigator.clipboard.writeText(token);copy.textContent='Đã sao chép';}catch(_){showMessage('Hãy chọn và sao chép mã thủ công.');}});
+ details.append(summary,node('p','muted','Không gửi mã này cho người khác. Ai có mã đều có thể quản lý hồ sơ của bạn.'),code,copy);host.append(details);
+ const list=$('invites');list.replaceChildren();
+ const incoming=my.invites.filter(i=>i.direction==='incoming'&&i.state==='pending').length;
+ $('unread').hidden=!incoming;$('unread').textContent=incoming;
+ if(!my.invites.length){const empty=node('div','empty'),box=node('div');box.append(node('h3','','Chưa có lời mời'),node('p','','Tìm hồ sơ phù hợp và gửi lời mời kết nối.'));box.append(button('Xem danh sách','btn gold',()=>showTab('browse')));empty.append(box);list.append(empty);return;}
+ my.invites.forEach(i=>{
+  const card=node('article','invite-card');const head=node('div','invite-head');head.append(node('h3','',i.other?.alias||'Hồ sơ không còn hoạt động'),stateBadge(i.state));card.append(head,node('p','',(i.direction==='incoming'?'Lời mời đến':'Lời mời đã gửi')+' · '+i.event+' · '+(i.other?.age||p.age)));
+  if(i.phone)card.append(renderContact(i.phone),link('Quay lại đăng ký đôi','btn gold','dang-ky.html'));
+  else if(i.state==='pending')card.append(node('p','','Số Zalo sẽ hiển thị sau khi người nhận chấp nhận.'));
+  else if(i.state==='accepted')card.append(node('p','','Hồ sơ hiện đã ẩn hoặc không còn phù hợp.'));
+  const actions=node('div','invite-actions');
+  if(i.direction==='incoming'&&i.state==='pending'){let accept,decline;accept=button('Chấp nhận','btn solid small',()=>respond(i,'accept',accept));decline=button('Từ chối','btn outline small',()=>respond(i,'decline',decline));actions.append(accept,decline);}
+  if(['pending','accepted'].includes(i.state)){let cancel;cancel=button(i.state==='accepted'?'Ngừng kết nối':'Hủy lời mời','btn outline small',()=>respond(i,'cancel',cancel));actions.append(cancel);}
+  card.append(actions);list.append(card);
+ });
+}
+function commonEvents(p){const own=my?.profile;if(!own||own.age!==p.age||!own.active)return [];return own.events.filter(e=>p.events.includes(e)&&(e!=='Đôi nam nữ'||own.gender!==p.gender));}
+function openInvite(p){
+ const dialog=$('inviteDialog'),body=$('inviteBody');target=p;$('inviteTitle').textContent='Gửi lời mời cho '+p.alias;body.replaceChildren();message($('inviteMessage'),'');
+ if(!my){body.append(node('p','','Tạo hồ sơ tìm đồng đội của bạn trước khi gửi lời mời.'));body.append(button('Tạo hồ sơ','btn gold block',()=>{dialog.close();openEdit();}));}
+ else if(!my.profile.active){body.append(node('p','','Hồ sơ của bạn đang ẩn. Hãy mở lại hồ sơ trước khi gửi lời mời.'),button('Mở lại hồ sơ','btn gold block',()=>{dialog.close();openEdit();}));}
+ else{
+  const options=commonEvents(p);
+  if(!options.length){body.append(node('p','','Hai hồ sơ cần cùng nhóm tuổi và có nội dung đôi phù hợp. Bạn có thể cập nhật nhu cầu trong hồ sơ của mình.'),button('Cập nhật hồ sơ','btn outline block',()=>{dialog.close();openEdit();}));}
+  else{
+   body.append(node('p','','Chọn nội dung muốn kết nối. Khi lời mời được chấp nhận, hai bên sẽ thấy số Zalo đã đồng ý chia sẻ.'));
+   const select=node('select');addOptions(select,options);select.setAttribute('aria-label','Nội dung muốn ghép');
+   const consent=node('label','checkline'),check=node('input');check.type='checkbox';consent.append(check,node('span','','Tôi đồng ý chia sẻ số Zalo của người lớn đã đăng ký với hồ sơ này khi lời mời được chấp nhận.'));
+   const send=button('Gửi lời mời','btn gold block',async()=>{
+    if(!check.checked){message($('inviteMessage'),'Vui lòng xác nhận chia sẻ số Zalo khi kết nối.',true);return;}
+    send.disabled=true;
+    try{
+      const data=await api('matchInvite',{token,target:p.id,event:select.value});setSession(data.session);
+      message($('inviteMessage'),data.message);body.replaceChildren();
+      const connected=data.session.invites.find(i=>i.other?.id===p.id&&i.event===select.value&&i.phone);
+      if(connected)body.append(renderContact(connected.phone),link('Đăng ký thi đấu','btn gold block','dang-ky.html'));
+      body.append(button('Xem lời mời của tôi','btn outline block',()=>{dialog.close();showTab('mine');}));
+    }catch(e){message($('inviteMessage'),e.message,true);send.disabled=false;}
+   });
+   body.append(select,consent,send);
+  }
+ }
+ dialog.showModal();
+}
+$('closeInvite').addEventListener('click',()=>$('inviteDialog').close());
+$('tabBrowse').addEventListener('click',()=>showTab('browse'));
+$('tabMine').addEventListener('click',()=>showTab('mine'));
+$('heroCreate').addEventListener('click',()=>my?showTab('mine'):openEdit());$('newProfile').addEventListener('click',openEdit);$('closeEdit').addEventListener('click',closeEdit);
+$('refreshList').addEventListener('click',refreshList);$('refreshMine').addEventListener('click',()=>refreshSession(false));
+['filterAge','filterEvent','filterLevel'].forEach(id=>$(id).addEventListener('change',renderProfiles));$('filterName').addEventListener('input',renderProfiles);
+$('profileForm').addEventListener('submit',async e=>{
+ e.preventDefault();const events=checked('matchEvent'),strengths=checked('strength');
+ if(!events.length||!strengths.length){message($('formMessage'),'Chọn ít nhất một nội dung muốn ghép và một sở trường.',true);return;}
+ if(!$('adultConsent').checked||!$('shareConsent').checked){message($('formMessage'),'Vui lòng xác nhận quyền sử dụng và chia sẻ số Zalo.',true);return;}
+ const chosenToken=token||pendingToken||randomToken();pendingToken=chosenToken;
+ const submit=$('saveProfile');submit.disabled=true;message($('formMessage'),'Đang lưu hồ sơ…');
+ try{
+  await api('matchSave',{token:chosenToken,alias:$('alias').value,age:$('age').value,gender:$('gender').value,events,level:$('level').value,strengths,goal:$('goal').value,phone:$('phone').value,shareMode:document.querySelector('input[name="shareMode"]:checked').value,adultConsent:'yes',shareConsent:'yes'});
+  saveToken(chosenToken);pendingToken='';editing=false;await refreshSession(false);await refreshList();renderMine();showMessage('Đã lưu hồ sơ tìm đồng đội. Hãy lưu mã truy cập riêng để dùng trên thiết bị khác.');showTab('mine');$('ownPanel').querySelector('details')?.setAttribute('open','');
+ }catch(e){message($('formMessage'),e.message,true);}
+ finally{submit.disabled=false;}
+});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const candidate=$('accessCode').value.trim().toLowerCase();if(!/^[0-9a-f]{64}$/.test(candidate)){showMessage('Mã truy cập gồm 64 ký tự chữ/số. Vui lòng kiểm tra lại.',true);return;}try{const data=await api('matchSession',{token:candidate});saveToken(candidate);$('accessCode').value='';editing=false;setSession(data);showMessage('Đã mở hồ sơ.');}catch(e){showMessage(e.message,true);}});
+refreshList();if(token)refreshSession(true);
+setInterval(()=>{if(token&&!editing&&!document.hidden)refreshSession(true);},25000);
+})();
