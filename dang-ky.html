@@ -55,7 +55,7 @@ footer{line-height:1.8}
 @media(max-width:600px){body{line-height:1.65}input,select,textarea{font-size:16px!important}nav a{line-height:1.5}h1,h2,h3{overflow-wrap:break-word}}
 
 .payment-grid{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:center}
-#postRegistrationInfo[hidden]{display:none!important}
+#postRegistrationInfo[hidden],#paymentSection[hidden],#proofField[hidden],#individualSubmit[hidden],#registrationForm .consent[hidden],#ageUpStatus[hidden],#ageUpNoteHint[hidden],#ageUpNoteRequired[hidden]{display:none!important}
 #regResult{scroll-margin-top:150px}
 @media(max-width:680px){.payment-grid{grid-template-columns:minmax(0,1fr)}.payment-grid>div:first-child{min-height:0!important}#paymentAmountDisplay{font-size:19px!important}}
 
@@ -111,13 +111,12 @@ footer{line-height:1.8}
 <div class="field"><label for="name">Họ và tên vận động viên <em>*</em></label><input id="name" name="Ho_va_ten" autocomplete="name" required placeholder="Nhập họ và tên"></div>
 <div class="field"><label for="birthYear">Năm sinh <em>*</em></label><input id="birthYear" name="Ngay_sinh" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="bday-year" required placeholder="VD: 2012"><span class="hint">Nhập năm sinh gồm 4 chữ số để BTC kiểm tra nhóm tuổi.</span></div>
 <div class="field"><label for="phone">Số điện thoại / Zalo <em>*</em></label><input id="phone" name="So_dien_thoai" type="tel" autocomplete="tel" required placeholder="Nhập số điện thoại"></div>
-<div class="field"><label for="ageGroup">Nhóm tuổi thi đấu <em>*</em></label><select id="ageGroup" required><option value="">-- Chọn nhóm tuổi --</option><option value="U14">U14 – Dưới 14 tuổi (2013 trở đi)</option><option value="U16">U16 – Dưới 16 tuổi (2011–2014)</option><option value="U19">U19 – Dưới 19 tuổi (2008–2011)</option></select><span class="hint" id="ageYearHint">Khoảng năm sinh áp dụng cho nhóm tuổi đăng ký thông thường.</span></div>
-<div class="field full" style="padding:12px 15px;border:1px solid #e6d49a;border-radius:12px;background:#fff9e3;color:#614820;font-size:12px;line-height:1.65"><strong style="color:#5a4118">LƯU Ý VỀ ĐIỀU KIỆN THI ĐẤU</strong><p style="margin:4px 0">VĐV/cặp VĐV đạt giải nhất hoặc nhì tại các giải nêu trong điều lệ phải thi đấu ở nhóm tuổi trên liền kề: <strong>U14 → U16; U16 → U19; U19 không được tham gia.</strong></p><p style="margin:4px 0">Nếu thuộc diện đánh lên tuổi trên, ghi rõ tên giải, nhóm tuổi và thành tích tại mục Thông tin bổ sung. Nếu năm sinh nằm ngoài khoảng thông thường của nhóm tuổi đăng ký, liên hệ <a href="tel:0944069936" style="font-weight:800;color:#295c35">0944 069 936 (Bảo Lâm – Trưởng BTC)</a> để được xác nhận trước khi thanh toán.</p><a href="dieu-le-2027.html#quy-dinh-len-nhom-tuoi" style="color:#07552f;font-weight:800">Xem điều lệ về đánh lên nhóm tuổi</a></div>
+<div class="field"><label for="ageGroup">Nhóm tuổi thi đấu <em>*</em></label><select id="ageGroup" required><option value="">-- Chọn nhóm tuổi --</option><option value="U14">U14 – Dưới 14 tuổi (2013 trở đi)</option><option value="U16">U16 – Dưới 16 tuổi (2011–2014)</option><option value="U19">U19 – Dưới 19 tuổi (2008–2011)</option><option value="UP16">U16 – Đánh vượt tuổi (từ U14)</option><option value="UP19">U19 – Đánh vượt tuổi (từ U16)</option></select><span class="hint" id="ageYearHint">Chọn nhóm tuổi thi đấu.</span><span id="ageUpStatus" class="hint" role="status" hidden></span></div>
 <div class="field full"><label>Nội dung đăng ký <em>*</em></label><div id="eventChoices" class="event-choices"></div><input id="event" name="Noi_dung_thi_dau" type="hidden"><span class="hint">Tối đa 01 nội dung đơn và 01 nội dung đôi. Lệ phí/người: đơn 200.000đ, đôi 400.000đ, cả hai 600.000đ.</span></div>
 <div class="field full" id="findPartnerField"><label for="findPartner">Bạn có muốn tìm đồng đội đánh đôi không? <em>*</em></label><select id="findPartner" name="Tim_dong_doi" required><option value="">-- Chọn Có hoặc Không --</option><option value="Co">Có, tôi muốn tìm đồng đội</option><option value="Khong">Không có nhu cầu</option></select><span class="hint">Nếu chọn Có, BTC sẽ liên hệ xác minh và hỗ trợ kết nối. Số điện thoại không được công khai. VĐV chưa thành niên cần được phụ huynh đồng ý trước khi chọn Có.</span><div id="desiredPairWrap" hidden><label for="desiredPair">Nội dung muốn ghép cặp <em>*</em></label><select id="desiredPair"><option value="">-- Chọn nội dung --</option></select><span class="hint">Đây là nhu cầu tìm đồng đội, chưa tính vào lệ phí và chưa phải đăng ký nội dung đôi.</span></div></div><div class="field"><label for="feePreview">Tổng lệ phí dự kiến</label><input id="feePreview" value="Chọn nội dung thi đấu" readonly><input type="hidden" name="Le_phi_du_kien" id="feeAmount" value="0"></div>
 <div class="field" id="partnerField" style="display:none"><label for="partner">Họ tên đồng đội <em>*</em></label><input id="partner" name="Dong_doi" placeholder="Nhập họ tên đồng đội"><label for="partnerBirthYear">Năm sinh đồng đội <em>*</em></label><input id="partnerBirthYear" name="Ngay_sinh_dong_doi" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="VD: 2012"><span class="hint">Đồng đội cần đăng ký hồ sơ riêng. BTC sẽ kiểm tra năm sinh và đối chiếu ghép cặp.</span><label for="partnerPhone">Số điện thoại đồng đội <em>*</em></label><input id="partnerPhone" name="SDT_dong_doi" type="tel" placeholder="Số điện thoại để BTC đối chiếu"></div>
 <div class="field"><label for="club">Đơn vị / câu lạc bộ</label><input id="club" name="Don_vi_cau_lac_bo" placeholder="Tên CLB hoặc đơn vị (nếu có)"></div>
-<div class="field full"><label for="note">Thông tin bổ sung</label><textarea id="note" name="Ghi_chu" placeholder="Ghi chú hoặc câu hỏi gửi Ban tổ chức..."></textarea></div>
+<div class="field full"><label for="note">Ghi chú cho Ban tổ chức <span id="ageUpNoteRequired" style="color:#bd1010" hidden>*</span></label><textarea id="note" name="Ghi_chu" placeholder="Ghi chú hoặc câu hỏi gửi Ban tổ chức..."></textarea><span id="ageUpNoteHint" class="hint" hidden>Ghi tên giải đã đạt nhất/nhì, nhóm tuổi và thành tích để BTC xác nhận.</span></div>
 </div>
 <section id="paymentSection" class="form-card" style="margin-top:20px;border:2px dashed #e7dba0">
 <h2 style="color:#064728">Bước 1. Thanh toán lệ phí đăng ký</h2><p class="sub">Quét mã QR MoMo bên dưới, nhập đúng số tiền hệ thống tính theo nội dung đã chọn, sau đó tải ảnh chụp giao dịch ngay ở Bước 2 bên dưới.</p>
@@ -165,6 +164,13 @@ const eventChoices=document.getElementById('eventChoices');
 const groupSize={value:'1'};
 const ageGroupSelect=document.getElementById('ageGroup');
 const birthYearInput=document.getElementById('birthYear');
+const noteInput=document.getElementById('note');
+const partnerYearInputEl=document.getElementById('partnerBirthYear');
+const ageUpStatusEl=document.getElementById('ageUpStatus');
+const selectionAge=()=>({UP16:'U16',UP19:'U19'})[ageGroupSelect.value]||ageGroupSelect.value;
+const promotionFrom=()=>({UP16:'U14',UP19:'U16'})[ageGroupSelect.value]||'';
+const promotionText=()=>promotionFrom()?promotionFrom()+' → '+selectionAge():'';
+let ageUpAvailable=null,ageUpChecking=false;
 // Existing API / Google Sheet field names are retained for backward compatibility.
 function validBirthYear(value,age){
   if(!/^[0-9]{4}$/.test(value))return false;
@@ -173,6 +179,50 @@ function validBirthYear(value,age){
   return ({U14:year>=2013,U16:year>=2011&&year<=2014,U19:year>=2008&&year<=2011})[age]===true;
 }
 const ageGroupHidden=document.createElement('input');ageGroupHidden.type='hidden';ageGroupHidden.name='Nhom_tuoi';regForm.appendChild(ageGroupHidden);
+const promotionHidden=document.createElement('input');promotionHidden.type='hidden';promotionHidden.name='Vuot_tuoi';regForm.appendChild(promotionHidden);
+function validPromoYear(value,age,from){
+  if(!/^[0-9]{4}$/.test(value))return false;
+  const year=Number(value);
+  if(year>2027)return false;
+  return (from==='U14'&&age==='U16'&&year>=2011)||(from==='U16'&&age==='U19'&&year>=2008);
+}
+function needsNewAgeBackend(){
+  if(!promotionFrom())return false;
+  const age=selectionAge(),from=promotionFrom();
+  const years=[birthYearInput.value,...(selectedEvents().some(v=>v.startsWith('Đôi'))?[partnerYearInputEl.value]:[])];
+  return years.some(year=>year&&validPromoYear(year,age,from)&&!validBirthYear(year,age));
+}
+async function checkAgeUpAvailability(){
+  if(ageUpChecking||ageUpAvailable!==null)return;
+  ageUpChecking=true;
+  try{const r=await registrationApi({action:'ageUpStatus'},14000);ageUpAvailable=r.ok===true&&r.enabled===true;}
+  catch(_){ageUpAvailable=false;}
+  finally{ageUpChecking=false;updatePromotion();}
+}
+function updatePromotion(){
+  const age=selectionAge(),from=promotionFrom(),isUp=!!from;
+  promotionHidden.value=from;
+  noteInput.required=isUp;
+  noteInput.placeholder=isUp?'VD: Nhất Bubadu Open '+from+' – năm 2026':'Ghi chú hoặc câu hỏi gửi Ban tổ chức...';
+  document.getElementById('ageUpNoteHint').hidden=!isUp;
+  document.getElementById('ageUpNoteRequired').hidden=!isUp;
+  document.getElementById('ageYearHint').textContent=isUp?'Thi đấu tại '+age+'; hệ thống ghi nhận đánh vượt tuổi cho BTC.':'Chọn nhóm tuổi thi đấu.';
+  const needs=needsNewAgeBackend();
+  if(needs&&ageUpAvailable===null)checkAgeUpAvailability();
+  const years=[birthYearInput.value,...(selectedEvents().some(v=>v.startsWith('Đôi'))?[partnerYearInputEl.value]:[])];
+  const invalid=!!age&&years.some(y=>y.length===4&&!(isUp?validPromoYear(y,age,from):validBirthYear(y,age)));
+  const blocked=invalid||(needs&&ageUpAvailable!==true);
+  ageUpStatusEl.hidden=!blocked;
+  ageUpStatusEl.style.color='#a32c2c';
+  ageUpStatusEl.textContent=invalid?'Năm sinh chưa phù hợp với nhóm tuổi thi đấu.':ageUpChecking?'Đang kiểm tra đăng ký vượt tuổi…':'Trường hợp này cần BTC xác nhận trước khi thanh toán. Liên hệ 0944 069 936.';
+  document.getElementById('paymentSection').hidden=blocked;
+  document.getElementById('proofField').hidden=blocked;
+  document.getElementById('paymentProof').disabled=blocked;
+  document.getElementById('individualSubmit').hidden=blocked;
+  regForm.querySelector('.consent').hidden=blocked;
+}
+birthYearInput.addEventListener('input',updatePromotion);
+partnerYearInputEl.addEventListener('input',updatePromotion);
 const eventOptionsByAge={
  U14:['Đơn nam'],
  U16:['Đơn nam','Đơn nữ','Đôi nam'],
@@ -181,7 +231,7 @@ const eventOptionsByAge={
 function selectedEvents(){return [...eventChoices.querySelectorAll('input:checked')].map(x=>x.value);}
 function refreshEventOptions(){
  const previous=selectedEvents();
- const options=eventOptionsByAge[ageGroupSelect.value]||[];
+ const options=eventOptionsByAge[selectionAge()]||[];
  eventChoices.innerHTML=options.map((v,i)=>'<label class="event-choice"><input type="checkbox" value="'+v+'" '+(previous.includes(v)?'checked':'')+'><span>'+v+'</span></label>').join('');
  eventChoices.querySelectorAll('input').forEach(input=>input.addEventListener('change',()=>{
    const chosen=selectedEvents();
@@ -236,7 +286,8 @@ function updateFee(){
     input.required=hasDoubles;
     input.disabled=!hasDoubles;
   });
-  ageGroupHidden.value=ageGroupSelect.value;
+  ageGroupHidden.value=selectionAge();
+  updatePromotion();
   eventSelect.value=chosen.join(' + ');
   const total=chosen.reduce((sum,v)=>sum+(v.startsWith('Đôi')?400000:200000),0);
   feeAmount.value=String(total);
@@ -334,15 +385,18 @@ regForm.addEventListener('submit',async e=>{
     alert('Vui lòng nhập đầy đủ họ tên, năm sinh và số điện thoại đồng đội để Ban tổ chức kiểm tra.');
     (!partnerInput.value.trim()?partnerInput:(!partnerYearInput.value?partnerYearInput:partnerPhoneInput)).focus();return;
   }
-  const age=document.getElementById('ageGroup').value;
-  if(!age||!validBirthYear(birthYearInput.value,age)){
-    alert('Năm sinh chưa khớp khoảng năm sinh thông thường: U14 từ 2013 trở đi; U16 từ 2011 đến 2014; U19 từ 2008 đến 2011. Nếu thuộc diện bắt buộc đánh lên nhóm tuổi trên, vui lòng liên hệ BTC 0944 069 936 trước khi thanh toán.');
+  const age=selectionAge(),from=promotionFrom();
+  const eligible=value=>from?validPromoYear(value,age,from):validBirthYear(value,age);
+  if(!age||!eligible(birthYearInput.value)){
+    alert('Năm sinh chưa phù hợp với nhóm tuổi thi đấu. Vui lòng kiểm tra hoặc chọn đánh vượt tuổi nếu thuộc diện theo điều lệ.');
     birthYearInput.focus();return;
   }
-  if(isDoubles&&!validBirthYear(partnerYearInput.value,age)){
-    alert('Năm sinh đồng đội chưa khớp nhóm tuổi thi đấu. Nếu thuộc diện đánh lên tuổi trên, vui lòng liên hệ BTC 0944 069 936 trước khi thanh toán.');
+  if(isDoubles&&!eligible(partnerYearInput.value)){
+    alert('Năm sinh đồng đội chưa phù hợp với nhóm tuổi thi đấu.');
     partnerYearInput.focus();return;
   }
+  if(from&&!noteInput.value.trim()){alert('Vui lòng ghi giải đã đạt nhất/nhì, nhóm tuổi và thành tích để BTC xác nhận.');noteInput.focus();return;}
+  if(needsNewAgeBackend()&&ageUpAvailable!==true){alert('Vui lòng liên hệ BTC 0944 069 936 để xác nhận trước khi thanh toán.');return;}
   const proofInput=document.getElementById('paymentProof');
   const proofFile=proofInput.files&&proofInput.files[0];
   if(!proofFile){alert('Vui lòng tải ảnh minh chứng chuyển khoản trước khi gửi đăng ký.');proofInput.focus();return;}
@@ -358,13 +412,13 @@ regForm.addEventListener('submit',async e=>{
   }
   button.disabled=true;button.textContent='ĐANG GỬI HỒ SƠ…';
   registrationPending=true;registrationHandled=false;
-  const noteField=document.getElementById('note');
-  const originalNote=noteField.dataset.originalNote??noteField.value;
-  noteField.dataset.originalNote=originalNote;
-  noteField.value='Nhóm tuổi: '+ageGroupSelect.value+'; Năm sinh: '+birthYearInput.value+'; Các nội dung đăng ký: '+selectedEvents().join(', ')+'; '+(isDoubles?'Đồng đội: '+document.getElementById('partner').value+'; Năm sinh đồng đội: '+document.getElementById('partnerBirthYear').value+'; SĐT đồng đội: '+document.getElementById('partnerPhone').value+'; ':'')+'Nhu cầu tìm đồng đội: '+(document.getElementById('findPartner').value==='Co'?'Có; Đồng ý để BTC liên hệ xác minh; Nội dung muốn ghép: '+document.getElementById('desiredPair').value:'Không')+'; Lệ phí dự kiến: '+feeAmount.value+'đ. '+originalNote;
+  const originalNote=noteInput.value.trim();
+  const formattedNote='Nhóm tuổi: '+selectionAge()+ '; '+(promotionFrom()?'Đánh vượt tuổi: '+promotionText()+'; ':'')+'Năm sinh: '+birthYearInput.value+'; Các nội dung đăng ký: '+selectedEvents().join(', ')+'; '+(isDoubles?'Đồng đội: '+document.getElementById('partner').value+'; Năm sinh đồng đội: '+document.getElementById('partnerBirthYear').value+'; SĐT đồng đội: '+document.getElementById('partnerPhone').value+'; ':'')+'Nhu cầu tìm đồng đội: '+(document.getElementById('findPartner').value==='Co'?'Có; Đồng ý để BTC liên hệ xác minh; Nội dung muốn ghép: '+document.getElementById('desiredPair').value:'Không')+'; Lệ phí dự kiến: '+feeAmount.value+'đ. '+originalNote;
   setRegistrationProgress('Đang gửi hồ sơ','Vui lòng giữ trang mở trong khi hệ thống lưu thông tin và ảnh minh chứng.');
   const submittedAt=Date.now();
   const fields=Object.fromEntries(new FormData(regForm).entries());
+  fields.Ghi_chu=formattedNote;
+  fields.Thanh_tich_vuot_tuoi=promotionFrom()?originalNote:'';
   const request={...fields,action:'register'};
   const check={action:'verify',phone:fields.So_dien_thoai,name:fields.Ho_va_ten,event:fields.Noi_dung_thi_dau,partner:fields.Dong_doi||'',since:submittedAt};
   try{

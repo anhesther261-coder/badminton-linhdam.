@@ -45,6 +45,7 @@ function doGet(e) {
     else if (action === 'proofStatus') result = proofStatus_(p.row, p.phone);
     else if (action === 'publicList') result = publicList_();
     else if (action === 'partnerBoard') result = partnerBoard_();
+    else if (action === 'ageUpStatus') result = {ok:true,enabled:true};
     else if (action === 'adminList') { requireAdmin_(p.key); result = adminList_(); }
     else result = {ok:false,message:'Yêu cầu không hợp lệ.'};
   } catch (err) { result = {ok:false,message:err.message}; }
@@ -131,10 +132,21 @@ function register_(p) {
     const doubles = events.filter(x=>x.startsWith('Đôi'));
     if (!name || phone.length<9 || phone.length>15 || !events.length) throw new Error('Vui lòng kiểm tra họ tên, số điện thoại và nội dung thi đấu.');
     if (events.length>2 || singles.length>1 || doubles.length>1) throw new Error('Mỗi vận động viên chỉ được đăng ký tối đa 01 nội dung đơn và 01 nội dung đôi.');
-    if (!birthDate || !ageGroup) throw new Error('Thiếu ngày sinh hoặc nhóm tuổi.');
-    const year = Number(birthDate.slice(0,4));
-    const validAge = {U14:year>=2013,U16:year>=2011&&year<=2014,U19:year>=2008&&year<=2011};
-    if (!validAge[ageGroup]) throw new Error('Ngày sinh chưa khớp nhóm tuổi đã chọn. Vui lòng kiểm tra lại.');
+    if (!birthDate || !ageGroup) throw new Error('Thiếu năm sinh hoặc nhóm tuổi.');
+    const from=String(p.Vuot_tuoi||'').trim();
+    const achievement=String(p.Thanh_tich_vuot_tuoi||'').trim();
+    const normalizeYear=value=>{const m=String(value||'').trim().match(/^([0-9]{4})(?:-[0-9]{2}-[0-9]{2})?$/);return m?Number(m[1]):0;};
+    const normal=year=>year<=2027&&({U14:year>=2013,U16:year>=2011&&year<=2014,U19:year>=2008&&year<=2011})[ageGroup]===true;
+    const elevated=year=>year<=2027&&((from==='U14'&&ageGroup==='U16'&&year>=2011)||(from==='U16'&&ageGroup==='U19'&&year>=2008));
+    const eligible=year=>from?elevated(year):normal(year);
+    if(!eligible(normalizeYear(birthDate)))throw new Error('Năm sinh chưa phù hợp với nhóm tuổi thi đấu.');
+    if(from&&!achievement)throw new Error('Vui lòng ghi rõ giải đấu, nhóm tuổi và thành tích để BTC xác nhận.');
+    if(doubles.length&&(from||p.Ngay_sinh_dong_doi)&&!eligible(normalizeYear(p.Ngay_sinh_dong_doi)))throw new Error('Năm sinh đồng đội chưa phù hợp với nhóm tuổi thi đấu.');
+    let registrationNote=String(p.Ghi_chu||'');
+    if(from){
+      const marker='Đánh vượt tuổi: '+from+' → '+ageGroup;
+      if(!registrationNote.includes(marker))registrationNote=marker+'; Thành tích: '+achievement+'; '+registrationNote;
+    }
     if (doubles.length && (!partner || partnerPhone.length<9 || partnerPhone.length>15)) throw new Error('Nội dung đôi cần có họ tên và số điện thoại đồng đội.');
     if (doubles.length && partnerPhone===phone) throw new Error('Số điện thoại đồng đội phải khác số điện thoại của bạn.');
     if (!doubles.length && (partner || partnerPhone)) throw new Error('Chỉ nhập thông tin đồng đội khi đăng ký nội dung đôi.');
@@ -181,7 +193,7 @@ function register_(p) {
     }
     const record = {
       ThoiGian:new Date(), HoVaTen:name, SoDienThoai:phone, NoiDung:event,
-      DongDoi:partner, DonVi:p.Don_vi_cau_lac_bo||'', GhiChu:p.Ghi_chu||'',
+      DongDoi:partner, DonVi:p.Don_vi_cau_lac_bo||'', GhiChu:registrationNote,
       ThanhToan:'Chờ đối soát', TrangThai:'Đã tiếp nhận', GhiChuBTC:'',
       AnhMinhChung:proofFile.getUrl(), LePhi:fee, NgaySinh:birthDate, NhomTuoi:ageGroup,
       SDTDongDoi:partnerPhone, MaCapDoi:pairCode, TrangThaiCapDoi:pairStatus
