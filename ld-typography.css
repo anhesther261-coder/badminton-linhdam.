@@ -109,3 +109,12 @@ body:has(#app):not(:has(header.ld-header)) #app .panel h3{font-size:17px!importa
   body:has(#groups.roster-groups) .toolbar select{font-size:15px!important}
   body:has(#app):not(:has(header.ld-header)) #app :is(th,td){font-size:14px!important}
 }
+
+/* Full-width cover headings sit outside main on several pages. */
+body:has(header.ld-header) > :is(.hero,.shop-hero) p{font-size:17px!important;line-height:1.7!important}
+body:has(header.ld-header) > :is(.hero,.shop-hero) :is(.btn,.shop-jump){font-size:15px!important;line-height:1.5;min-height:44px}
+body.open-2027-page footer{color:#e4eee4!important}
+body.open-2027-page footer a{color:#ffe294!important}
+@media(max-width:700px){
+  body:has(header.ld-header) > :is(.hero,.shop-hero) p{font-size:16px!important}
+}
