@@ -1584,5 +1584,79 @@ footer{background:linear-gradient(145deg,#102b19,#07190d)}
 })();
 </script>
 
+<style>
+/* Homepage readability: comfortable Vietnamese accents, clear text hierarchy. */
+body .ld-home-feature .ld-feature-copy h2{
+  font-size:clamp(40px,4.1vw,62px);
+  font-weight:800;line-height:1.26;letter-spacing:-.015em;
+  text-transform:none;text-wrap:balance;margin:0 0 22px;
+}
+body .ld-home-feature .ld-feature-open .ld-feature-copy h2{font-size:clamp(36px,3.75vw,58px)}
+body .ld-home-feature .ld-feature-free .ld-feature-copy{width:min(65%,990px)}
+body .ld-home-feature .ld-feature-kicker{
+  font-size:13px!important;line-height:1.5;letter-spacing:.025em;
+  font-weight:700;margin-bottom:20px;
+}
+body .ld-home-feature .ld-feature-desc{
+  font-size:clamp(17px,1.4vw,20px);line-height:1.7;
+  font-weight:500;color:#fafdf9;margin-bottom:26px;
+}
+body .ld-home-feature .ld-feature-actions a{font-size:15px;line-height:1.5;font-weight:700;min-height:48px}
+body .ld-home-feature .ld-feature-photo{
+  background-image:linear-gradient(105deg,#032d1cda 0%,#064c2db8 48%,#073c2530 100%),url('anhbia.jpg');
+}
+body .container{max-width:1280px;width:100%}
+body .news-section{padding:clamp(22px,3.4vw,42px);scroll-margin-top:90px}
+body .news-header{margin-bottom:30px}
+body .news-header span{display:inline-block;font-size:12px;line-height:1.5;padding:7px 13px}
+body .news-header h3{
+  font-size:clamp(25px,2.6vw,35px);line-height:1.35;letter-spacing:-.015em;
+  font-weight:800;text-transform:none;text-wrap:balance;max-width:960px;margin:13px auto 0;
+}
+body .news-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(22px,3vw,42px);align-items:start}
+body .news-grid>*{min-width:0}
+body .news-info h4{font-size:21px;line-height:1.55;font-weight:700;color:#163a28;margin:0 0 14px;letter-spacing:0}
+body .news-info>p{font-size:17px;line-height:1.8;color:#293d31;font-weight:400;margin:0 0 21px}
+body .news-detail-block{padding:18px 20px;margin:0 0 15px;border-radius:12px}
+body .news-detail-block h5{font-size:18px;line-height:1.5;font-weight:700;color:#07552f;margin-bottom:10px;align-items:baseline}
+body .news-detail-block ul li{font-size:16px;line-height:1.75;color:#263c2d;font-weight:400;margin:7px 0;padding-left:22px}
+body .news-detail-block ul li::before{font-size:13px;top:2px}
+body .news-detail-block strong{font-weight:700}
+body .event-booking-box{padding:22px}
+body .event-booking-box h4{font-size:23px;line-height:1.4;font-weight:700}
+body .event-booking-box p{font-size:15px!important;line-height:1.7;color:#f4faf3}
+body .event-form :is(input,select),body .booking-form :is(input,select){font-size:16px;min-height:48px}
+body .btn-event-submit{font-size:15px;line-height:1.5;min-height:48px}
+body .section-title h3{font-size:clamp(25px,2.8vw,34px);line-height:1.35;letter-spacing:-.015em;font-weight:800}
+body .section-title p,body .tournament-info p,body .tab-info p,body .facility-teaser p{font-size:16px;line-height:1.75;color:#2a4033}
+body .card h4,body .tab-info h4,body .tournament-info h4{font-size:21px;line-height:1.45;letter-spacing:0}
+body .card ul li,body .content-block ul li{font-size:16px;line-height:1.75;color:#263c2d}
+body .content-block .sub-title{font-size:16px;line-height:1.5}
+body .footer-col h5{font-size:16px;line-height:1.5}
+body .footer-col p,body .footer-col a{font-size:14px;line-height:1.75;color:#e4eee4}
+@media(max-width:900px){
+  body .ld-home-feature .ld-feature-copy h2{font-size:clamp(35px,5.5vw,50px);line-height:1.26}
+  body .ld-home-feature .ld-feature-open .ld-feature-copy h2{font-size:clamp(31px,4.6vw,44px)}
+  body .ld-home-feature .ld-feature-free .ld-feature-copy{width:82%}
+  body .news-grid{grid-template-columns:1fr;gap:24px}
+  body .news-header h3{font-size:clamp(24px,4.1vw,30px)}
+}
+@media(max-width:600px){
+  body .ld-home-feature .ld-feature-free .ld-feature-copy{width:100%;padding:40px 38px 76px}
+  body .ld-home-feature .ld-feature-copy h2{font-size:clamp(29px,7.6vw,43px);line-height:1.28;letter-spacing:0;margin-bottom:17px}
+  body .ld-home-feature .ld-feature-open .ld-feature-copy h2{font-size:clamp(28px,7vw,38px);line-height:1.28}
+  body .ld-home-feature .ld-feature-kicker{font-size:11px!important;margin-bottom:16px;padding:7px 11px}
+  body .ld-home-feature .ld-feature-desc{font-size:16px;line-height:1.7;margin-bottom:20px}
+  body .ld-home-feature .ld-feature-actions a{font-size:13px;min-height:44px;padding:11px 14px}
+  body .news-section{padding:21px 15px}
+  body .news-header{margin-bottom:24px}
+  body .news-header h3{font-size:25px;line-height:1.4}
+  body .news-info h4{font-size:19px;line-height:1.55}
+  body .news-info>p{font-size:16px}
+  body .news-detail-block{padding:15px 13px}
+  body .news-detail-block h5{font-size:17px;line-height:1.5}
+  body .news-detail-block ul li{font-size:16px;line-height:1.7}
+}
+</style>
 </body>
 </html>
