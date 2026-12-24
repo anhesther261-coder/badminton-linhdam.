@@ -60,7 +60,7 @@ function doPost(e) {
     if (action === 'register' || (!action && p.Ho_va_ten && p.So_dien_thoai && p.fileData)) result = register_(p);
     else if (action === 'uploadProof') result = uploadProof_(p);
     else if (action === 'partnerRequest') result = partnerRequest_(p);
-    else if (['matchList','matchSession','matchSave','matchInvite','matchRespond','matchHide'].includes(action)) result = ldmRoute_(p);
+    else if (['matchList','matchSession','matchLogin','matchSave','matchInvite','matchRespond','matchHide'].includes(action)) result = ldmRoute_(p);
     else if (action === 'adminUpdate') { requireAdmin_(p.key); result = adminUpdate_(p); }
     else result = {ok:false,message:'Yêu cầu không hợp lệ: hệ thống không nhận diện được thao tác gửi.'};
   } catch (err) { result = {ok:false,message:err.message}; }
