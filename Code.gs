@@ -44,6 +44,7 @@ function doGet(e) {
     else if (action === 'latestByPhone') result = latestByPhone_(p.phone);
     else if (action === 'proofStatus') result = proofStatus_(p.row, p.phone);
     else if (action === 'publicList') result = publicList_();
+    else if (action === 'partnerBoard') result = partnerBoard_();
     else if (action === 'adminList') { requireAdmin_(p.key); result = adminList_(); }
     else result = {ok:false,message:'Yêu cầu không hợp lệ.'};
   } catch (err) { result = {ok:false,message:err.message}; }
@@ -57,6 +58,7 @@ function doPost(e) {
   try {
     if (action === 'register' || (!action && p.Ho_va_ten && p.So_dien_thoai && p.fileData)) result = register_(p);
     else if (action === 'uploadProof') result = uploadProof_(p);
+    else if (action === 'partnerRequest') result = partnerRequest_(p);
     else if (action === 'adminUpdate') { requireAdmin_(p.key); result = adminUpdate_(p); }
     else result = {ok:false,message:'Yêu cầu không hợp lệ: hệ thống không nhận diện được thao tác gửi.'};
   } catch (err) { result = {ok:false,message:err.message}; }
@@ -204,7 +206,7 @@ function lookupByPhone_(phone) {
     if (normalizePhone_(r.phone)===phone) records.push({
       recordRow:i+1,date:formatDate_(r.date),name:r.name,phone:r.phone,event:r.event,partner:r.partner,
       partnerPhone:r.partnerPhone,club:r.club,payment:r.payment,status:r.status,note:r.note,fee:r.fee,
-      birthDate:r.birthDate,ageGroup:r.ageGroup,pairCode:r.pairCode,pairStatus:r.pairStatus
+      birthDate:r.birthDate,ageGroup:r.ageGroup,pairCode:r.pairCode,pairStatus:r.pairStatus,partnerInterest:partnerInterest_(rows[i][col_(map,'GhiChu')-1])
     });
   }
   return records.length?{ok:true,records}:{ok:false,message:'Không tìm thấy hồ sơ theo số điện thoại này. Vui lòng kiểm tra lại hoặc liên hệ Ban tổ chức.'};
@@ -318,4 +320,72 @@ function output_(obj,callback) {
   const json=JSON.stringify(obj);
   if (callback&&/^[A-Za-z_$][\w$]*$/.test(callback)) return ContentService.createTextOutput(callback+'('+json+');').setMimeType(ContentService.MimeType.JAVASCRIPT);
   return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
+}
+// Ghép cặp: yêu cầu được BTC xác minh; không sửa hồ sơ hoặc lệ phí tự động.
+const PARTNER_REQUEST_SHEET = 'YeuCauGhepCap';
+const PARTNER_REQUEST_HEADERS = ['Mã yêu cầu','Thời gian','Dòng hồ sơ','Ngày đăng ký','Họ tên VĐV','SĐT liên hệ','Nhóm tuổi','Nội dung muốn ghép','Nhu cầu','Trạng thái BTC','Ghi chú BTC'];
+function eligiblePartnerEvents_(r) {
+  const items=String(r.event||'').split(' + ').map(x=>x.trim());
+  if(items.some(x=>x.startsWith('Đôi'))) return [];
+  if(items.includes('Đơn nam')) return ['Đôi nam','Đôi nam nữ'];
+  if(items.includes('Đơn nữ')) return ['Đôi nữ','Đôi nam nữ'];
+  return [];
+}
+function partnerInterest_(raw) {
+  const note=String(raw||'');
+  if(!/Nhu cầu tìm đồng đội:\s*Có(?:;|$)/i.test(note)) return '';
+  const match=note.match(/Nội dung muốn ghép:\s*(Đôi nam nữ|Đôi nam|Đôi nữ)(?:;|$)/i);
+  return match ? match[1] : 'Chưa chọn nội dung';
+}
+function partnerRequestSheet_(create) {
+  const ss=SpreadsheetApp.openById(getSpreadsheetId_());
+  let sh=ss.getSheetByName(PARTNER_REQUEST_SHEET);
+  if(!sh && create){
+    sh=ss.insertSheet(PARTNER_REQUEST_SHEET);
+    sh.getRange(1,1,1,PARTNER_REQUEST_HEADERS.length).setValues([PARTNER_REQUEST_HEADERS]).setFontWeight('bold').setBackground('#07552f').setFontColor('#ffffff');
+    sh.setFrozenRows(1); sh.getRange('F:F').setNumberFormat('@');
+  }
+  return sh;
+}
+function partnerRequest_(p) {
+  const lock=LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const sh=sheet_(), map=headerMap_(sh), row=Number(p.row), phone=normalizePhone_(p.phone);
+    if(!Number.isInteger(row)||row<2||row>sh.getLastRow()||!phone) throw new Error('Hồ sơ không hợp lệ. Vui lòng tra cứu lại.');
+    const r=readRecord_(sh.getRange(row,1,1,sh.getLastColumn()).getValues()[0],map);
+    if(normalizePhone_(r.phone)!==phone||normalizeDuplicateText_(r.name)!==normalizeDuplicateText_(p.name)||String(formatDate_(r.date))!==String(p.date||'')) throw new Error('Thông tin hồ sơ đã thay đổi. Vui lòng tra cứu lại.');
+    const kind=String(p.kind||''), event=String(p.event||'');
+    const eligible=eligiblePartnerEvents_(r);
+    if(!eligible.length) throw new Error('Hồ sơ đã đăng ký nội dung đôi; vui lòng liên hệ BTC nếu cần thay đổi.');
+    if(!['find','withdraw'].includes(kind)||!eligible.includes(event)||p.consent!=='yes') throw new Error('Vui lòng chọn nội dung phù hợp và xác nhận yêu cầu.');
+    const requests=partnerRequestSheet_(true), rows=requests.getDataRange().getValues();
+    const label=kind==='find'?'Tìm đồng đội':'Rút nhu cầu';
+    const existing=rows.slice(1).reverse().find(x=>String(x[3])===String(formatDate_(r.date))&&normalizePhone_(x[5])===phone&&normalizeDuplicateText_(x[4])===normalizeDuplicateText_(r.name)&&String(x[7])===event);
+    if(existing&&existing[8]===label&&['Chờ BTC xác minh','Đã xác nhận nhu cầu','Đã rút'].includes(existing[9])) return {ok:true,requestCode:existing[0],message:'Yêu cầu này đã được ghi nhận. BTC sẽ liên hệ xác minh.'};
+    const code='MATCH27-'+Utilities.getUuid().replace(/-/g,'').slice(0,8).toUpperCase();
+    const next=requests.getLastRow()+1;
+    requests.getRange(next,4).setNumberFormat('@'); requests.getRange(next,6).setNumberFormat('@');
+    const safeText=v=>{const s=String(v||'');return /^[=+@-]/.test(s)?"'"+s:s;};
+    requests.getRange(next,1,1,11).setValues([[code,new Date(),row,safeText(formatDate_(r.date)),safeText(r.name),phone,String(r.ageGroup||''),event,label,'Chờ BTC xác minh','']]);
+    SpreadsheetApp.flush();
+    return {ok:true,requestCode:code,message:'BTC đã tiếp nhận yêu cầu. BTC sẽ xác minh và hỗ trợ kết nối; hồ sơ và lệ phí chưa thay đổi.'};
+  } finally {lock.releaseLock();}
+}
+function partnerBoard_() {
+  const sh=sheet_(),map=headerMap_(sh),rows=sh.getDataRange().getValues();
+  const requestSheet=partnerRequestSheet_(false);
+  const requests=requestSheet?requestSheet.getDataRange().getValues().slice(1):[];
+  const counts={};
+  ['U14','U16','U19'].forEach(age=>['Đôi nam','Đôi nữ','Đôi nam nữ','Chưa chọn nội dung'].forEach(event=>counts[age+'|'+event]=0));
+  for(let i=1;i<rows.length;i++){
+    const r=readRecord_(rows[i],map), eligible=eligiblePartnerEvents_(r);
+    if(!eligible.length||r.payment!=='Đã thanh toán'||r.status!=='Đăng ký thành công')continue;
+    const matching=requests.filter(x=>String(x[3])===String(formatDate_(r.date))&&normalizePhone_(x[5])===normalizePhone_(r.phone)&&normalizeDuplicateText_(x[4])===normalizeDuplicateText_(r.name));
+    const approved=matching.reverse().find(x=>['Đã xác nhận nhu cầu','Đã rút','Đã ghép cặp'].includes(x[9]));
+    const initial=partnerInterest_(rows[i][col_(map,'GhiChu')-1]);
+    const event=approved?(approved[9]==='Đã xác nhận nhu cầu'&&approved[8]==='Tìm đồng đội'?String(approved[7]):''):initial;
+    if(!event||(!eligible.includes(event)&&event!=='Chưa chọn nội dung'))continue;
+    const key=r.ageGroup+'|'+event;if(Object.prototype.hasOwnProperty.call(counts,key))counts[key]++;
+  }
+  return {ok:true,groups:Object.entries(counts).map(([key,count])=>{const [ageGroup,event]=key.split('|');return {ageGroup,event,count};})};
 }

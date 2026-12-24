@@ -22,6 +22,14 @@ module.exports = async (req,res) => {
       for (const key of ['phone','name','event','partner','since']) q.set(key,String(body[key]||''));
       url += '?' + q.toString();
       options = {method:'GET',redirect:'follow'};
+     } else if (body.action === 'partnerBoard') {
+      url += '?action=partnerBoard';
+      options = {method:'GET',redirect:'follow'};
+    } else if (body.action === 'partnerRequest') {
+      if (!['find','withdraw'].includes(body.kind) || !['Đôi nam','Đôi nữ','Đôi nam nữ'].includes(body.event) || body.consent !== 'yes' || !Number.isInteger(Number(body.row))) return res.status(400).json({ok:false,message:'Yêu cầu ghép cặp chưa hợp lệ.'});
+      const params = new URLSearchParams({action:'partnerRequest',responseFormat:'json'});
+      for (const key of ['row','phone','name','date','kind','event','consent']) params.set(key,String(body[key]||'').slice(0,300));
+      options = {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:params,redirect:'follow'};
     } else if (body.action === 'register') {
       if (body.Xac_nhan_thong_tin !== 'Đồng ý') return res.status(400).json({ok:false,message:'Vui lòng xác nhận thông tin.'});
       if (typeof body.fileData !== 'string' || body.fileData.length > 4200000) return res.status(400).json({ok:false,message:'Ảnh minh chứng quá lớn hoặc không hợp lệ.'});

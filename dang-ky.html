@@ -113,7 +113,7 @@ footer{line-height:1.8}
 <div class="field"><label for="phone">Số điện thoại / Zalo <em>*</em></label><input id="phone" name="So_dien_thoai" type="tel" autocomplete="tel" required placeholder="Nhập số điện thoại"></div>
 <div class="field"><label for="ageGroup">Nhóm tuổi thi đấu <em>*</em></label><select id="ageGroup" required><option value="">-- Chọn nhóm tuổi --</option><option value="U14">U14 – Dưới 14 tuổi</option><option value="U16">U16 – Dưới 16 tuổi</option><option value="U19">U19 – Dưới 19 tuổi</option></select></div>
 <div class="field full"><label>Nội dung đăng ký <em>*</em></label><div id="eventChoices" class="event-choices"></div><input id="event" name="Noi_dung_thi_dau" type="hidden"><span class="hint">Tối đa 01 nội dung đơn và 01 nội dung đôi. Lệ phí/người: đơn 200.000đ, đôi 400.000đ, cả hai 600.000đ.</span></div>
-<div class="field full"><label for="findPartner">Bạn có muốn tìm đồng đội đánh đôi không? <em>*</em></label><select id="findPartner" name="Tim_dong_doi" required><option value="">-- Chọn Có hoặc Không --</option><option value="Co">Có, tôi muốn tìm đồng đội</option><option value="Khong">Không có nhu cầu</option></select><span class="hint">Nếu chọn Có, bạn đồng ý để BTC chia sẻ họ tên, nhóm tuổi và SĐT/Zalo với những người có nhu cầu ghép cặp. VĐV chưa thành niên cần được phụ huynh đồng ý trước khi chọn Có.</span></div><div class="field"><label for="feePreview">Tổng lệ phí dự kiến</label><input id="feePreview" value="Chọn nội dung thi đấu" readonly><input type="hidden" name="Le_phi_du_kien" id="feeAmount" value="0"></div>
+<div class="field full" id="findPartnerField"><label for="findPartner">Bạn có muốn tìm đồng đội đánh đôi không? <em>*</em></label><select id="findPartner" name="Tim_dong_doi" required><option value="">-- Chọn Có hoặc Không --</option><option value="Co">Có, tôi muốn tìm đồng đội</option><option value="Khong">Không có nhu cầu</option></select><span class="hint">Nếu chọn Có, BTC sẽ liên hệ xác minh và hỗ trợ kết nối. Số điện thoại không được công khai. VĐV chưa thành niên cần được phụ huynh đồng ý trước khi chọn Có.</span><div id="desiredPairWrap" hidden><label for="desiredPair">Nội dung muốn ghép cặp <em>*</em></label><select id="desiredPair"><option value="">-- Chọn nội dung --</option></select><span class="hint">Đây là nhu cầu tìm đồng đội, chưa tính vào lệ phí và chưa phải đăng ký nội dung đôi.</span></div></div><div class="field"><label for="feePreview">Tổng lệ phí dự kiến</label><input id="feePreview" value="Chọn nội dung thi đấu" readonly><input type="hidden" name="Le_phi_du_kien" id="feeAmount" value="0"></div>
 <div class="field" id="partnerField" style="display:none"><label for="partner">Họ tên đồng đội <em>*</em></label><input id="partner" name="Dong_doi" placeholder="Nhập họ tên đồng đội"><label for="partnerBirthYear">Năm sinh đồng đội <em>*</em></label><input id="partnerBirthYear" name="Ngay_sinh_dong_doi" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="VD: 2012"><span class="hint">Đồng đội cần đăng ký hồ sơ riêng. BTC sẽ kiểm tra năm sinh và đối chiếu ghép cặp.</span><label for="partnerPhone">Số điện thoại đồng đội <em>*</em></label><input id="partnerPhone" name="SDT_dong_doi" type="tel" placeholder="Số điện thoại để BTC đối chiếu"></div>
 <div class="field"><label for="club">Đơn vị / câu lạc bộ</label><input id="club" name="Don_vi_cau_lac_bo" placeholder="Tên CLB hoặc đơn vị (nếu có)"></div>
 <div class="field full"><label for="note">Thông tin bổ sung</label><textarea id="note" name="Ghi_chu" placeholder="Ghi chú hoặc câu hỏi gửi Ban tổ chức..."></textarea></div>
@@ -210,7 +210,21 @@ document.getElementById('name')?.addEventListener('input',updateTransferContent)
 document.getElementById('name')?.addEventListener('change',updateTransferContent);
 updateTransferContent();
 
+function updatePartnerInterest(){
+ const selected=selectedEvents(),find=document.getElementById('findPartner'),field=document.getElementById('findPartnerField'),wrap=document.getElementById('desiredPairWrap'),desired=document.getElementById('desiredPair');
+ const hasDoubles=selected.some(x=>x.startsWith('Đôi'));
+ const options=selected.includes('Đơn nam')?['Đôi nam','Đôi nam nữ']:selected.includes('Đơn nữ')?['Đôi nữ','Đôi nam nữ']:[];
+ field.hidden=hasDoubles;field.style.display=hasDoubles?'none':'';
+ if(hasDoubles)find.value='Khong';
+ find.required=!hasDoubles;
+ const show=!hasDoubles&&find.value==='Co';wrap.hidden=!show;desired.required=show;desired.disabled=!show;
+ const prev=desired.value;
+ desired.replaceChildren(new Option('-- Chọn nội dung --',''),...options.map(x=>new Option(x,x)));
+ if(options.includes(prev))desired.value=prev;
+}
+document.getElementById('findPartner').addEventListener('change',updatePartnerInterest);
 function updateFee(){
+  updatePartnerInterest();
   const count=groupSize.value;
   const chosen=selectedEvents();
   const hasDoubles=chosen.some(v=>v.startsWith('Đôi'));
@@ -346,7 +360,7 @@ regForm.addEventListener('submit',async e=>{
   const noteField=document.getElementById('note');
   const originalNote=noteField.dataset.originalNote??noteField.value;
   noteField.dataset.originalNote=originalNote;
-  noteField.value='Nhóm tuổi: '+ageGroupSelect.value+'; Năm sinh: '+birthYearInput.value+'; Các nội dung đăng ký: '+selectedEvents().join(', ')+'; '+(isDoubles?'Đồng đội: '+document.getElementById('partner').value+'; Năm sinh đồng đội: '+document.getElementById('partnerBirthYear').value+'; SĐT đồng đội: '+document.getElementById('partnerPhone').value+'; ':'')+'Nhu cầu tìm đồng đội: '+(document.getElementById('findPartner').value==='Co'?'Có; Đồng ý chia sẻ thông tin liên hệ để ghép cặp':'Không')+'; Lệ phí dự kiến: '+feeAmount.value+'đ. '+originalNote;
+  noteField.value='Nhóm tuổi: '+ageGroupSelect.value+'; Năm sinh: '+birthYearInput.value+'; Các nội dung đăng ký: '+selectedEvents().join(', ')+'; '+(isDoubles?'Đồng đội: '+document.getElementById('partner').value+'; Năm sinh đồng đội: '+document.getElementById('partnerBirthYear').value+'; SĐT đồng đội: '+document.getElementById('partnerPhone').value+'; ':'')+'Nhu cầu tìm đồng đội: '+(document.getElementById('findPartner').value==='Co'?'Có; Đồng ý để BTC liên hệ xác minh; Nội dung muốn ghép: '+document.getElementById('desiredPair').value:'Không')+'; Lệ phí dự kiến: '+feeAmount.value+'đ. '+originalNote;
   setRegistrationProgress('Đang gửi hồ sơ','Vui lòng giữ trang mở trong khi hệ thống lưu thông tin và ảnh minh chứng.');
   const submittedAt=Date.now();
   const fields=Object.fromEntries(new FormData(regForm).entries());
