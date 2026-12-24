@@ -43,6 +43,8 @@ header.ld-header{position:sticky;top:0;z-index:50;display:flex;align-items:cente
 .ld-contact-dock .ld-contact-zalo{background:#0068ff}
 .ld-contact-dock .ld-contact-phone{background:#0b8147}
 .ld-contact-dock .ld-contact-facebook{background:#1877f2}
+.ld-contact-dock .ld-contact-tiktok{background:#171717}
+.ld-contact-dock .ld-contact-gmail{background:#fff;border-color:#e9ede8}
 .ld-contact-dock .ld-contact-icon:hover,.ld-contact-dock .ld-contact-icon:focus-visible{transform:translateY(-2px);box-shadow:0 6px 18px #073a194c}
 .ld-contact-dock .ld-contact-icon:focus-visible{outline:3px solid #e8c45e;outline-offset:3px}
 @media(max-width:760px){.ld-contact-dock{right:10px;bottom:max(16px,env(safe-area-inset-bottom));gap:8px}.ld-contact-dock .ld-contact-icon{width:45px;height:45px}.ld-contact-dock .ld-contact-icon svg{width:23px;height:23px}}
