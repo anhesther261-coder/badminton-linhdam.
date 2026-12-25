@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/dang-ky.htm",
+      "destination": "/dang-ky.html",
+      "permanent": true
+    }
+  ]
+}
