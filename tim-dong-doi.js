@@ -7,7 +7,7 @@ const GOALS=["Cùng trình độ","Trình độ nhỉnh hơn","Tấn công tốt
 const OLD_GOALS=['Giao lưu, tích lũy kinh nghiệm','Học hỏi, cải thiện kỹ thuật','Thi đấu hết mình','Hướng tới thành tích'];
 let avatarData='',avatarLoading=false,avatarVersion=0;
 const KEY='ldm27_private_access';
-let token='',pendingToken='',my=null,profiles=[],editing=false,target=null;
+let token='',pendingToken='',my=null,profiles=[],editing=false,newProfileMode=false,target=null;
 try{token=localStorage.getItem(KEY)||'';}catch(_){}
 function node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function button(text,cls,handler){const b=node('button',cls,text);b.type='button';b.addEventListener('click',handler);return b;}
@@ -80,19 +80,21 @@ function renderContact(phone){
 }
 function setSession(data){my=data;renderMine();renderProfiles();$('heroCreate').textContent='Hồ sơ & lời mời của tôi';}
 async function refreshSession(silent=false){
- if(!token)return;
- try{const data=await api('matchSession',{token});setSession(data);}
- catch(e){if(!silent)showMessage(e.message,true);}
+ const sessionToken=token;if(!sessionToken)return;
+ try{const data=await api('matchSession',{token:sessionToken});if(token===sessionToken)setSession(data);}
+ catch(e){if(token===sessionToken&&!silent)showMessage(e.message,true);}
 }
-function openEdit(){
- showTab('mine');editing=true;$('editBox').hidden=false;$('signedOut').hidden=true;
- const p=my&&my.profile;$('editTitle').textContent=p?'Cập nhật hồ sơ':'Tạo hồ sơ tìm đồng đội đánh đôi';
+function openNewProfile(){openEdit(true);}
+function openEdit(forceNew=false){
+ newProfileMode=forceNew===true||!my;pendingToken='';editing=true;showTab('mine');
+ const p=newProfileMode?null:my?.profile;$('editTitle').textContent=p?'Cập nhật hồ sơ':my?'Tạo hồ sơ mới':'Tạo hồ sơ tìm đồng đội đánh đôi';
+ message($('newProfileNotice'),newProfileMode&&my?(my.profile.hasPin?'Hồ sơ mới được lưu riêng. Dùng PIN khác nếu sử dụng cùng số Zalo; bạn có thể đăng xuất và mở lại hồ sơ cũ bằng số Zalo và PIN.':'Hồ sơ mới được lưu riêng. Hồ sơ cũ chưa có PIN; hãy đóng biểu mẫu và tạo PIN cho hồ sơ cũ nếu muốn mở lại sau. Nếu dùng cùng số Zalo, hãy tạo PIN riêng cho hồ sơ mới.'):'');
  $('profileForm').reset();$('alias').value=p?.alias||'';$('age').value=p?.age||'';$('gender').value=p?.gender||'';$('level').value=p?.level||'';$('goal').replaceChildren(new Option('Chọn kiểu đồng đội bạn muốn',''));addOptions($('goal'),GOALS);if(p?.goal&&OLD_GOALS.includes(p.goal))addOptions($('goal'),[p.goal]);$('goal').value=p?.goal||'';avatarVersion++;avatarLoading=false;$('saveProfile').disabled=false;avatarData=p?.avatar||'';previewAvatar();$('phone').value=p?.phone||'';$('profilePin').required=!p?.hasPin;$('pinLabel').textContent=p?.hasPin?'Đổi PIN (nếu muốn)':'Tạo PIN riêng 6 số *';$('pinHint').textContent=p?.hasPin?'Để trống nếu giữ PIN cũ. Nếu đổi số Zalo, hãy nhập PIN mới.':'Ghi nhớ PIN để mở và sửa hồ sơ bằng số Zalo.';
  renderEvents(p?.events||[]);choices($('strengthChoices'),STRENGTHS,'strength',p?.strengths||[]);
  const mode=p?.shareMode||'instant';document.querySelector('input[name="shareMode"][value="'+mode+'"]').checked=true;
  message($('formMessage'),'');$('editBox').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function closeEdit(){avatarVersion++;avatarLoading=false;editing=false;$('editBox').hidden=true;renderMine();}
+function closeEdit(){avatarVersion++;avatarLoading=false;editing=false;newProfileMode=false;pendingToken='';$('editBox').hidden=true;renderMine();}
 function statusText(s){return {pending:'Chờ phản hồi',accepted:'Đã kết nối',declined:'Đã từ chối',cancelled:'Đã hủy'}[s]||'Không xác định';}
 function stateBadge(s){return node('span','state '+(s==='accepted'?'ok':['declined','cancelled'].includes(s)?'closed':''),statusText(s));}
 async function respond(i,response,buttonElement){
@@ -101,14 +103,14 @@ async function respond(i,response,buttonElement){
  catch(e){showMessage(e.message,true);buttonElement.disabled=false;}
 }
 function renderMine(){
- $('signedOut').hidden=!!my||editing;$('signedIn').hidden=!my;$('editBox').hidden=!editing;
+ $('signedOut').hidden=!!my||editing;$('signedIn').hidden=!my||editing;$('editBox').hidden=!editing;
  if(!my){$('unread').hidden=true;$('heroCreate').textContent='Tạo hồ sơ đánh đôi';return;}
  const p=my.profile,host=$('ownPanel');host.replaceChildren();
  const head=node('div','own-head'),info=node('div');info.append(node('h2','',p.alias),node('p','muted',p.age+' · '+p.level+' · '+(p.active?'Đang tìm đồng đội':'Đã ẩn hồ sơ')));head.append(avatar(p.alias,p.avatar),info);
  host.append(head,dataGroup('NỘI DUNG MUỐN GHÉP',tags(p.events)),...(p.strengths?.length?[dataGroup('SỞ TRƯỜNG',tags(p.strengths,true))]:[]),dataGroup('MONG MUỐN ĐỒNG ĐỘI',node('p','goal-text',p.goal)),node('p','muted',p.shareMode==='instant'?'Mở số Zalo ngay khi bạn nhận lời mời phù hợp.':'Mở số Zalo sau khi bạn chấp nhận lời mời.'));
  const actions=node('div','own-actions');actions.append(button(p.active?'Sửa hồ sơ':'Mở lại hồ sơ','btn outline',openEdit),link('Đăng ký thi đấu','btn gold','dang-ky.html'));
  if(p.active)actions.append(button('Đã tìm được / Ẩn hồ sơ','btn outline',async()=>{if(!confirm('Ẩn hồ sơ khỏi danh sách tìm đồng đội? Bạn có thể mở lại sau.'))return;try{const data=await api('matchHide',{token});setSession(data.session);await refreshList();showMessage('Đã ẩn hồ sơ khỏi danh sách tìm đồng đội.');}catch(e){showMessage(e.message,true);}}));
- actions.append(button('Đăng xuất','btn outline',()=>{saveToken('');my=null;editing=false;pendingToken='';renderMine();renderProfiles();showMessage('Đã đăng xuất. Bạn có thể mở lại hồ sơ bằng số Zalo và PIN.');}));host.append(actions);
+ actions.append(button('Tạo hồ sơ mới','btn solid',openNewProfile),button('Đăng xuất','btn outline',()=>{saveToken('');my=null;editing=false;newProfileMode=false;pendingToken='';renderMine();renderProfiles();showMessage('Đã đăng xuất. Bạn có thể mở lại hồ sơ bằng số Zalo và PIN.');}));host.append(actions);
  const details=node('div','key-box');details.append(node('strong','','Mã hồ sơ: '+p.phone),node('p','muted',p.hasPin?'Dùng số Zalo và PIN riêng để mở hồ sơ trên thiết bị khác.':'Hồ sơ cũ chưa có PIN. Hãy cập nhật hồ sơ để tạo PIN 6 số.'));if(!p.hasPin)details.append(button('Tạo PIN','btn solid small',openEdit));host.append(details);
  const list=$('invites');list.replaceChildren();
  const incoming=my.invites.filter(i=>i.direction==='incoming'&&i.state==='pending').length;
@@ -156,19 +158,20 @@ function openInvite(p){
 $('closeInvite').addEventListener('click',()=>$('inviteDialog').close());
 $('tabBrowse').addEventListener('click',()=>showTab('browse'));
 $('tabMine').addEventListener('click',()=>showTab('mine'));
-$('heroCreate').addEventListener('click',()=>my?showTab('mine'):openEdit());$('createUnregistered').addEventListener('click',()=>my?showTab('mine'):openEdit());$('newProfile').addEventListener('click',openEdit);$('closeEdit').addEventListener('click',closeEdit);
+$('heroCreate').addEventListener('click',()=>my?showTab('mine'):openEdit());$('createUnregistered').addEventListener('click',openNewProfile);$('newProfile').addEventListener('click',openNewProfile);$('closeEdit').addEventListener('click',closeEdit);
 $('refreshList').addEventListener('click',refreshList);$('refreshMine').addEventListener('click',()=>refreshSession(false));
 ['filterAge','filterEvent','filterLevel'].forEach(id=>$(id).addEventListener('change',renderProfiles));$('filterName').addEventListener('input',renderProfiles);
 $('profileForm').addEventListener('submit',async e=>{
  e.preventDefault();const events=checked('matchEvent'),strengths=checked('strength');
  if(avatarLoading)return;if(!events.length){message($('formMessage'),'Chọn ít nhất một nội dung muốn ghép.',true);return;}
  if(!$('publishConsent').checked){message($('formMessage'),'Vui lòng xác nhận quyền sử dụng và chia sẻ số Zalo.',true);return;}
- const chosenToken=token||pendingToken||randomToken();pendingToken=chosenToken;
- const pin=$('profilePin').value;if(!pin&&(!my?.profile.hasPin||$('phone').value.trim()!==my?.profile.phone)){message($('formMessage'),'Tạo PIN 6 số để truy cập bằng số Zalo.',true);return;}
+ const creating=newProfileMode;const current=creating?null:my?.profile;
+ const chosenToken=creating?(pendingToken||randomToken()):token;if(creating)pendingToken=chosenToken;
+ const pin=$('profilePin').value;if(!pin&&(!current?.hasPin||$('phone').value.trim()!==current?.phone)){message($('formMessage'),'Tạo PIN 6 số để truy cập bằng số Zalo.',true);return;}
  const submit=$('saveProfile');submit.disabled=true;message($('formMessage'),'Đang lưu hồ sơ…');
  try{
-  const saved=await api('matchSave',{token:chosenToken,pin,edit:my?'yes':'no',alias:$('alias').value,age:$('age').value,gender:$('gender').value,events,level:$('level').value,strengths,goal:$('goal').value,avatar:avatarData,phone:$('phone').value,shareMode:document.querySelector('input[name="shareMode"]:checked').value,adultConsent:'yes',shareConsent:'yes'});
-  saveToken(saved.token||chosenToken);pendingToken='';editing=false;await refreshSession(false);await refreshList();renderMine();showMessage('Đã đăng hồ sơ công khai! Dùng số Zalo và PIN để quản lý hồ sơ. Khi tìm được đồng đội, hãy đăng ký thi đấu đôi.');$('filterAge').value='';$('filterEvent').value='';$('filterLevel').value='';$('filterName').value='';renderProfiles();showTab('browse');window.scrollTo({top:0,behavior:'smooth'});
+  const saved=await api('matchSave',{token:chosenToken,pin,edit:creating?'no':'yes',alias:$('alias').value,age:$('age').value,gender:$('gender').value,events,level:$('level').value,strengths,goal:$('goal').value,avatar:avatarData,phone:$('phone').value,shareMode:document.querySelector('input[name="shareMode"]:checked').value,adultConsent:'yes',shareConsent:'yes'});
+  saveToken(saved.token||chosenToken);if(creating)my=null;pendingToken='';editing=false;newProfileMode=false;await refreshSession(false);await refreshList();renderMine();showMessage('Đã đăng hồ sơ công khai! Dùng số Zalo và PIN để quản lý hồ sơ. Khi tìm được đồng đội, hãy đăng ký thi đấu đôi.');$('filterAge').value='';$('filterEvent').value='';$('filterLevel').value='';$('filterName').value='';renderProfiles();showTab('browse');window.scrollTo({top:0,behavior:'smooth'});
  }catch(e){message($('formMessage'),e.message,true);}
  finally{submit.disabled=false;}
 });
