@@ -8,3 +8,5 @@
 2. Deploy > Manage deployments > Edit > New version, giữ URL và quyền truy cập đang dùng. Kiểm tra các endpoint cũ không thay đổi.
 3. Test với dữ liệu giả lập/hồ sơ thử được BTC cho phép, không ghi vào hồ sơ VĐV thật: matchStatus, matchList, mời hồ sơ đã ghép (phải bị từ chối), tìm lại; đăng ký mới, token, ảnh đơn/đôi, không đồng ý, file sai, quản trị xem/tải.
 4. Hợp nhất nhánh sau khi backend xác nhận hoạt động. Kiểm tra Vercel production. Nếu lỗi, rollback phiên bản trước; không xóa hồ sơ hay ảnh.
+
+- Danh sách VĐV đã duyệt chỉ hiển thị ảnh thu nhỏ JPEG 96×96 nếu VĐV/phụ huynh tích thêm đồng ý công khai. Không trả ảnh gốc hoặc định danh Drive. BTC có nút gỡ ảnh công khai theo yêu cầu; không xóa bản gốc.

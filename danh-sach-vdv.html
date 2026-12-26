@@ -23,6 +23,7 @@ header nav.event-nav a.active{background:#0b6b3a;color:#fff;border-color:#0b6b3a
 header nav.event-nav a:hover{border-color:#0b6b3a;color:#0b6b3a}
 header nav.event-nav a.active:hover{color:#fff}
 @media(max-width:700px){header{gap:9px;padding:10px 16px}header .brand{font-size:11px}header nav.main-nav,header nav.event-nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding-bottom:8px;scrollbar-width:thin}header nav.event-nav{padding-bottom:3px}header nav.main-nav a{font-size:11px}header nav.event-nav a{font-size:10px;padding:7px 11px}}
+.roster-name-cell{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}.roster-name-text{min-width:0;overflow-wrap:anywhere}.roster-avatar-group{display:flex;gap:6px;flex-shrink:0;align-items:center}.roster-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;display:block;border:1px solid #dbe7de;background:#eef5ef}.roster-avatar-empty{width:36px;height:36px;display:block}.roster-avatar:only-child{margin-left:auto}@media(max-width:600px){.roster-name-cell{gap:6px;align-items:flex-start;flex-wrap:wrap}.roster-avatar,.roster-avatar-empty{width:30px;height:30px}.roster-avatar-group{gap:4px}}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap">
 <style id="sport-premium-v1">
 :root{--primary-green:#07552f;--light-green:#14804a;--accent-orange:#d9b34e;--accent-yellow:#f4d16d;--green:#07552f;--green2:#14804a;--gold:#e8c45e;--yellow:#e8c45e;--red:#07552f;--red-dark:#063c24;--navy:#063c24;--blue:#07552f;--sky:#edf5ef;--ink:#172b22;--muted:#596b61;--line:#dce6df;--pale:#f5f8f6;--light-bg:#f5f8f6}
@@ -71,14 +72,25 @@ function render(){
  const rows=[];
  for(const g of roster.groups){
   if((age&&g.age!==age)||(event&&g.event!==event))continue;
-  for(const entry of g.entries){const name=entry.join(' – ');if(!q||norm(name).includes(q))rows.push({name,age:g.age,event:g.event,athletes:entry.length});}
+  for(const [i,entry] of g.entries.entries()){const name=entry.join(' – ');if(!q||norm(name).includes(q))rows.push({name,names:entry,photos:g.entryPhotos?.[i]||[],age:g.age,event:g.event,athletes:entry.length});}
  }
  $('total').textContent=rows.reduce((sum,r)=>sum+r.athletes,0);
  if(!rows.length){root.append(el('p','roster-empty','Chưa có vận động viên phù hợp.'));return;}
  const wrap=el('div','table-wrap'),table=el('table'),head=el('thead'),tr=el('tr');
  for(const label of ['STT','Họ và tên','Nhóm tuổi','Nội dung'])tr.append(el('th','',label));
  head.append(tr);table.append(head);const body=el('tbody');
- rows.forEach((r,i)=>{const tr=el('tr');tr.append(el('td','num',i+1),el('td','name',r.name),el('td','',r.age),el('td','event',r.event));body.append(tr)});
+ rows.forEach((r,i)=>{
+   const tr=el('tr'),td=el('td','name'),cell=el('div','roster-name-cell');
+   cell.append(el('span','roster-name-text',r.name));
+   const valid=v=>typeof v==='string'&&v.length<=11000&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(v);
+   if(r.photos.some(valid)){
+     const avatars=el('div','roster-avatar-group');r.names.forEach((name,j)=>{
+       if(valid(r.photos[j])){const img=el('img','roster-avatar');img.src=r.photos[j];img.alt='Ảnh '+name;img.title=name;img.loading='lazy';img.width=36;img.height=36;avatars.append(img);}
+       else{const spacer=el('span','roster-avatar-empty');spacer.setAttribute('aria-hidden','true');avatars.append(spacer);}
+     });cell.append(avatars);
+   }
+   td.append(cell);tr.append(el('td','num',i+1),td,el('td','',r.age),el('td','event',r.event));body.append(tr);
+ });
  table.append(body);wrap.append(table);root.append(wrap);
 }
 async function load(){

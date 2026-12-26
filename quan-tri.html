@@ -246,6 +246,13 @@ function avatarAdmin(r){
    };
    download.addEventListener('click',()=>receive(false));view.addEventListener('click',()=>receive(true));
    row.append(view,download);
+   if(r.avatarPublic?.[slot]){
+    const revoke=element('button','btn secondary small','Gỡ ảnh công khai');revoke.type='button';
+    revoke.addEventListener('click',async()=>{
+     if(!confirm('Gỡ ảnh đại diện của '+name+' khỏi danh sách công khai? Ảnh gốc dành cho BTC vẫn được lưu.'))return;
+     revoke.disabled=true;try{await post('avatarUnpublish');delete r.avatarPublic[slot];revoke.remove();feedback.textContent='Đã gỡ ảnh công khai.';}catch(err){feedback.textContent=err.message;revoke.disabled=false;}
+    });row.append(revoke);
+   }
   }
   wrap.append(row,feedback);
  });

@@ -63,6 +63,7 @@ function doPost(e) {
     else if (['matchList','matchSession','matchLogin','matchSave','matchInvite','matchRespond','matchHide','matchStatus'].includes(action)) result = ldmRoute_(p);
     else if (action === 'adminUpdate') { requireAdmin_(p.key); result = adminUpdate_(p); }
     else if (action === 'avatarDownload') { requireAdmin_(p.key); result = avatarDownload_(p); }
+    else if (action === 'avatarUnpublish') { requireAdmin_(p.key); result = avatarUnpublish_(p); }
     else if (action === 'avatarSave') result = avatarSave_(p);
     else result = {ok:false,message:'Yêu cầu không hợp lệ: hệ thống không nhận diện được thao tác gửi.'};
   } catch (err) { result = {ok:false,message:err.message}; }
@@ -266,7 +267,7 @@ function adminList_() {
     const r=readRecord_(row,map);
     return {recordRow:i+2,date:formatDate_(r.date),name:r.name,phone:r.phone,event:r.event,partner:r.partner,
       partnerPhone:r.partnerPhone,ageGroup:r.ageGroup,birthDate:r.birthDate,pairCode:r.pairCode,pairStatus:r.pairStatus,
-      payment:r.payment,status:r.status,note:r.note,proofUrl:r.proofUrl,fee:r.fee,avatarStatus:avatarStatus_(r,avatars)};
+      payment:r.payment,status:r.status,note:r.note,proofUrl:r.proofUrl,fee:r.fee,avatarStatus:avatarStatus_(r,avatars),avatarPublic:avatarPublic_(r,avatars)};
   })};
 }
 function adminUpdate_(p) {
@@ -400,7 +401,7 @@ function partnerBoard_() {
 
 /** Private poster photos; no changes to the existing registration sheet or setup(). */
 const AVATAR_SHEET = 'AnhVDV2027';
-const AVATAR_HEADERS = ['RecordKey','Slot','TokenHash','FileId','ConsentAt','ConsentText','UpdatedAt'];
+const AVATAR_HEADERS = ['RecordKey','Slot','TokenHash','FileId','ConsentAt','ConsentText','UpdatedAt','PublicConsentAt','PublicThumbnail'];
 function avatarHash_(value) {
   return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(value),Utilities.Charset.UTF_8)
     .map(b=>('0'+(b&255).toString(16)).slice(-2)).join('');
@@ -411,7 +412,11 @@ function avatarKey_(r) {
 function avatarSlots_(r) { return doublesEvent_(r.event)&&String(r.partner||'').trim()?['1','2']:['1']; }
 function avatarSheet_(create) {
   const props=PropertiesService.getScriptProperties(),id=props.getProperty('AVATAR_PRIVATE_SHEET_ID');
-  if(id)return SpreadsheetApp.openById(id).getSheetByName(AVATAR_SHEET);
+  if(id){
+    const sh=SpreadsheetApp.openById(id).getSheetByName(AVATAR_SHEET);
+    if(create&&sh.getLastColumn()<AVATAR_HEADERS.length)sh.getRange(1,8,1,2).setValues([AVATAR_HEADERS.slice(7)]);
+    return sh;
+  }
   if(!create)return null;
   const ss=SpreadsheetApp.create('LINHDAM OPEN II - Du lieu anh poster rieng tu');
   const sh=ss.getSheets()[0];sh.setName(AVATAR_SHEET);
@@ -422,13 +427,21 @@ function avatarSheet_(create) {
 function avatarIndex_() {
   const sh=avatarSheet_(false), index={};
   if(!sh||sh.getLastRow()<2)return index;
-  const rows=sh.getRange(2,1,sh.getLastRow()-1,AVATAR_HEADERS.length).getValues();
-  rows.forEach((v,i)=>{index[String(v[0])+':'+String(v[1])]={row:i+2,token:String(v[2]||''),file:String(v[3]||'')};});
+  const rows=sh.getRange(2,1,sh.getLastRow()-1,Math.min(sh.getLastColumn(),AVATAR_HEADERS.length)).getValues();
+  rows.forEach((v,i)=>{index[String(v[0])+':'+String(v[1])]={row:i+2,token:String(v[2]||''),file:String(v[3]||''),publicConsent:!!v[7],thumb:String(v[8]||'')};});
   return index;
 }
 function avatarStatus_(r,index) {
   const key=avatarKey_(r),out={};
   avatarSlots_(r).forEach(slot=>{out[slot]=!!(index[key+':'+slot]||{}).file;});
+  return out;
+}
+function avatarPublic_(r,index) {
+  const key=avatarKey_(r),out={};
+  avatarSlots_(r).forEach(slot=>{
+    const v=index[key+':'+slot];
+    if(v&&v.file&&v.publicConsent&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(v.thumb)&&v.thumb.length<=11000)out[slot]=v.thumb;
+  });
   return out;
 }
 function avatarRecord_(p) {
@@ -464,6 +477,9 @@ function avatarImage_(value) {
 function avatarSave_(p) {
   if(p.consent!=='yes'||!(/^[a-f0-9]{64}$/i.test(String(p.token||''))))throw new Error('Cần mã cập nhật riêng và xác nhận quyền sử dụng ảnh.');
   const image=avatarImage_(p.fileData);
+  const publicConsent=p.publicConsent==='yes';
+  const thumb=publicConsent?String(p.publicThumbnail||''):'';
+  if(publicConsent&&(!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(thumb)||thumb.length>11000))throw new Error('Ảnh đại diện công khai chưa hợp lệ. Vui lòng chọn lại hoặc bỏ tích công khai.');
   const lock=LockService.getScriptLock();lock.waitLock(30000);
   let file=null;
   try {
@@ -478,8 +494,8 @@ function avatarSave_(p) {
     file=folder.createFile(Utilities.newBlob(image.bytes,image.type,'avatar-'+Utilities.getUuid()+'.'+image.ext));
     const consent='Đồng ý BTC sử dụng ảnh để thiết kế và đăng tải poster xác nhận tham gia LINHDAM OPEN II; xác nhận đã có sự đồng ý của VĐV và phụ huynh/người giám hộ nếu VĐV chưa đủ 18 tuổi.';
     const now=new Date();
-    if(current)sh.getRange(current.row,4,1,4).setValues([[file.getId(),now,consent,now]]);
-    else sh.appendRow([key,slot,'',file.getId(),now,consent,now]);
+    if(current)sh.getRange(current.row,4,1,6).setValues([[file.getId(),now,consent,now,publicConsent?now:'',thumb]]);
+    else sh.appendRow([key,slot,'',file.getId(),now,consent,now,publicConsent?now:'',thumb]);
     SpreadsheetApp.flush();
     file=null;
     if(current&&current.file){try{DriveApp.getFileById(current.file).setTrashed(true);}catch(_){}}
@@ -492,4 +508,13 @@ function avatarDownload_(p) {
   const blob=DriveApp.getFileById(current.file).getBlob(),type=blob.getContentType();
   if(!['image/jpeg','image/png','image/webp'].includes(type))throw new Error('Ảnh không hợp lệ.');
   return {ok:true,type,data:Utilities.base64Encode(blob.getBytes())};
+}
+
+function avatarUnpublish_(p) {
+  const lock=LockService.getScriptLock();lock.waitLock(30000);
+  try{
+    const {key,slot}=avatarRecord_(p),sh=avatarSheet_(false),v=avatarIndex_()[key+':'+slot];
+    if(v&&sh.getLastColumn()>=9){sh.getRange(v.row,8,1,2).clearContent();SpreadsheetApp.flush();}
+    return {ok:true,message:'Đã gỡ ảnh khỏi danh sách công khai.'};
+  }finally{lock.releaseLock();}
 }
