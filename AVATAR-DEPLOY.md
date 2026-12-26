@@ -1,11 +1,10 @@
-# Cập nhật ảnh VĐV
-
-Ảnh không bắt buộc, không ảnh hưởng thanh toán. BTC cấp mã riêng cho từng VĐV, gửi riêng qua Zalo. Cấp lại mã thu hồi mã cũ. Ảnh lưu trong thư mục Drive mới không chia sẻ công khai, tối đa 3 MB/ảnh để phù hợp giới hạn serverless. Backend tạo tab AnhVDV2027 riêng khi cấp mã lần đầu; không chạy setup() và không sửa dữ liệu đăng ký cũ.
-
+# Cập nhật ảnh VĐV và trạng thái tìm đồng đội
+- Ảnh chỉ xuất hiện trong màn hình báo đã nhận hồ sơ mới. Có thể bỏ qua; không cần mã nhập tay, ảnh không ảnh hưởng đăng ký. Nếu phản hồi đăng ký bị mất và phải xác minh lại bằng SĐT, không hiện nút ảnh (không đủ xác thực).
+- Mỗi ảnh tối đa 3 MB để phù hợp giới hạn request/response. Token ký HMAC chỉ trả trong phản hồi đăng ký gốc, không công khai qua tra cứu. BTC có thể xem/tải bằng quyền quản trị.
+- Dữ liệu ảnh lưu vào một spreadsheet và thư mục Drive mới riêng tư, do Apps Script tự tạo khi có ảnh đầu tiên. Không đưa định danh file hoặc token vào bảng đăng ký đang chia sẻ. Không chạy setup().
+- Tìm đồng đội: trạng thái matched hiển thị công khai, không nhận lời mời mới, có thể mở tìm lại. Hồ sơ ẩn cũ vẫn ẩn; không thay đổi trạng thái cũ hoặc lời mời đã chấp nhận.
 ## Triển khai
-1. Kiểm tra Code.gs đang chạy trên Apps Script, sao lưu bản hiện tại và đối chiếu các thay đổi. Đưa các thay đổi avatar vào bản đang chạy; giữ nguyên partner-directory.gs và Script Properties.
-2. Deploy > Manage deployments > Edit > New version, giữ nguyên URL và quyền hiện có.
-3. Kiểm tra tra cứu với hồ sơ thử nghiệm được BTC cho phép; adminList phải có avatarStatus; kiểm tra mã sai, thiếu đồng ý, VĐV đôi, tải xuống, thay ảnh, quyền truy cập ảnh và hồ sơ đăng ký cũ. Không dùng dữ liệu VĐV thật cho test ghi.
-4. Sau khi backend xác nhận hoạt động, hợp nhất nhánh vào main và kiểm tra Vercel production. Frontend chỉ hiện phần ảnh khi có avatarStatus từ backend.
-
-Nếu backend lỗi, rollback phiên bản Apps Script trước đó; không xóa tab ảnh hoặc hồ sơ.
+1. Sao lưu và đối chiếu Apps Script đang chạy với Code.gs và partner-directory.gs. Chỉ áp dụng phần thay đổi, giữ Script Properties, URL và file khác.
+2. Deploy > Manage deployments > Edit > New version, giữ URL và quyền truy cập đang dùng. Kiểm tra các endpoint cũ không thay đổi.
+3. Test với dữ liệu giả lập/hồ sơ thử được BTC cho phép, không ghi vào hồ sơ VĐV thật: matchStatus, matchList, mời hồ sơ đã ghép (phải bị từ chối), tìm lại; đăng ký mới, token, ảnh đơn/đôi, không đồng ý, file sai, quản trị xem/tải.
+4. Hợp nhất nhánh sau khi backend xác nhận hoạt động. Kiểm tra Vercel production. Nếu lỗi, rollback phiên bản trước; không xóa hồ sơ hay ảnh.

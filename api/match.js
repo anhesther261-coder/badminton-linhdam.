@@ -1,7 +1,7 @@
 // Same-origin partner directory. No contact data or access codes are logged.
 const URL='https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec';
 const ACTIONS={
- matchList:[],matchSession:['token'],matchLogin:['phone','pin'],matchSave:['token','alias','age','gender','events','level','strengths','goal','avatar','phone','pin','edit','shareMode','adultConsent','shareConsent'],matchInvite:['token','target','event'],matchRespond:['token','invite','response'],matchHide:['token']
+ matchList:[],matchSession:['token'],matchLogin:['phone','pin'],matchSave:['token','alias','age','gender','events','level','strengths','goal','avatar','phone','pin','edit','shareMode','adultConsent','shareConsent'],matchInvite:['token','target','event'],matchRespond:['token','invite','response'],matchHide:['token'],matchStatus:['token','status']
 };
 module.exports=async (req,res)=>{
  res.setHeader('Cache-Control','no-store, private');

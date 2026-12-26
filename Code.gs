@@ -60,9 +60,8 @@ function doPost(e) {
     if (action === 'register' || (!action && p.Ho_va_ten && p.So_dien_thoai && p.fileData)) result = register_(p);
     else if (action === 'uploadProof') result = uploadProof_(p);
     else if (action === 'partnerRequest') result = partnerRequest_(p);
-    else if (['matchList','matchSession','matchLogin','matchSave','matchInvite','matchRespond','matchHide'].includes(action)) result = ldmRoute_(p);
+    else if (['matchList','matchSession','matchLogin','matchSave','matchInvite','matchRespond','matchHide','matchStatus'].includes(action)) result = ldmRoute_(p);
     else if (action === 'adminUpdate') { requireAdmin_(p.key); result = adminUpdate_(p); }
-    else if (action === 'avatarIssue') { requireAdmin_(p.key); result = avatarIssue_(p); }
     else if (action === 'avatarDownload') { requireAdmin_(p.key); result = avatarDownload_(p); }
     else if (action === 'avatarSave') result = avatarSave_(p);
     else result = {ok:false,message:'Yêu cầu không hợp lệ: hệ thống không nhận diện được thao tác gửi.'};
@@ -196,7 +195,8 @@ function register_(p) {
     writeRecord_(sh,map,rowNumber,record);
     SpreadsheetApp.flush();
     const saved = readRecord_(sh.getRange(rowNumber,1,1,sh.getLastColumn()).getValues()[0],map);
-    return {...publicRecord_(saved,rowNumber),pairCode:saved.pairCode,pairStatus:saved.pairStatus,birthDate:saved.birthDate,ageGroup:saved.ageGroup};
+    let avatarToken='';try{avatarToken=avatarToken_(saved,true);}catch(_){}
+    return {...publicRecord_(saved,rowNumber),pairCode:saved.pairCode,pairStatus:saved.pairStatus,birthDate:saved.birthDate,ageGroup:saved.ageGroup,avatarToken};
   } catch (err) {
     if (proofFile) { try { proofFile.setTrashed(true); } catch(cleanErr) {} }
     throw err;
@@ -208,13 +208,12 @@ function lookupByPhone_(phone) {
   phone = normalizePhone_(phone);
   if (!phone) throw new Error('Vui lòng nhập số điện thoại đã đăng ký.');
   const sh=sheet_(), map=headerMap_(sh), rows=sh.getDataRange().getValues(), records=[];
-  const avatars=avatarIndex_();
   for (let i=rows.length-1;i>=1;i--) {
     const r=readRecord_(rows[i],map);
     if (normalizePhone_(r.phone)===phone) records.push({
       recordRow:i+1,date:formatDate_(r.date),name:r.name,phone:r.phone,event:r.event,partner:r.partner,
       partnerPhone:r.partnerPhone,club:r.club,payment:r.payment,status:r.status,note:r.note,fee:r.fee,
-      birthDate:r.birthDate,ageGroup:r.ageGroup,pairCode:r.pairCode,pairStatus:r.pairStatus,partnerInterest:partnerInterest_(rows[i][col_(map,'GhiChu')-1]), avatarStatus:avatarStatus_(r,avatars)
+      birthDate:r.birthDate,ageGroup:r.ageGroup,pairCode:r.pairCode,pairStatus:r.pairStatus,partnerInterest:partnerInterest_(rows[i][col_(map,'GhiChu')-1])
     });
   }
   return records.length?{ok:true,records}:{ok:false,message:'Không tìm thấy hồ sơ theo số điện thoại này. Vui lòng kiểm tra lại hoặc liên hệ Ban tổ chức.'};
@@ -262,7 +261,7 @@ function publicList_() {
 }
 function adminList_() {
   const sh=sheet_(),map=headerMap_(sh),rows=sh.getDataRange().getValues();
-  const avatars=avatarIndex_();
+  let avatars={};try{avatars=avatarIndex_();}catch(_){}
   return {ok:true,headers:HEADERS,rows:rows.slice(1).map((row,i)=>{
     const r=readRecord_(row,map);
     return {recordRow:i+2,date:formatDate_(r.date),name:r.name,phone:r.phone,event:r.event,partner:r.partner,
@@ -399,7 +398,6 @@ function partnerBoard_() {
   return {ok:true,groups:Object.entries(counts).map(([key,count])=>{const [ageGroup,event]=key.split('|');return {ageGroup,event,count};})};
 }
 
-
 /** Private poster photos; no changes to the existing registration sheet or setup(). */
 const AVATAR_SHEET = 'AnhVDV2027';
 const AVATAR_HEADERS = ['RecordKey','Slot','TokenHash','FileId','ConsentAt','ConsentText','UpdatedAt'];
@@ -412,9 +410,13 @@ function avatarKey_(r) {
 }
 function avatarSlots_(r) { return doublesEvent_(r.event)&&String(r.partner||'').trim()?['1','2']:['1']; }
 function avatarSheet_(create) {
-  const ss=SpreadsheetApp.openById(getSpreadsheetId_());
-  let sh=ss.getSheetByName(AVATAR_SHEET);
-  if (!sh&&create) { sh=ss.insertSheet(AVATAR_SHEET); sh.getRange(1,1,1,AVATAR_HEADERS.length).setValues([AVATAR_HEADERS]); sh.setFrozenRows(1); }
+  const props=PropertiesService.getScriptProperties(),id=props.getProperty('AVATAR_PRIVATE_SHEET_ID');
+  if(id)return SpreadsheetApp.openById(id).getSheetByName(AVATAR_SHEET);
+  if(!create)return null;
+  const ss=SpreadsheetApp.create('LINHDAM OPEN II - Du lieu anh poster rieng tu');
+  const sh=ss.getSheets()[0];sh.setName(AVATAR_SHEET);
+  sh.getRange(1,1,1,AVATAR_HEADERS.length).setValues([AVATAR_HEADERS]);sh.setFrozenRows(1);
+  props.setProperty('AVATAR_PRIVATE_SHEET_ID',ss.getId());
   return sh;
 }
 function avatarIndex_() {
@@ -440,17 +442,14 @@ function avatarRecord_(p) {
   if(!avatarSlots_(r).includes(slot))throw new Error('VĐV không hợp lệ.');
   return {r,slot,key:avatarKey_(r)};
 }
-function avatarIssue_(p) {
-  const lock=LockService.getScriptLock();lock.waitLock(30000);
-  try {
-    const {key,slot}=avatarRecord_(p),sh=avatarSheet_(true),current=avatarIndex_()[key+':'+slot];
-    const token=Utilities.getUuid().replace(/-/g,'')+Utilities.getUuid().replace(/-/g,'');
-    const hash=avatarHash_(token);
-    if(current)sh.getRange(current.row,3).setValue(hash);
-    else sh.appendRow([key,slot,hash,'','','','']);
-    SpreadsheetApp.flush();
-    return {ok:true,token};
-  } finally {lock.releaseLock();}
+// Issue a server-side bearer capability only in the original registration response.
+function avatarToken_(r,create) {
+  const props=PropertiesService.getScriptProperties();
+  let secret=props.getProperty('AVATAR_SIGNING_SECRET');
+  if(!secret&&create){secret=Utilities.getUuid()+Utilities.getUuid();props.setProperty('AVATAR_SIGNING_SECRET',secret);}
+  if(!secret)return '';
+  return Utilities.computeHmacSha256Signature('poster-v1:'+avatarKey_(r),secret)
+    .map(b=>('0'+(b&255).toString(16)).slice(-2)).join('');
 }
 function avatarImage_(value) {
   const m=String(value||'').match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/);
@@ -468,8 +467,9 @@ function avatarSave_(p) {
   const lock=LockService.getScriptLock();lock.waitLock(30000);
   let file=null;
   try {
-    const {key,slot}=avatarRecord_(p),sh=avatarSheet_(false),current=avatarIndex_()[key+':'+slot];
-    if(!sh||!current||current.token!==avatarHash_(String(p.token).toLowerCase()))throw new Error('Mã cập nhật không đúng. Vui lòng liên hệ BTC.');
+    const {r,key,slot}=avatarRecord_(p);
+    if(avatarToken_(r,false)!==String(p.token).toLowerCase())throw new Error('Phiên gửi ảnh không hợp lệ.');
+    const sh=avatarSheet_(true),current=avatarIndex_()[key+':'+slot];
     const props=PropertiesService.getScriptProperties();
     let folderId=props.getProperty('AVATAR_PRIVATE_FOLDER_ID'),folder;
     if(folderId)folder=DriveApp.getFolderById(folderId);
@@ -478,10 +478,11 @@ function avatarSave_(p) {
     file=folder.createFile(Utilities.newBlob(image.bytes,image.type,'avatar-'+Utilities.getUuid()+'.'+image.ext));
     const consent='Đồng ý BTC sử dụng ảnh để thiết kế và đăng tải poster xác nhận tham gia LINHDAM OPEN II; xác nhận đã có sự đồng ý của VĐV và phụ huynh/người giám hộ nếu VĐV chưa đủ 18 tuổi.';
     const now=new Date();
-    sh.getRange(current.row,4,1,4).setValues([[file.getId(),now,consent,now]]);
+    if(current)sh.getRange(current.row,4,1,4).setValues([[file.getId(),now,consent,now]]);
+    else sh.appendRow([key,slot,'',file.getId(),now,consent,now]);
     SpreadsheetApp.flush();
     file=null;
-    if(current.file){try{DriveApp.getFileById(current.file).setTrashed(true);}catch(_){}}
+    if(current&&current.file){try{DriveApp.getFileById(current.file).setTrashed(true);}catch(_){}}
     return {ok:true,message:'Đã lưu ảnh VĐV.'};
   } finally {if(file){try{file.setTrashed(true);}catch(_){}}lock.releaseLock();}
 }

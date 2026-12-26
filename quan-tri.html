@@ -223,24 +223,11 @@ function avatarAdmin(r){
   const row=element('div','');row.style.cssText='display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:8px';
   const name=slot==='1'?s(r.name):s(r.partner);
   row.append(element('span','',name+' · '+(has?'Đã gửi ảnh':'Chưa gửi ảnh')));
-  const issue=element('button','btn secondary small','Cấp mã cập nhật');issue.type='button';
   const feedback=element('div','');feedback.setAttribute('role','status');feedback.style.cssText='font-size:13px;overflow-wrap:anywhere';
   const post=async action=>{
    const response=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,key:activeKey,row:r.recordRow,phone:r.phone,name:r.name,date:r.date,slot})});
    const data=await response.json();if(!response.ok||!data.ok)throw Error(data.message||'Không thực hiện được thao tác.');return data;
   };
-  issue.addEventListener('click',async()=>{
-   if(!confirm('Cấp mã riêng cho '+name+'? Mã đã cấp trước đó (nếu có) sẽ hết hiệu lực.'))return;
-   issue.disabled=true;feedback.textContent='Đang tạo mã…';
-   try{
-    const data=await post('avatarIssue');
-    const code=element('code','',data.token);
-    const copy=element('button','btn secondary small','Sao chép mã');copy.type='button';
-    copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(data.token);copy.textContent='Đã sao chép';}catch(_){copy.textContent='Hãy chọn và sao chép mã.';}});
-    feedback.replaceChildren(element('p','','Gửi riêng mã này cho VĐV hoặc phụ huynh qua Zalo:'),code,copy);
-   }catch(err){feedback.textContent=err.message;}finally{issue.disabled=false;}
-  });
-  row.append(issue);
   if(has){
    const download=element('button','btn secondary small','Tải ảnh gốc');download.type='button';
    const view=element('button','btn secondary small','Xem ảnh');view.type='button';

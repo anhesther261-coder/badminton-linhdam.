@@ -42,7 +42,7 @@ module.exports = async (req,res) => {
       const params = new URLSearchParams({action:'partnerRequest',responseFormat:'json'});
       for (const key of ['row','phone','name','date','kind','event','consent']) params.set(key,String(body[key]||'').slice(0,300));
       options = {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:params,redirect:'follow'};
-    } else if (['avatarIssue','avatarSave','avatarDownload'].includes(body.action)) {
+    } else if (['avatarSave','avatarDownload'].includes(body.action)) {
        if (!Number.isInteger(Number(body.row)) || !['1','2'].includes(String(body.slot))) return res.status(400).json({ok:false,message:'Hồ sơ hoặc VĐV không hợp lệ.'});
        const params = new URLSearchParams({action:body.action,responseFormat:'json'});
        for (const key of ['row','phone','name','date','slot']) params.set(key,String(body[key]||'').slice(0,300));

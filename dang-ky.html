@@ -359,6 +359,43 @@ function setRegistrationProgress(title,detail){
   desc.textContent=detail;desc.style.cssText='margin:6px 0 0;color:#64748b;font-size:13px;line-height:1.6';
   body.append(heading,desc);wrap.append(spin,body);regResult.append(wrap);
 }
+
+function showOptionalPosterPhotos(d,hasDoubles){
+ if(!/^[a-f0-9]{64}$/i.test(String(d.avatarToken||'')))return;
+ const el=(tag,t)=>{const n=document.createElement(tag);if(t)n.textContent=t;return n;};
+ const box=el('section');box.style.cssText='margin:20px 0;padding:16px;border:1px solid #dce6df;background:#f5faf6;border-radius:12px';
+ const title=el('h3','Gửi ảnh làm poster xác nhận tham gia');title.style.cssText='color:#176b35;margin:0 0 8px;font-size:17px';
+ const intro=el('p','Không bắt buộc. Bạn có thể bỏ qua mà không ảnh hưởng hồ sơ đăng ký. JPG, PNG, WEBP tối đa 3 MB/ảnh.');intro.style.cssText='font-size:13px;line-height:1.6;margin:0 0 12px';
+ box.append(title,intro);
+ const athletes=[['1',d.name],...(hasDoubles&&d.partner?[['2',d.partner]]:[])];
+ athletes.forEach(([slot,name])=>{
+  const panel=el('div');panel.style.cssText='background:#fff;border:1px solid #dce6df;border-radius:10px;padding:12px;margin:10px 0';
+  const heading=el('strong',name);heading.style.cssText='display:block;margin-bottom:10px';
+  const file=el('input');file.type='file';file.accept='image/jpeg,image/png,image/webp';file.setAttribute('aria-label','Chọn ảnh của '+name);file.style.cssText='width:100%;margin-bottom:10px';
+  const label=el('label');label.style.cssText='display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5';
+  const agree=el('input');agree.type='checkbox';agree.style.cssText='width:18px;height:18px;flex-shrink:0;margin-top:3px';
+  label.append(agree,el('span','Tôi đồng ý cho BTC sử dụng ảnh của VĐV để thiết kế và đăng tải poster xác nhận tham gia LINHDAM OPEN II; đã có sự đồng ý của VĐV và phụ huynh/người giám hộ nếu VĐV chưa đủ 18 tuổi.'));
+  const send=el('button','Gửi ảnh');send.type='button';send.disabled=true;send.style.cssText='margin-top:12px;padding:10px 18px;background:#176b35;color:white;border:0;border-radius:8px;font-size:14px;font-weight:700';
+  const status=el('p');status.setAttribute('role','status');status.style.cssText='font-size:13px;margin:8px 0 0';
+  const update=()=>send.disabled=!(agree.checked&&file.files.length);
+  file.addEventListener('change',update);agree.addEventListener('change',update);
+  send.addEventListener('click',async()=>{
+    const f=file.files[0];if(!f||!agree.checked)return;
+    if(f.size>3*1024*1024||!['image/jpeg','image/png','image/webp'].includes(f.type)){status.textContent='Chọn JPG, PNG hoặc WEBP tối đa 3 MB.';return;}
+    [file,agree,send].forEach(x=>x.disabled=true);status.textContent='Đang gửi ảnh…';
+    try{
+     const fileData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(f);});
+     const result=await registrationApi({action:'avatarSave',row:d.recordRow,phone:d.phone,name:d.name,date:d.date,slot,token:d.avatarToken,consent:'yes',fileData},35000);
+     if(!result.ok)throw Error(result.message||'Không gửi được ảnh.');
+     status.textContent='Đã gửi ảnh cho BTC. Xin chân thành cảm ơn! ^^';file.value='';agree.checked=false;send.textContent='Thay ảnh';
+    }catch(err){status.textContent=err.message||'Chưa nhận được phản hồi. Bạn có thể bỏ qua, hồ sơ đăng ký vẫn được ghi nhận.';}
+    finally{file.disabled=false;agree.disabled=false;update();}
+  });
+  panel.append(heading,file,label,send,status);box.append(panel);
+ });
+ regResult.append(box);
+}
+
 function showRegistration(d){
   if(registrationHandled||!d||!d.ok||!d.recordRow)return;
   registrationHandled=true;registrationPending=false;
@@ -388,7 +425,7 @@ function showRegistration(d){
   lookup.appendChild(link);
   const reminder=document.createElement('p');reminder.style.cssText='font-size:11px;color:#64748b;margin-top:12px;line-height:1.6';
   reminder.textContent='Nhấn nút bên trên để mở trang tra cứu. Số điện thoại đã đăng ký sẽ được điền sẵn và hệ thống tự hiển thị tất cả hồ sơ liên quan.';
-  regResult.append(h,greeting,meta,note,lookup,reminder);
+  regResult.append(h,greeting,meta,note);showOptionalPosterPhotos(d,hasDoubles);regResult.append(lookup,reminder);
   document.getElementById("postRegistrationInfo").hidden=false;
   regResult.scrollIntoView({behavior:"smooth",block:"start"});
 }
