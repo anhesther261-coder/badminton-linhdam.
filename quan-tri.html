@@ -156,6 +156,7 @@ input::placeholder{color:#89958c}
 <div class="field"><label for="paymentFilter">Thanh toán</label><select id="paymentFilter"><option value="">Tất cả</option><option>Chờ đối soát</option><option>Đã thanh toán</option><option>Hoàn tiền</option></select></div>
 <div class="field"><label for="statusFilter">Đăng ký</label><select id="statusFilter"><option value="">Tất cả</option><option>Đã tiếp nhận</option><option>Đăng ký thành công</option><option>Cần bổ sung</option><option>Từ chối</option></select></div>
 <div class="field"><label for="pairFilter">Hồ sơ đôi</label><select id="pairFilter"><option value="">Tất cả</option><option value="paired">Đã đăng ký cặp</option><option value="review">Cần kiểm tra</option><option value="single">Không thi đấu đôi</option></select></div>
+<div class="field"><label for="avatarFilter">Ảnh poster</label><select id="avatarFilter"><option value="">Tất cả</option><option value="sent">Đã gửi đủ ảnh</option><option value="missing">Chưa gửi đủ ảnh</option></select></div>
 <div class="actions"><button id="refresh" type="button" class="btn secondary">Làm mới</button><button id="csv" type="button" class="btn secondary">Xuất CSV</button></div>
 </div>
 <div id="msg" class="msg" role="status" aria-live="polite"></div>
@@ -207,11 +208,62 @@ function pairState(r){
  if(!Roster.isDoubleRecord(r))return 'single';
  return Roster.pairKey(r)?'paired':'review';
 }
+
+function avatarMatches(r){
+ const filter=$('avatarFilter').value;
+ if(!filter)return true;
+ if(!r.avatarStatus)return false;
+ const states=Object.values(r.avatarStatus),complete=states.length>0&&states.every(Boolean);
+ return filter==='sent'?complete:!complete;
+}
+function avatarAdmin(r){
+ const wrap=element('div','');wrap.style.cssText='margin-top:12px;padding-top:10px;border-top:1px solid #dce4df';
+ wrap.append(element('strong','','Ảnh poster VĐV'));
+ Object.entries(r.avatarStatus).forEach(([slot,has])=>{
+  const row=element('div','');row.style.cssText='display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:8px';
+  const name=slot==='1'?s(r.name):s(r.partner);
+  row.append(element('span','',name+' · '+(has?'Đã gửi ảnh':'Chưa gửi ảnh')));
+  const feedback=element('div','');feedback.setAttribute('role','status');feedback.style.cssText='font-size:13px;overflow-wrap:anywhere';
+  const post=async action=>{
+   const response=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,key:activeKey,row:r.recordRow,phone:r.phone,name:r.name,date:r.date,slot})});
+   const data=await response.json();if(!response.ok||!data.ok)throw Error(data.message||'Không thực hiện được thao tác.');return data;
+  };
+  if(has){
+   const download=element('button','btn secondary small','Tải ảnh gốc');download.type='button';
+   const view=element('button','btn secondary small','Xem ảnh');view.type='button';
+   const receive=async preview=>{
+    download.disabled=true;view.disabled=true;feedback.textContent='Đang tải ảnh…';
+    try{
+     const data=await post('avatarDownload');
+     if(!['image/jpeg','image/png','image/webp'].includes(data.type))throw Error('Định dạng ảnh không hợp lệ.');
+     const blob=new Blob([Uint8Array.from(atob(data.data),ch=>ch.charCodeAt(0))],{type:data.type});
+     const url=URL.createObjectURL(blob);
+     if(preview){const img=element('img');img.alt='Ảnh '+name;img.style.cssText='display:block;max-width:100%;max-height:320px;border-radius:8px;object-fit:contain';img.onload=()=>URL.revokeObjectURL(url);img.onerror=()=>URL.revokeObjectURL(url);img.src=url;feedback.replaceChildren(img);return;}
+     const a=element('a');a.href=url;a.download='VDV-'+name.replace(/[^\p{L}\p{N} _-]/gu,'')+'.'+(data.type==='image/jpeg'?'jpg':data.type.split('/')[1]);
+     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+     feedback.textContent='Đã nhận ảnh gốc.';
+    }catch(err){feedback.textContent=err.message;}finally{download.disabled=false;view.disabled=false;}
+   };
+   download.addEventListener('click',()=>receive(false));view.addEventListener('click',()=>receive(true));
+   row.append(view,download);
+   if(r.avatarPublic?.[slot]){
+    const revoke=element('button','btn secondary small','Gỡ ảnh công khai');revoke.type='button';
+    revoke.addEventListener('click',async()=>{
+     if(!confirm('Gỡ ảnh đại diện của '+name+' khỏi danh sách công khai? Ảnh gốc dành cho BTC vẫn được lưu.'))return;
+     revoke.disabled=true;try{await post('avatarUnpublish');delete r.avatarPublic[slot];revoke.remove();feedback.textContent='Đã gỡ ảnh công khai.';}catch(err){feedback.textContent=err.message;revoke.disabled=false;}
+    });row.append(revoke);
+   }
+  }
+  wrap.append(row,feedback);
+ });
+ return wrap;
+}
+
 function pendingRank(r){return r.payment==='Chờ đối soát'?0:1}
 function filtered(){
  const age=$('ageFilter').value,event=$('eventFilter').value;
  const q=normalize($('search').value),p=$('paymentFilter').value,st=$('statusFilter').value,pair=$('pairFilter').value;
- return records.filter(r=>(!age||s(r.ageGroup).trim().toUpperCase()===age)&&(!event||Roster.categories.some(c=>c.event===event&&Roster.matches(r,c)))&&(!q||normalize([r.name,r.phone,r.event,r.partner,r.ageGroup].join(' ')).includes(q))&&(!p||r.payment===p)&&(!st||r.status===st)&&(!pair||pairState(r)===pair)).sort((a,b)=>pendingRank(a)-pendingRank(b));
+ return records.filter(r=>(!age||s(r.ageGroup).trim().toUpperCase()===age)&&(!event||Roster.categories.some(c=>c.event===event&&Roster.matches(r,c)))&&(!q||normalize([r.name,r.phone,r.event,r.partner,r.ageGroup].join(' ')).includes(q))&&(!p||r.payment===p)&&(!st||r.status===st)&&(!pair||pairState(r)===pair)&&avatarMatches(r)).sort((a,b)=>pendingRank(a)-pendingRank(b));
 }
 function selectTone(select){const v=select.value;select.className=v==='Chờ đối soát'||v==='Cần bổ sung'?'wait':v==='Đã thanh toán'||v==='Đăng ký thành công'?'good':v==='Hoàn tiền'||v==='Từ chối'?'bad':'neutral'}
 function statusField(title,options,current,onChange,disable){
@@ -248,6 +300,7 @@ function makeRecord(r){
  if(r.partner){const p=element('div','pair');p.append(element('b','','Đồng đội: '),document.createTextNode(s(r.partner)+(r.partnerPhone?' · '+s(r.partnerPhone):'')));info.append(p)}
  const pairing=pairState(r);
  if(pairing!=='single'){const labels=element('div','pair-labels');labels.append(element('span','pair-badge '+pairing,pairing==='paired'?'Đã đăng ký cặp':'Cần bổ sung thông tin đồng đội'));if(r.pairCode)labels.append(element('span','pair-code',s(r.pairCode)));info.append(labels)}
+ if(r.avatarStatus)info.append(avatarAdmin(r));
  const moneyBox=element('div','record-money');moneyBox.append(element('span','amount-label','Lệ phí'),element('strong','amount',money(r.fee)));
  const proof=safeProof(r.proofUrl);
  if(proof){const a=element('a','btn proof small','Xem ảnh chuyển khoản');a.href=proof;a.target='_blank';a.rel='noopener noreferrer';moneyBox.append(a)}else moneyBox.append(element('span','no-proof','Chưa có ảnh'));
@@ -376,7 +429,7 @@ function manualFilter(){
 $('loginForm').addEventListener('submit',e=>{e.preventDefault();load({initial:true})});
 $('refresh').addEventListener('click',()=>load());
 $('search').addEventListener('input',render);$('ageFilter').addEventListener('change',render);$('eventFilter').addEventListener('change',render);$('clearGroup').addEventListener('click',()=>{$('ageFilter').value='';$('eventFilter').value='';render()});
-$('paymentFilter').addEventListener('change',manualFilter);$('statusFilter').addEventListener('change',manualFilter);$('pairFilter').addEventListener('change',render);
+$('paymentFilter').addEventListener('change',manualFilter);$('statusFilter').addEventListener('change',manualFilter);$('pairFilter').addEventListener('change',render);$('avatarFilter').addEventListener('change',render);
 document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>selectFilter(btn.dataset.filter)));
 $('logout').addEventListener('click',()=>{
  if(pending||loading)return;

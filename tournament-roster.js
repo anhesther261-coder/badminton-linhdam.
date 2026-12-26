@@ -24,22 +24,23 @@
     const source=rows.filter(valid);
     return categories.map((c,i)=>{
       const members=source.filter(r=>matches(r,c)), confirmed=members.filter(approved), doubles=isDouble(c);
-      const entries=[],waiting=[],used=new Set();
-      if(!doubles){confirmed.forEach(r=>entries.push([clean(r.name)]))}
+      const entries=[],entryPhotos=[],waiting=[],used=new Set();
+      const photo=(r,slot)=>{const v=r.avatarPublic?.[slot];return typeof v==='string'&&v.length<=11000&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(v)?v:'';};
+      if(!doubles){confirmed.forEach(r=>{entries.push([clean(r.name)]);entryPhotos.push([photo(r,'1')]);})}
       else for(const r of confirmed){
         const key=pairKey(r);
         if(!key){waiting.push(clean(r.name));continue;}
         if(used.has(key))continue;
-        used.add(key);entries.push([clean(r.name),clean(r.partner)]);
+        used.add(key);entries.push([clean(r.name),clean(r.partner)]);entryPhotos.push([photo(r,'1'),photo(r,'2')]);
       }
-      return {...c,sheetId:270100+i,unit:doubles?'cặp':'VĐV',registrations:members.length,approvedAthletes:entries.reduce((sum,a)=>sum+a.length,0),eligible:entries.length,missing:Math.max(0,16-entries.length),qualified:entries.length>=16,entries,waiting};
+      return {...c,sheetId:270100+i,unit:doubles?'cặp':'VĐV',registrations:members.length,approvedAthletes:entries.reduce((sum,a)=>sum+a.length,0),eligible:entries.length,missing:Math.max(0,16-entries.length),qualified:entries.length>=16,entries,entryPhotos,waiting};
     });
   }
   function publicRoster(rows){
     const result=groups(rows);
     const athletes=new Set();
     for(const g of result)for(const entry of g.entries)for(const n of entry)athletes.add(JSON.stringify([g.age,identity(n)]));
-    return {ok:true,totalAthletes:athletes.size,groups:result.map(({age,event,unit,eligible,missing,qualified,entries})=>({age,event,unit,eligible,missing,qualified,entries,waiting:[]}))};
+    return {ok:true,totalAthletes:athletes.size,groups:result.map(({age,event,unit,eligible,missing,qualified,entries,entryPhotos})=>({age,event,unit,eligible,missing,qualified,entries,entryPhotos,waiting:[]}))};
   }
   return {categories,approved,matches,valid,groups,publicRoster,isDoubleRecord,pairKey,displayName};
 });

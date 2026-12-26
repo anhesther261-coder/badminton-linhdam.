@@ -42,7 +42,23 @@ module.exports = async (req,res) => {
       const params = new URLSearchParams({action:'partnerRequest',responseFormat:'json'});
       for (const key of ['row','phone','name','date','kind','event','consent']) params.set(key,String(body[key]||'').slice(0,300));
       options = {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:params,redirect:'follow'};
-    } else if (body.action === 'ageUpStatus') {
+    } else if (['avatarSave','avatarDownload','avatarUnpublish'].includes(body.action)) {
+       if (!Number.isInteger(Number(body.row)) || !['1','2'].includes(String(body.slot))) return res.status(400).json({ok:false,message:'Hồ sơ hoặc VĐV không hợp lệ.'});
+       const params = new URLSearchParams({action:body.action,responseFormat:'json'});
+       for (const key of ['row','phone','name','date','slot']) params.set(key,String(body[key]||'').slice(0,300));
+       if (body.action==='avatarSave') {
+         if (body.consent!=='yes'||!(/^[a-f0-9]{64}$/i.test(String(body.token||'')))||typeof body.fileData!=='string'||body.fileData.length>4194350) return res.status(400).json({ok:false,message:'Kiểm tra mã, đồng ý sử dụng ảnh và dung lượng ảnh tối đa 3 MB.'});
+         params.set('consent','yes');params.set('token',body.token);params.set('fileData',body.fileData);
+         if(body.publicConsent==='yes'){
+           if(typeof body.publicThumbnail!=='string'||body.publicThumbnail.length>11000)return res.status(400).json({ok:false,message:'Ảnh đại diện công khai chưa hợp lệ.'});
+           params.set('publicConsent','yes');params.set('publicThumbnail',body.publicThumbnail);
+         }
+       } else {
+         if (!body.key) return res.status(403).json({ok:false,message:'Cần đăng nhập quản trị.'});
+         params.set('key',String(body.key));
+       }
+       options={method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:params,redirect:'follow'};
+     } else if (body.action === 'ageUpStatus') {
       return res.status(200).json({ok:true,enabled:await ageUpEnabled()});
     } else if (body.action === 'register') {
       if (body.Xac_nhan_thong_tin !== 'Đồng ý') return res.status(400).json({ok:false,message:'Vui lòng xác nhận thông tin.'});
