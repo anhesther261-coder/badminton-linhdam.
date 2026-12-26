@@ -74,6 +74,45 @@ footer{line-height:1.8}
 const API_URL='https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec';
 const form=document.getElementById('lookupForm'),msg=document.getElementById('message'),result=document.getElementById('result');
 const phoneInput=document.getElementById('phone');
+
+function appendAvatarEditor(card,r){
+ const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
+ const box=el('section');box.style.cssText='margin-top:16px;padding-top:14px;border-top:1px solid #ddd';
+ box.append(el('h3','Cập nhật ảnh vận động viên'));
+ const intro=el('p','Tự nguyện gửi ảnh để BTC làm poster xác nhận tham gia giải đấu. Ảnh không hiển thị trong danh sách VĐV.');intro.className='sub';box.append(intro);
+ const slots=Object.keys(r.avatarStatus);
+ slots.forEach(slot=>{
+  const wrap=el('details');wrap.style.cssText='margin-top:12px;padding:12px;border:1px solid #d0dad2;border-radius:10px;background:white';
+  const summary=el('summary',(slot==='1'?r.name:r.partner)+' · '+(r.avatarStatus[slot]?'Đã gửi ảnh':'Chưa gửi ảnh'));summary.style.cssText='font-weight:700;cursor:pointer;color:#07552f';wrap.append(summary);
+  const help=el('p','Nhập mã cập nhật riêng của VĐV do BTC cấp qua Zalo 0948 256 541.');help.className='sub';wrap.append(help);
+  const token=el('input');token.type='password';token.autocomplete='off';token.placeholder='Mã cập nhật ảnh';token.setAttribute('aria-label','Mã cập nhật ảnh');token.style.width='100%';
+  const file=el('input');file.type='file';file.accept='image/jpeg,image/png,image/webp';file.setAttribute('aria-label','Chọn ảnh VĐV');file.style.cssText='display:block;width:100%;margin:12px 0';
+  const note=el('p','JPG, PNG, WEBP · tối đa 3 MB.');note.className='sub';
+  const label=el('label');label.style.cssText='display:flex;gap:9px;align-items:flex-start;font-weight:400;line-height:1.5';
+  const consent=el('input');consent.type='checkbox';consent.style.cssText='flex:0 0 auto;width:18px;height:18px;margin:3px 0';
+  label.append(consent,el('span','Tôi đồng ý cho BTC sử dụng ảnh để thiết kế và đăng tải poster xác nhận tham gia LINHDAM OPEN II. Tôi xác nhận VĐV đồng ý và đã có sự đồng ý của phụ huynh/người giám hộ nếu VĐV chưa đủ 18 tuổi.'));
+  const send=el('button','Lưu ảnh đại diện');send.type='button';send.disabled=true;send.style.marginTop='12px';
+  const message=el('p');message.setAttribute('role','status');message.className='sub';
+  const update=()=>{send.disabled=!(consent.checked&&file.files.length&&/^[a-f0-9]{64}$/i.test(token.value.trim()));};
+  [consent,file,token].forEach(x=>{x.addEventListener('input',update);x.addEventListener('change',update);});
+  send.addEventListener('click',async()=>{
+   const selected=file.files[0];if(!selected||!consent.checked)return;
+   if(selected.size>3*1024*1024||!['image/jpeg','image/png','image/webp'].includes(selected.type)){message.textContent='Vui lòng chọn JPG, PNG hoặc WEBP tối đa 3 MB.';return;}
+   const code=token.value.trim();
+   [send,token,file,consent].forEach(x=>x.disabled=true);message.textContent='Đang lưu ảnh…';
+   try{
+    const fileData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(selected);});
+    const response=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'avatarSave',row:r.recordRow,phone:r.phone,name:r.name,date:r.date,slot,token:code,consent:'yes',fileData})});
+    const data=await response.json();if(!response.ok||!data.ok)throw Error(data.message||'Không lưu được ảnh.');
+    r.avatarStatus[slot]=true;summary.textContent=(slot==='1'?r.name:r.partner)+' · Đã gửi ảnh';message.textContent='Đã lưu ảnh. BTC có thể tải ảnh để làm poster.';file.value='';token.value='';consent.checked=false;
+   }catch(err){message.textContent=err.message||'Chưa nhận được phản hồi. Hãy tra cứu lại trước khi gửi lại.';}
+   finally{[token,file,consent].forEach(x=>x.disabled=false);update();}
+  });
+  wrap.append(token,file,note,label,send,message);box.append(wrap);
+ });
+ card.append(box);
+}
+
 const initialPhone=new URLSearchParams(location.search).get('phone');
 if(initialPhone){phoneInput.value=initialPhone;setTimeout(()=>form.requestSubmit(),0);}
 form.addEventListener('submit',e=>{
@@ -110,7 +149,7 @@ form.addEventListener('submit',e=>{
       const fields=[['Vận động viên',displayName],['Nội dung thi đấu',r.event],['Đồng đội',r.partner||'Không áp dụng'],['Nhóm tuổi',r.ageGroup||'—'],['Câu lạc bộ',r.club||'Chưa cập nhật'],['Lệ phí',Number(r.fee||0).toLocaleString('vi-VN')+'đ'],['Trạng thái hồ sơ',r.status||'—'],['Trạng thái lệ phí',isPaid?'Đã thanh toán':'BTC chưa đối soát, bạn chờ chút nha'],['Ngày đăng ký',r.date?new Date(r.date).toLocaleString('vi-VN'):'']];
       const grid=document.createElement('div');grid.className='details';
       fields.forEach(([label,value])=>{const item=document.createElement('div');item.className='detail';const small=document.createElement('small');small.textContent=label;const strong=document.createElement('b');strong.textContent=value||'—';item.append(small,strong);grid.appendChild(item);});
-      card.appendChild(grid);if(!String(r.event||'').includes('Đôi')){const matchLink=document.createElement('a');matchLink.href='tim-dong-doi.html';matchLink.textContent='Tìm đồng đội đánh đôi';matchLink.style.cssText='display:inline-block;margin-top:14px;font-weight:800;color:#07552f';card.appendChild(matchLink);}host.appendChild(card);
+      card.appendChild(grid);if(r.avatarStatus) appendAvatarEditor(card,r);if(!String(r.event||'').includes('Đôi')){const matchLink=document.createElement('a');matchLink.href='tim-dong-doi.html';matchLink.textContent='Tìm đồng đội đánh đôi';matchLink.style.cssText='display:inline-block;margin-top:14px;font-weight:800;color:#07552f';card.appendChild(matchLink);}host.appendChild(card);
     });
     result.style.display='block';document.getElementById('lookupZalo').hidden=false;document.getElementById('lookupZalo').style.display='grid';
   };

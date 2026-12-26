@@ -62,6 +62,9 @@ function doPost(e) {
     else if (action === 'partnerRequest') result = partnerRequest_(p);
     else if (['matchList','matchSession','matchLogin','matchSave','matchInvite','matchRespond','matchHide'].includes(action)) result = ldmRoute_(p);
     else if (action === 'adminUpdate') { requireAdmin_(p.key); result = adminUpdate_(p); }
+    else if (action === 'avatarIssue') { requireAdmin_(p.key); result = avatarIssue_(p); }
+    else if (action === 'avatarDownload') { requireAdmin_(p.key); result = avatarDownload_(p); }
+    else if (action === 'avatarSave') result = avatarSave_(p);
     else result = {ok:false,message:'Yêu cầu không hợp lệ: hệ thống không nhận diện được thao tác gửi.'};
   } catch (err) { result = {ok:false,message:err.message}; }
   if (p.responseFormat === 'json') return output_(result);
@@ -205,12 +208,13 @@ function lookupByPhone_(phone) {
   phone = normalizePhone_(phone);
   if (!phone) throw new Error('Vui lòng nhập số điện thoại đã đăng ký.');
   const sh=sheet_(), map=headerMap_(sh), rows=sh.getDataRange().getValues(), records=[];
+  const avatars=avatarIndex_();
   for (let i=rows.length-1;i>=1;i--) {
     const r=readRecord_(rows[i],map);
     if (normalizePhone_(r.phone)===phone) records.push({
       recordRow:i+1,date:formatDate_(r.date),name:r.name,phone:r.phone,event:r.event,partner:r.partner,
       partnerPhone:r.partnerPhone,club:r.club,payment:r.payment,status:r.status,note:r.note,fee:r.fee,
-      birthDate:r.birthDate,ageGroup:r.ageGroup,pairCode:r.pairCode,pairStatus:r.pairStatus,partnerInterest:partnerInterest_(rows[i][col_(map,'GhiChu')-1])
+      birthDate:r.birthDate,ageGroup:r.ageGroup,pairCode:r.pairCode,pairStatus:r.pairStatus,partnerInterest:partnerInterest_(rows[i][col_(map,'GhiChu')-1]), avatarStatus:avatarStatus_(r,avatars)
     });
   }
   return records.length?{ok:true,records}:{ok:false,message:'Không tìm thấy hồ sơ theo số điện thoại này. Vui lòng kiểm tra lại hoặc liên hệ Ban tổ chức.'};
@@ -258,11 +262,12 @@ function publicList_() {
 }
 function adminList_() {
   const sh=sheet_(),map=headerMap_(sh),rows=sh.getDataRange().getValues();
+  const avatars=avatarIndex_();
   return {ok:true,headers:HEADERS,rows:rows.slice(1).map((row,i)=>{
     const r=readRecord_(row,map);
     return {recordRow:i+2,date:formatDate_(r.date),name:r.name,phone:r.phone,event:r.event,partner:r.partner,
       partnerPhone:r.partnerPhone,ageGroup:r.ageGroup,birthDate:r.birthDate,pairCode:r.pairCode,pairStatus:r.pairStatus,
-      payment:r.payment,status:r.status,note:r.note,proofUrl:r.proofUrl,fee:r.fee};
+      payment:r.payment,status:r.status,note:r.note,proofUrl:r.proofUrl,fee:r.fee,avatarStatus:avatarStatus_(r,avatars)};
   })};
 }
 function adminUpdate_(p) {
@@ -394,3 +399,96 @@ function partnerBoard_() {
   return {ok:true,groups:Object.entries(counts).map(([key,count])=>{const [ageGroup,event]=key.split('|');return {ageGroup,event,count};})};
 }
 
+
+/** Private poster photos; no changes to the existing registration sheet or setup(). */
+const AVATAR_SHEET = 'AnhVDV2027';
+const AVATAR_HEADERS = ['RecordKey','Slot','TokenHash','FileId','ConsentAt','ConsentText','UpdatedAt'];
+function avatarHash_(value) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(value),Utilities.Charset.UTF_8)
+    .map(b=>('0'+(b&255).toString(16)).slice(-2)).join('');
+}
+function avatarKey_(r) {
+  return avatarHash_(JSON.stringify([formatDate_(r.date),normalizePhone_(r.phone),String(r.name||'').trim(),String(r.event||'').trim(),String(r.partner||'').trim()]));
+}
+function avatarSlots_(r) { return doublesEvent_(r.event)&&String(r.partner||'').trim()?['1','2']:['1']; }
+function avatarSheet_(create) {
+  const ss=SpreadsheetApp.openById(getSpreadsheetId_());
+  let sh=ss.getSheetByName(AVATAR_SHEET);
+  if (!sh&&create) { sh=ss.insertSheet(AVATAR_SHEET); sh.getRange(1,1,1,AVATAR_HEADERS.length).setValues([AVATAR_HEADERS]); sh.setFrozenRows(1); }
+  return sh;
+}
+function avatarIndex_() {
+  const sh=avatarSheet_(false), index={};
+  if(!sh||sh.getLastRow()<2)return index;
+  const rows=sh.getRange(2,1,sh.getLastRow()-1,AVATAR_HEADERS.length).getValues();
+  rows.forEach((v,i)=>{index[String(v[0])+':'+String(v[1])]={row:i+2,token:String(v[2]||''),file:String(v[3]||'')};});
+  return index;
+}
+function avatarStatus_(r,index) {
+  const key=avatarKey_(r),out={};
+  avatarSlots_(r).forEach(slot=>{out[slot]=!!(index[key+':'+slot]||{}).file;});
+  return out;
+}
+function avatarRecord_(p) {
+  const sh=sheet_(),map=headerMap_(sh),phone=normalizePhone_(p.phone);
+  const row=Number(p.row);
+  if(!phone||!Number.isInteger(row)||row<2||row>sh.getLastRow())throw new Error('Hồ sơ không hợp lệ.');
+  const r=readRecord_(sh.getRange(row,1,1,sh.getLastColumn()).getValues()[0],map);
+  if(normalizePhone_(r.phone)!==phone||String(r.name||'').trim()!==String(p.name||'').trim()||String(formatDate_(r.date))!==String(p.date||''))throw new Error('Thông tin hồ sơ đã thay đổi. Vui lòng tra cứu lại.');
+  // Only a real athlete slot is permitted; never infer the slot from a filename.
+  const slot=String(p.slot||'');
+  if(!avatarSlots_(r).includes(slot))throw new Error('VĐV không hợp lệ.');
+  return {r,slot,key:avatarKey_(r)};
+}
+function avatarIssue_(p) {
+  const lock=LockService.getScriptLock();lock.waitLock(30000);
+  try {
+    const {key,slot}=avatarRecord_(p),sh=avatarSheet_(true),current=avatarIndex_()[key+':'+slot];
+    const token=Utilities.getUuid().replace(/-/g,'')+Utilities.getUuid().replace(/-/g,'');
+    const hash=avatarHash_(token);
+    if(current)sh.getRange(current.row,3).setValue(hash);
+    else sh.appendRow([key,slot,hash,'','','','']);
+    SpreadsheetApp.flush();
+    return {ok:true,token};
+  } finally {lock.releaseLock();}
+}
+function avatarImage_(value) {
+  const m=String(value||'').match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/);
+  if(!m||m[2].length>4194304)throw new Error('Chỉ nhận JPG, PNG hoặc WEBP tối đa 3 MB.');
+  const bytes=Utilities.base64Decode(m[2]), b=i=>bytes[i]&255;
+  const jpg=b(0)===255&&b(1)===216&&b(2)===255;
+  const png=[137,80,78,71,13,10,26,10].every((x,i)=>b(i)===x);
+  const webp=[82,73,70,70].every((x,i)=>b(i)===x)&&[87,69,66,80].every((x,i)=>b(8+i)===x);
+  if(bytes.length<16||bytes.length>3*1024*1024||!(m[1]==='image/jpeg'?jpg:m[1]==='image/png'?png:webp))throw new Error('Ảnh không hợp lệ.');
+  return {bytes,type:m[1],ext:m[1]==='image/jpeg'?'jpg':m[1].split('/')[1]};
+}
+function avatarSave_(p) {
+  if(p.consent!=='yes'||!(/^[a-f0-9]{64}$/i.test(String(p.token||''))))throw new Error('Cần mã cập nhật riêng và xác nhận quyền sử dụng ảnh.');
+  const image=avatarImage_(p.fileData);
+  const lock=LockService.getScriptLock();lock.waitLock(30000);
+  let file=null;
+  try {
+    const {key,slot}=avatarRecord_(p),sh=avatarSheet_(false),current=avatarIndex_()[key+':'+slot];
+    if(!sh||!current||current.token!==avatarHash_(String(p.token).toLowerCase()))throw new Error('Mã cập nhật không đúng. Vui lòng liên hệ BTC.');
+    const props=PropertiesService.getScriptProperties();
+    let folderId=props.getProperty('AVATAR_PRIVATE_FOLDER_ID'),folder;
+    if(folderId)folder=DriveApp.getFolderById(folderId);
+    else {folder=DriveApp.createFolder('LINHDAM OPEN II - Anh poster rieng tu');props.setProperty('AVATAR_PRIVATE_FOLDER_ID',folder.getId());}
+    // Do not grant public or link-based access.
+    file=folder.createFile(Utilities.newBlob(image.bytes,image.type,'avatar-'+Utilities.getUuid()+'.'+image.ext));
+    const consent='Đồng ý BTC sử dụng ảnh để thiết kế và đăng tải poster xác nhận tham gia LINHDAM OPEN II; xác nhận đã có sự đồng ý của VĐV và phụ huynh/người giám hộ nếu VĐV chưa đủ 18 tuổi.';
+    const now=new Date();
+    sh.getRange(current.row,4,1,4).setValues([[file.getId(),now,consent,now]]);
+    SpreadsheetApp.flush();
+    file=null;
+    if(current.file){try{DriveApp.getFileById(current.file).setTrashed(true);}catch(_){}}
+    return {ok:true,message:'Đã lưu ảnh VĐV.'};
+  } finally {if(file){try{file.setTrashed(true);}catch(_){}}lock.releaseLock();}
+}
+function avatarDownload_(p) {
+  const {key,slot}=avatarRecord_(p),current=avatarIndex_()[key+':'+slot];
+  if(!current||!current.file)throw new Error('VĐV chưa gửi ảnh.');
+  const blob=DriveApp.getFileById(current.file).getBlob(),type=blob.getContentType();
+  if(!['image/jpeg','image/png','image/webp'].includes(type))throw new Error('Ảnh không hợp lệ.');
+  return {ok:true,type,data:Utilities.base64Encode(blob.getBytes())};
+}
