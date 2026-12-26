@@ -71,10 +71,9 @@ function render(){
  const rows=[];
  for(const g of roster.groups){
   if((age&&g.age!==age)||(event&&g.event!==event))continue;
-  const names=[...g.entries.flat(),...g.waiting];
-  for(const name of names){if(!q||norm(name).includes(q))rows.push({name,age:g.age,event:g.event});}
+  for(const entry of g.entries){const name=entry.join(' – ');if(!q||norm(name).includes(q))rows.push({name,age:g.age,event:g.event,athletes:entry.length});}
  }
- $('total').textContent=rows.length;
+ $('total').textContent=rows.reduce((sum,r)=>sum+r.athletes,0);
  if(!rows.length){root.append(el('p','roster-empty','Chưa có vận động viên phù hợp.'));return;}
  const wrap=el('div','table-wrap'),table=el('table'),head=el('thead'),tr=el('tr');
  for(const label of ['STT','Họ và tên','Nhóm tuổi','Nội dung'])tr.append(el('th','',label));

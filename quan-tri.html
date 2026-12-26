@@ -150,12 +150,12 @@ input::placeholder{color:#89958c}
 <button type="button" class="stat done" data-filter="done" aria-pressed="false"><span>Đăng ký thành công</span><strong id="nDone">0</strong></button>
 </div>
 <section class="card event-overview" aria-label="Tiến độ nội dung"><div class="event-overview-header"><div><h2>Tiến độ theo nhóm tuổi &amp; nội dung</h2><p>Chỉ tính VĐV/cặp đã hoàn tất thanh toán và đăng ký.</p></div><a class="btn secondary" href="https://docs.google.com/spreadsheets/d/1NMa3vXGEbyWNqrv2cvXKp7zqqpLgudzuJbnXjh-xHH4/edit#gid=270099" target="_blank" rel="noopener noreferrer">Mở Google Sheet ↗</a></div><div id="eventOverview" class="event-grid"></div><div class="overview-note">Điều kiện tổ chức: đủ 16 VĐV với nội dung đơn hoặc 16 cặp đã ghép và được duyệt với nội dung đôi. Bấm nội dung để lọc hồ sơ.</div></section>
-<section class="card event-overview" aria-label="Quản lý nhu cầu ghép cặp"><div class="event-overview-header"><div><h2>Tìm đồng đội – dữ liệu trước đây</h2><p>Các yêu cầu cũ vẫn được lưu. Luồng mới là hồ sơ tự tìm đồng đội; VĐV tự kết nối và đăng ký.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn secondary" href="https://docs.google.com/spreadsheets/d/1NMa3vXGEbyWNqrv2cvXKp7zqqpLgudzuJbnXjh-xHH4/edit#gid=270107" target="_blank" rel="noopener noreferrer">Nhu cầu ban đầu ↗</a><a class="btn gold" href="https://docs.google.com/spreadsheets/d/1NMa3vXGEbyWNqrv2cvXKp7zqqpLgudzuJbnXjh-xHH4/edit#gid=270108" target="_blank" rel="noopener noreferrer">Yêu cầu chờ duyệt ↗</a></div></div><div class="overview-note">Theo dõi luồng mới tại trang Tìm đồng đội. Cặp chỉ được tính hợp lệ sau khi hai VĐV tự đăng ký và hoàn tất đối soát lệ phí. <a href="tim-dong-doi.html" target="_blank" rel="noopener">Mở trang tìm đồng đội ↗</a></div></section><div class="group-filters"><div class="field"><label for="ageFilter">Nhóm tuổi</label><select id="ageFilter"><option value="">Tất cả nhóm tuổi</option><option>U14</option><option>U16</option><option>U19</option></select></div><div class="field"><label for="eventFilter">Nội dung</label><select id="eventFilter"><option value="">Tất cả nội dung</option><option>Đơn nam</option><option>Đơn nữ</option><option>Đôi nam</option><option>Đôi nam nữ</option></select></div><button id="clearGroup" type="button" class="btn secondary">Tất cả nhóm</button></div>
+<section class="card event-overview" aria-label="Quản lý nhu cầu ghép cặp"><div class="event-overview-header"><div><h2>Tìm đồng đội – dữ liệu trước đây</h2><p>Các yêu cầu cũ vẫn được lưu. Luồng mới là hồ sơ tự tìm đồng đội; VĐV tự kết nối và đăng ký.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn secondary" href="https://docs.google.com/spreadsheets/d/1NMa3vXGEbyWNqrv2cvXKp7zqqpLgudzuJbnXjh-xHH4/edit#gid=270107" target="_blank" rel="noopener noreferrer">Nhu cầu ban đầu ↗</a><a class="btn gold" href="https://docs.google.com/spreadsheets/d/1NMa3vXGEbyWNqrv2cvXKp7zqqpLgudzuJbnXjh-xHH4/edit#gid=270108" target="_blank" rel="noopener noreferrer">Yêu cầu chờ duyệt ↗</a></div></div><div class="overview-note">Theo dõi luồng mới tại trang Tìm đồng đội. Một hồ sơ đủ hai VĐV được tính một cặp sau khi BTC duyệt thanh toán và đăng ký. <a href="tim-dong-doi.html" target="_blank" rel="noopener">Mở trang tìm đồng đội ↗</a></div></section><div class="group-filters"><div class="field"><label for="ageFilter">Nhóm tuổi</label><select id="ageFilter"><option value="">Tất cả nhóm tuổi</option><option>U14</option><option>U16</option><option>U19</option></select></div><div class="field"><label for="eventFilter">Nội dung</label><select id="eventFilter"><option value="">Tất cả nội dung</option><option>Đơn nam</option><option>Đơn nữ</option><option>Đôi nam</option><option>Đôi nam nữ</option></select></div><button id="clearGroup" type="button" class="btn secondary">Tất cả nhóm</button></div>
 <div class="card toolbar">
 <div class="field search"><label for="search">Tìm hồ sơ</label><input id="search" type="search" placeholder="Tên, số điện thoại, nội dung, đồng đội..."></div>
 <div class="field"><label for="paymentFilter">Thanh toán</label><select id="paymentFilter"><option value="">Tất cả</option><option>Chờ đối soát</option><option>Đã thanh toán</option><option>Hoàn tiền</option></select></div>
 <div class="field"><label for="statusFilter">Đăng ký</label><select id="statusFilter"><option value="">Tất cả</option><option>Đã tiếp nhận</option><option>Đăng ký thành công</option><option>Cần bổ sung</option><option>Từ chối</option></select></div>
-<div class="field"><label for="pairFilter">Ghép cặp</label><select id="pairFilter"><option value="">Tất cả</option><option value="waiting">Chờ đồng đội</option><option value="paired">Đã ghép cặp</option><option value="review">Cần kiểm tra</option><option value="single">Không thi đấu đôi</option></select></div>
+<div class="field"><label for="pairFilter">Hồ sơ đôi</label><select id="pairFilter"><option value="">Tất cả</option><option value="paired">Đã đăng ký cặp</option><option value="review">Cần kiểm tra</option><option value="single">Không thi đấu đôi</option></select></div>
 <div class="actions"><button id="refresh" type="button" class="btn secondary">Làm mới</button><button id="csv" type="button" class="btn secondary">Xuất CSV</button></div>
 </div>
 <div id="msg" class="msg" role="status" aria-live="polite"></div>
@@ -204,12 +204,8 @@ function updateStats(){
  document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===quickFilter)));
 }
 function pairState(r){
- const v=normalize(r.pairStatus);
- if(v.includes('da ghep cap'))return 'paired';
- if(v.includes('cho dong doi')||v.includes('cho ghep cap')||v.includes('chua ghep cap'))return 'waiting';
- if(v.includes('khong tham gia')||v.includes('khong thi dau doi'))return 'single';
- if(r.partner||r.partnerPhone||r.pairCode||normalize(r.event).includes('doi'))return 'review';
- return 'single';
+ if(!Roster.isDoubleRecord(r))return 'single';
+ return Roster.pairKey(r)?'paired':'review';
 }
 function pendingRank(r){return r.payment==='Chờ đối soát'?0:1}
 function filtered(){
@@ -247,11 +243,11 @@ function makeRecord(r){
  const card=element('article','card record'+(r.payment==='Đã thanh toán'?' is-paid':r.payment==='Chờ đối soát'?' is-waiting':''));
  card.dataset.record=id;
  const info=element('div','record-info'),identity=element('div','identity');
- identity.append(element('h3','',s(r.name)||'Chưa có tên'));if(r.ageGroup)identity.append(element('span','age',s(r.ageGroup)));info.append(identity);
+ identity.append(element('h3','',Roster.displayName(r)||'Chưa có tên'));if(r.ageGroup)identity.append(element('span','age',s(r.ageGroup)));info.append(identity);
  const meta=element('div','meta');meta.append(element('span','',s(r.phone)||'Không có SĐT'));if(r.date)meta.append(element('span','',s(r.date)));info.append(meta,element('div','event',s(r.event)||'Chưa chọn nội dung'));
  if(r.partner){const p=element('div','pair');p.append(element('b','','Đồng đội: '),document.createTextNode(s(r.partner)+(r.partnerPhone?' · '+s(r.partnerPhone):'')));info.append(p)}
  const pairing=pairState(r);
- if(pairing!=='single'){const labels=element('div','pair-labels');labels.append(element('span','pair-badge '+pairing,s(r.pairStatus)||'Cần kiểm tra'));if(r.pairCode)labels.append(element('span','pair-code',s(r.pairCode)));info.append(labels)}
+ if(pairing!=='single'){const labels=element('div','pair-labels');labels.append(element('span','pair-badge '+pairing,pairing==='paired'?'Đã đăng ký cặp':'Cần bổ sung thông tin đồng đội'));if(r.pairCode)labels.append(element('span','pair-code',s(r.pairCode)));info.append(labels)}
  const moneyBox=element('div','record-money');moneyBox.append(element('span','amount-label','Lệ phí'),element('strong','amount',money(r.fee)));
  const proof=safeProof(r.proofUrl);
  if(proof){const a=element('a','btn proof small','Xem ảnh chuyển khoản');a.href=proof;a.target='_blank';a.rel='noopener noreferrer';moneyBox.append(a)}else moneyBox.append(element('span','no-proof','Chưa có ảnh'));
@@ -391,11 +387,12 @@ $('logout').addEventListener('click',()=>{
 });
 function csvCell(v){let value=s(v);if(/^[=+@\-\t\r]/.test(value))value="'"+value;return '"'+value.replace(/"/g,'""')+'"'}
 $('csv').addEventListener('click',()=>{
- const header=['Thời gian','Họ tên','Điện thoại','Năm sinh','Nhóm tuổi','Nội dung','Đồng đội','SĐT đồng đội','Mã cặp','Trạng thái ghép cặp','Lệ phí','Thanh toán','Trạng thái','Ghi chú'];
- const rows=filtered().map(r=>[r.date,r.name,r.phone,((String(r.birthDate||'').match(/^([0-9]{4})(?:$|[-T/])/)||String(r.birthDate||'').match(/(?:^|[/-])([0-9]{4})$/)||[])[1]||r.birthDate||''),r.ageGroup,r.event,r.partner,r.partnerPhone,r.pairCode,r.pairStatus,r.fee,r.payment,r.status,r.note]);
+ const header=['Thời gian','Họ tên','Điện thoại','Năm sinh','Nhóm tuổi','Nội dung','Đồng đội','SĐT đồng đội','Mã cặp','Trạng thái hồ sơ đôi','Lệ phí','Thanh toán','Trạng thái','Ghi chú'];
+ const rows=filtered().map(r=>[r.date,r.name,r.phone,((String(r.birthDate||'').match(/^([0-9]{4})(?:$|[-T/])/)||String(r.birthDate||'').match(/(?:^|[/-])([0-9]{4})$/)||[])[1]||r.birthDate||''),r.ageGroup,r.event,r.partner,r.partnerPhone,r.pairCode,pairState(r)==='paired'?'Đã đăng ký cặp':pairState(r)==='review'?'Cần bổ sung thông tin đồng đội':'Không tham gia nội dung đôi',r.fee,r.payment,r.status,r.note]);
  const csv=[header,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n');
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='danh-sach-dang-ky-LinhDam-Open-II-2027.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 window.addEventListener('beforeunload',e=>{if(pending||dirtyCount()){e.preventDefault();e.returnValue=''}});
 </script>
 </body></html>
+

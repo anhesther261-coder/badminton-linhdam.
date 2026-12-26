@@ -6,34 +6,40 @@
   const categories=[{age:'U14',event:'Đơn nam'},{age:'U16',event:'Đơn nam'},{age:'U16',event:'Đôi nam'},{age:'U16',event:'Đơn nữ'},{age:'U19',event:'Đơn nam'},{age:'U19',event:'Đôi nam'},{age:'U19',event:'Đôi nam nữ'}];
   const clean=v=>String(v??'').normalize('NFC').trim().replace(/\s+/g,' ');
   const norm=v=>clean(v).toLocaleLowerCase('vi');
+  const identity=v=>norm(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
   const valid=r=>!!clean(r.name);
   const approved=r=>valid(r)&&norm(r.payment)==='đã thanh toán'&&norm(r.status)==='đăng ký thành công';
   const events=r=>clean(r.event).split(/[+,;|·/]+/).map(norm).filter(Boolean);
   const matches=(r,c)=>valid(r)&&clean(r.ageGroup).toUpperCase()===c.age&&events(r).includes(norm(c.event));
   const isDouble=c=>c.event.startsWith('Đôi');
-  const paired=r=>norm(r.pairStatus)==='đã ghép cặp';
+  const isDoubleRecord=r=>events(r).some(e=>e.startsWith('đôi'));
+  const pairKey=r=>{
+    const ev=events(r).find(e=>e.startsWith('đôi'));
+    const names=[identity(r.name),identity(r.partner)];
+    if(!ev||!names[0]||!names[1]||names[0]===names[1])return '';
+    return JSON.stringify([clean(r.ageGroup).toUpperCase(),ev,names.sort()]);
+  };
+  const displayName=r=>isDoubleRecord(r)&&clean(r.partner)?[clean(r.name),clean(r.partner)].join(' – '):clean(r.name);
   function groups(rows){
-    const source=rows.filter(valid),codes=new Map();
-    for(const r of source){const code=clean(r.pairCode);if(code){if(!codes.has(code))codes.set(code,[]);codes.get(code).push(r)}}
+    const source=rows.filter(valid);
     return categories.map((c,i)=>{
       const members=source.filter(r=>matches(r,c)), confirmed=members.filter(approved), doubles=isDouble(c);
-      const entries=[],waiting=[];
+      const entries=[],waiting=[],used=new Set();
       if(!doubles){confirmed.forEach(r=>entries.push([clean(r.name)]))}
-      else{
-        const used=new Set();
-        for(const [code,pair] of codes){
-          if(pair.length===2&&pair[0]!==pair[1]&&String(pair[0].recordRow)!==String(pair[1].recordRow)&&pair.every(r=>matches(r,c)&&approved(r)&&paired(r))){
-            entries.push(pair.map(r=>clean(r.name)));pair.forEach(r=>used.add(r));
-          }
-        }
-        confirmed.filter(r=>!used.has(r)).forEach(r=>waiting.push(clean(r.name)));
+      else for(const r of confirmed){
+        const key=pairKey(r);
+        if(!key){waiting.push(clean(r.name));continue;}
+        if(used.has(key))continue;
+        used.add(key);entries.push([clean(r.name),clean(r.partner)]);
       }
-      return {...c,sheetId:270100+i,unit:doubles?'cặp':'VĐV',registrations:members.length,approvedAthletes:confirmed.length,eligible:entries.length,missing:Math.max(0,16-entries.length),qualified:entries.length>=16,entries,waiting};
+      return {...c,sheetId:270100+i,unit:doubles?'cặp':'VĐV',registrations:members.length,approvedAthletes:entries.reduce((sum,a)=>sum+a.length,0),eligible:entries.length,missing:Math.max(0,16-entries.length),qualified:entries.length>=16,entries,waiting};
     });
   }
   function publicRoster(rows){
-    const source=rows.filter(r=>approved(r)&&categories.some(c=>matches(r,c)));
-    return {ok:true,totalAthletes:source.length,groups:groups(rows).map(({age,event,unit,eligible,missing,qualified,entries,waiting})=>({age,event,unit,eligible,missing,qualified,entries,waiting}))};
+    const result=groups(rows);
+    const athletes=new Set();
+    for(const g of result)for(const entry of g.entries)for(const n of entry)athletes.add(JSON.stringify([g.age,identity(n)]));
+    return {ok:true,totalAthletes:athletes.size,groups:result.map(({age,event,unit,eligible,missing,qualified,entries})=>({age,event,unit,eligible,missing,qualified,entries,waiting:[]}))};
   }
-  return {categories,approved,matches,valid,groups,publicRoster};
+  return {categories,approved,matches,valid,groups,publicRoster,isDoubleRecord,pairKey,displayName};
 });

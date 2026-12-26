@@ -88,7 +88,7 @@ function readRecord_(row, map) {
     partner:v('DongDoi'), club:v('DonVi'), note:v('GhiChuBTC'), payment:v('ThanhToan'),
     status:v('TrangThai'), proofUrl:v('AnhMinhChung'), fee:Number(v('LePhi')||0),
     birthDate:v('NgaySinh'), ageGroup:v('NhomTuoi'), partnerPhone:v('SDTDongDoi'),
-    pairCode:v('MaCapDoi'), pairStatus:v('TrangThaiCapDoi')
+    pairCode:v('MaCapDoi'), pairStatus:pairStatusFor_({name:v('HoVaTen'),partner:v('DongDoi'),event:v('NoiDung'),ageGroup:v('NhomTuoi')})
   };
 }
 function writeRecord_(sh, map, rowNumber, record) {
@@ -114,6 +114,14 @@ function publicRecord_(r, rowNumber) {
 function normalizeDuplicateText_(value) {
   return String(value||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/\s+/g,' ');
 }
+
+function doublesEvent_(event) { return String(event||'').split(' + ').map(x=>x.trim()).find(x=>x.startsWith('Đôi'))||''; }
+function pairKey_(r) {
+  const event=doublesEvent_(r.event), a=normalizeDuplicateText_(r.name), b=normalizeDuplicateText_(r.partner);
+  if(!event||!a||!b||a===b)return '';
+  return [String(r.ageGroup||'').trim(),event,[a,b].sort().join('|')].join('::');
+}
+function pairStatusFor_(r) { return !doublesEvent_(r.event)?'Không tham gia nội dung đôi':pairKey_(r)?'Đã đăng ký cặp':'Cần bổ sung thông tin đồng đội'; }
 
 function register_(p) {
   const lock = LockService.getScriptLock();
@@ -164,34 +172,17 @@ function register_(p) {
     else { folder = DriveApp.createFolder('Minh chung thanh toan - Linh Dam Open 2027'); props.setProperty('PROOF_FOLDER_ID',folder.getId()); }
 
     const existingRows = sh.getDataRange().getValues();
+    if(doubles.length){
+      const key=pairKey_({name,partner,event,ageGroup});
+      if(!key)throw new Error('Hai VĐV trong cặp phải có họ tên riêng.');
+      if(existingRows.slice(1).map(row=>readRecord_(row,map)).some(old=>pairKey_(old)===key&&!['Từ chối','Đã hủy'].includes(String(old.status))&&String(old.payment)!=='Hoàn tiền'))throw new Error('Cặp VĐV đã có hồ sơ cho nội dung và nhóm tuổi này. Không cần đăng ký hoặc thanh toán thêm; vui lòng liên hệ BTC nếu cần bổ sung nội dung đơn.');
+    }
     const rowNumber = sh.getLastRow()+1;
     const ext = m[1]==='image/png'?'png':(m[1]==='image/webp'?'webp':'jpg');
     proofFile = folder.createFile(Utilities.newBlob(bytes,m[1],'VDV-'+rowNumber+'-'+Date.now()+'.'+ext));
     const fee = events.reduce((sum,item)=>sum+(item.startsWith('Đôi')?400000:200000),0);
-    let pairCode = '', pairStatus = doubles.length?'Chờ đồng đội đăng ký':'Không tham gia nội dung đôi';
-    if (doubles.length) {
-      const wantedEvent = doubles[0];
-      for (let i=1;i<existingRows.length;i++) {
-        const old = readRecord_(existingRows[i],map);
-        const oldEvents = String(old.event||'').split(' + ').map(x=>x.trim());
-        const reciprocal = normalizePhone_(old.phone)===partnerPhone &&
-          normalizePhone_(old.partnerPhone)===phone &&
-          normalizeDuplicateText_(old.name)===normalizeDuplicateText_(partner) &&
-          normalizeDuplicateText_(old.partner)===normalizeDuplicateText_(name) &&
-          oldEvents.includes(wantedEvent) && old.ageGroup===ageGroup;
-        if (reciprocal && old.pairCode) {
-          pairCode=old.pairCode; pairStatus='Đã ghép cặp';
-          sh.getRange(i+1,col_(map,'TrangThaiCapDoi')).setValue(pairStatus);
-          break;
-        }
-        if (reciprocal) {
-          pairCode=nextPairCode_(); pairStatus='Đã ghép cặp';
-          sh.getRange(i+1,col_(map,'MaCapDoi')).setValue(pairCode);
-          sh.getRange(i+1,col_(map,'TrangThaiCapDoi')).setValue(pairStatus);
-          break;
-        }
-      }
-    }
+    const pairCode=doubles.length?nextPairCode_():'';
+    const pairStatus=doubles.length?'Đã đăng ký cặp':'Không tham gia nội dung đôi';
     const record = {
       ThoiGian:new Date(), HoVaTen:name, SoDienThoai:phone, NoiDung:event,
       DongDoi:partner, DonVi:p.Don_vi_cau_lac_bo||'', GhiChu:registrationNote,
@@ -402,3 +393,4 @@ function partnerBoard_() {
   }
   return {ok:true,groups:Object.entries(counts).map(([key,count])=>{const [ageGroup,event]=key.split('|');return {ageGroup,event,count};})};
 }
+
