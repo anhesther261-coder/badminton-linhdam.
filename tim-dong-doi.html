@@ -4,7 +4,7 @@
     <meta property="og:url" content="https://badminton-linhdam.vercel.app/tim-dong-doi.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Trung Tâm Cầu Lông Linh Đàm">
-    <meta property="og:title" content="Tìm đồng đội | LINHDAM OPEN II 2027"><link rel="icon" href="logo.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="ld-navigation.css"><link rel="stylesheet" href="tim-dong-doi.css"><script src="ld-navigation.js" defer></script><script src="tim-dong-doi.js" defer></script><style>
+    <meta property="og:title" content="Tìm đồng đội | LINHDAM OPEN II 2027"><link rel="icon" href="logo.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="ld-navigation.css"><link rel="stylesheet" href="tim-dong-doi.css"><script src="ld-navigation.js" defer></script><script src="tim-dong-doi.js?v=20261226-match-status" defer></script><style>
 /* One continuous page, with the nebula confined to the hero rather than side panels. */
 body{background:#f3f6f3}
 body>.wrap{--gutter:clamp(18px,3.8vw,56px);width:100%;max-width:none;margin:0 auto;padding:0 var(--gutter) 42px}
@@ -99,7 +99,7 @@ input:not([type=checkbox]):not([type=radio]),select{font-size:16px;min-height:46
 <div class="main-tabs" role="tablist" aria-label="Tìm đồng đội"><button class="tab active" id="tabBrowse" role="tab" aria-selected="true" type="button">Tìm đồng đội</button><button class="tab" id="tabMine" role="tab" aria-selected="false" type="button">Hồ sơ &amp; lời mời của tôi <span class="unread" id="unread" hidden>0</span></button></div>
 <div id="globalMessage" role="status" class="message" hidden></div>
 <section id="browse" class="section" role="tabpanel" aria-labelledby="tabBrowse">
-<div class="section-heading"><div><h2>VĐV đang tìm đồng đội</h2><p>Lọc theo nhu cầu thi đấu. Hồ sơ chỉ hiển thị khi VĐV chủ động tham gia.</p></div><button type="button" id="refreshList" class="btn outline small">Làm mới</button></div>
+<div class="section-heading"><div><h2>Hồ sơ tìm đồng đội</h2><p>Lọc theo nhu cầu thi đấu. Hồ sơ chỉ hiển thị khi VĐV chủ động tham gia.</p></div><button type="button" id="refreshList" class="btn outline small">Làm mới</button></div>
 <div class="unregistered-cta"><div><strong>Chưa đăng ký đánh đơn hoặc chưa đăng ký giải?</strong><p>Tạo hồ sơ tìm đồng đội miễn phí, không cần mã đăng ký. Khi đã tìm được đồng đội, hai bạn mới đăng ký thi đấu đôi.</p></div><button type="button" id="createUnregistered" class="btn gold">Tạo hồ sơ khi chưa đăng ký</button></div>
 <div class="filters">
 <label>Nhóm tuổi<select id="filterAge"><option value="">Tất cả</option><option>U14</option><option>U16</option><option>U19</option></select></label>
@@ -129,10 +129,10 @@ input:not([type=checkbox]):not([type=radio]),select{font-size:16px;min-height:46
 <button type="submit" class="btn gold block" id="saveProfile">Đăng hồ sơ tìm đồng đội</button><p class="message" id="formMessage" role="status" hidden></p></form></div>
 <div id="signedIn" hidden>
 <div class="panel" id="ownPanel"></div>
-<div class="section-heading invites-title"><div><h2>Lời mời của tôi</h2><p>Chấp nhận để hai bên thấy số Zalo theo sự đồng ý. Sau khi thống nhất, cả hai tự đăng ký thi đấu.</p></div><button type="button" id="refreshMine" class="btn outline small">Làm mới</button></div><div id="invites" class="invites"></div>
+<div class="section-heading invites-title"><div><h2>Lời mời của tôi</h2><p>Chấp nhận để hai bên thấy số Zalo theo sự đồng ý. Sau khi thống nhất, nhấn Báo đã ghép cặp thành công. Mỗi cặp chỉ cần một hồ sơ đăng ký thi đấu đôi.</p></div><button type="button" id="refreshMine" class="btn outline small">Làm mới</button></div><div id="invites" class="invites"></div>
 </div>
 </section>
-<section class="steps"><div><b>1. Tạo hồ sơ</b><span>Chọn trình độ, sở trường và nội dung muốn ghép.</span></div><div><b>2. Kết nối</b><span>Gửi lời mời, liên hệ Zalo khi được đồng ý.</span></div><div><b>3. Đăng ký giải</b><span>Hai VĐV tự đăng ký nội dung đôi và hoàn tất lệ phí.</span></div></section>
+<section class="steps"><div><b>1. Tạo hồ sơ</b><span>Chọn trình độ, sở trường và nội dung muốn ghép.</span></div><div><b>2. Kết nối</b><span>Gửi lời mời, liên hệ Zalo khi được đồng ý.</span></div><div><b>3. Đăng ký giải</b><span>Một hồ sơ đăng ký cho cả cặp và hoàn tất lệ phí.</span></div></section>
 </main>
 <dialog id="inviteDialog"><div class="dialog-head"><h2 id="inviteTitle">Gửi lời mời</h2><button type="button" class="icon-btn" id="closeInvite" aria-label="Đóng">×</button></div><div id="inviteBody"></div><p id="inviteMessage" class="message" role="status" hidden></p></dialog>
 <footer>© 2027 Trung tâm Cầu lông Linh Đàm · <a href="https://zalo.me/0948256541" target="_blank" rel="noopener">Cẩm Nhung – BTC</a> · <a href="https://www.facebook.com/profile.php?id=61577241694877" target="_blank" rel="noopener">Fanpage Trung tâm</a></footer>
