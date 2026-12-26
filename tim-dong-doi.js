@@ -60,11 +60,13 @@ $('avatarFile').addEventListener('change',async()=>{
 function heading(p){const top=node('div','profile-top'),text=node('div');text.append(node('h3','',p.alias),node('p','',p.age+' · '+p.gender));top.append(avatar(p.alias,p.avatar),text);return top;}
 function filtered(){const age=$('filterAge').value,e=$('filterEvent').value,l=$('filterLevel').value,t=$('filterName').value.trim().toLocaleLowerCase('vi-VN');return profiles.filter(p=>(!age||p.age===age)&&(!e||p.events.includes(e))&&(!l||p.level===l)&&(!t||p.alias.toLocaleLowerCase('vi-VN').includes(t)));}
 function renderProfiles(){
- const items=filtered(),host=$('profiles');host.replaceChildren();$('listCount').textContent=items.length+' hồ sơ phù hợp · '+profiles.length+' VĐV đang tìm đồng đội';
+ const items=filtered(),host=$('profiles');host.replaceChildren();$('listCount').textContent=items.length+' hồ sơ phù hợp · '+profiles.filter(p=>!p.matched).length+' VĐV đang tìm đồng đội';
  if(!items.length){const empty=node('div','empty'),box=node('div');box.append(node('h3','',profiles.length?'Chưa có hồ sơ phù hợp':'Chưa có VĐV đăng hồ sơ'),node('p','',profiles.length?'Thử thay đổi bộ lọc hoặc tạo hồ sơ để người khác tìm thấy bạn.':'Hãy là người đầu tiên tạo hồ sơ và mời bạn bè cùng tìm đồng đội.'));box.append(button(my?'Hồ sơ của tôi':'Tạo hồ sơ tìm đồng đội','btn gold',()=>my?showTab('mine'):openEdit()));empty.append(box);host.append(empty);return;}
  items.forEach(p=>{
   const card=node('article','profile-card');card.append(heading(p),node('div','profile-level','Trình độ: '+p.level),dataGroup('MUỐN GHÉP',tags(p.events)),...(p.strengths?.length?[dataGroup('SỞ TRƯỜNG',tags(p.strengths,true))]:[]),dataGroup('MONG MUỐN ĐỒNG ĐỘI',node('p','goal-text',p.goal)));
+  if(p.matched&&my&&my.profile.id===p.id)card.append(node('span','state ok','✓ Đã tìm được đồng đội'));
   if(my&&my.profile.id===p.id){const b=button('Hồ sơ của bạn','btn outline',()=>showTab('mine'));card.append(b);}
+  else if(p.matched)card.append(node('span','state ok','✓ Đã tìm được đồng đội'));
   else card.append(button('Gửi lời mời','btn gold',()=>openInvite(p)));
   host.append(card);
  });
@@ -99,17 +101,17 @@ function statusText(s){return {pending:'Chờ phản hồi',accepted:'Đã kết
 function stateBadge(s){return node('span','state '+(s==='accepted'?'ok':['declined','cancelled'].includes(s)?'closed':''),statusText(s));}
 async function respond(i,response,buttonElement){
  buttonElement.disabled=true;
- try{const data=await api('matchRespond',{token,invite:i.id,response});setSession(data.session);showMessage(response==='accept'?'Đã đồng ý kết nối. Bạn có thể mở Zalo.':'Đã cập nhật lời mời.');}
+ try{const data=await api('matchRespond',{token,invite:i.id,response});setSession(data.session);if(response==='matched'||response==='reopen')await refreshList();showMessage(response==='matched'?'Đã tìm được đồng đội. Xin chân thành cảm ơn bạn!':response==='reopen'?'Đã mở lại trạng thái tìm đồng đội.':response==='accept'?'Đã đồng ý kết nối. Bạn có thể mở Zalo.':'Đã cập nhật lời mời.');}
  catch(e){showMessage(e.message,true);buttonElement.disabled=false;}
 }
 function renderMine(){
  $('signedOut').hidden=!!my||editing;$('signedIn').hidden=!my||editing;$('editBox').hidden=!editing;
  if(!my){$('unread').hidden=true;$('heroCreate').textContent='Tạo hồ sơ đánh đôi';return;}
  const p=my.profile,host=$('ownPanel');host.replaceChildren();
- const head=node('div','own-head'),info=node('div');info.append(node('h2','',p.alias),node('p','muted',p.age+' · '+p.level+' · '+(p.active?'Đang tìm đồng đội':'Đã ẩn hồ sơ')));head.append(avatar(p.alias,p.avatar),info);
+ const head=node('div','own-head'),info=node('div');info.append(node('h2','',p.alias),node('p','muted',p.age+' · '+p.level+' · '+(p.active?(p.matched?'Đã tìm được đồng đội':'Đang tìm đồng đội'):'Đã ẩn hồ sơ')));head.append(avatar(p.alias,p.avatar),info);
  host.append(head,dataGroup('NỘI DUNG MUỐN GHÉP',tags(p.events)),...(p.strengths?.length?[dataGroup('SỞ TRƯỜNG',tags(p.strengths,true))]:[]),dataGroup('MONG MUỐN ĐỒNG ĐỘI',node('p','goal-text',p.goal)),node('p','muted',p.shareMode==='instant'?'Mở số Zalo ngay khi bạn nhận lời mời phù hợp.':'Mở số Zalo sau khi bạn chấp nhận lời mời.'));
  const actions=node('div','own-actions');actions.append(button(p.active?'Sửa hồ sơ':'Mở lại hồ sơ','btn outline',openEdit),link('Đăng ký thi đấu','btn gold','dang-ky.html'));
- if(p.active)actions.append(button('Đã tìm được / Ẩn hồ sơ','btn outline',async()=>{if(!confirm('Ẩn hồ sơ khỏi danh sách tìm đồng đội? Bạn có thể mở lại sau.'))return;try{const data=await api('matchHide',{token});setSession(data.session);await refreshList();showMessage('Đã ẩn hồ sơ khỏi danh sách tìm đồng đội.');}catch(e){showMessage(e.message,true);}}));
+ if(p.active)actions.append(button('Ẩn hồ sơ','btn outline',async()=>{if(!confirm('Ẩn hồ sơ khỏi danh sách tìm đồng đội? Bạn có thể mở lại sau.'))return;try{const data=await api('matchHide',{token});setSession(data.session);await refreshList();showMessage('Đã ẩn hồ sơ khỏi danh sách tìm đồng đội.');}catch(e){showMessage(e.message,true);}}));
  actions.append(button('Tạo hồ sơ mới','btn solid',openNewProfile),button('Đăng xuất','btn outline',()=>{saveToken('');my=null;editing=false;newProfileMode=false;pendingToken='';renderMine();renderProfiles();showMessage('Đã đăng xuất. Bạn có thể mở lại hồ sơ bằng số Zalo và PIN.');}));host.append(actions);
  const details=node('div','key-box');details.append(node('strong','','Mã hồ sơ: '+p.phone),node('p','muted',p.hasPin?'Dùng số Zalo và PIN riêng để mở hồ sơ trên thiết bị khác.':'Hồ sơ cũ chưa có PIN. Hãy cập nhật hồ sơ để tạo PIN 6 số.'));if(!p.hasPin)details.append(button('Tạo PIN','btn solid small',openEdit));host.append(details);
  const list=$('invites');list.replaceChildren();
@@ -117,20 +119,23 @@ function renderMine(){
  $('unread').hidden=!incoming;$('unread').textContent=incoming;
  if(!my.invites.length){const empty=node('div','empty'),box=node('div');box.append(node('h3','','Chưa có lời mời'),node('p','','Tìm hồ sơ phù hợp và gửi lời mời kết nối.'));box.append(button('Xem danh sách','btn gold',()=>showTab('browse')));empty.append(box);list.append(empty);return;}
  my.invites.forEach(i=>{
-  const card=node('article','invite-card');const head=node('div','invite-head');head.append(node('h3','',i.other?.alias||'Hồ sơ không còn hoạt động'),stateBadge(i.state));card.append(head,node('p','',(i.direction==='incoming'?'Lời mời đến':'Lời mời đã gửi')+' · '+i.event+' · '+(i.other?.age||p.age)));
+  const card=node('article','invite-card');const head=node('div','invite-head');head.append(node('h3','',i.other?.alias||'Hồ sơ không còn hoạt động'),(i.matchedByMe?node('span','state ok','✓ Đã ghép cặp thành công'):i.matchedByOther?node('span','state ok','Đồng đội đã xác nhận'):stateBadge(i.state)));card.append(head,node('p','',(i.direction==='incoming'?'Lời mời đến':'Lời mời đã gửi')+' · '+i.event+' · '+(i.other?.age||p.age)));
   if(i.phone)card.append(renderContact(i.phone),link('Quay lại đăng ký đôi','btn gold','dang-ky.html'));
   else if(i.state==='pending')card.append(node('p','','Số Zalo sẽ hiển thị sau khi người nhận chấp nhận.'));
   else if(i.state==='accepted')card.append(node('p','','Hồ sơ hiện đã ẩn hoặc không còn phù hợp.'));
   const actions=node('div','invite-actions');
-  if(i.direction==='incoming'&&i.state==='pending'){let accept,decline;accept=button('Chấp nhận','btn solid small',()=>respond(i,'accept',accept));decline=button('Từ chối','btn outline small',()=>respond(i,'decline',decline));actions.append(accept,decline);}
-  if(['pending','accepted'].includes(i.state)){let cancel;cancel=button(i.state==='accepted'?'Ngừng kết nối':'Hủy lời mời','btn outline small',()=>respond(i,'cancel',cancel));actions.append(cancel);}
+  if(i.matchedByMe){card.append(node('p','contact-result','Đã tìm được đồng đội. Xin chân thành cảm ơn!'));actions.append(button('Tìm đồng đội lại','btn outline small',async e=>{if(confirm('Mở lại trạng thái tìm đồng đội?'))await respond(i,'reopen',e.currentTarget);}));}
+  else if(i.state==='accepted'&&i.phone&&!p.matched&&(!i.other?.matched||i.matchedByOther)){actions.append(button('✓ Báo đã ghép cặp thành công','btn solid',async e=>{if(confirm('Xác nhận bạn và đồng đội đã thống nhất ghép cặp? Hồ sơ của bạn vẫn hiển thị với trạng thái đã tìm được đồng đội.'))await respond(i,'matched',e.currentTarget);}));}
+  if(i.direction==='incoming'&&i.state==='pending'&&!p.matched&&!i.other?.matched){let accept,decline;accept=button('Chấp nhận','btn solid small',()=>respond(i,'accept',accept));decline=button('Từ chối','btn outline small',()=>respond(i,'decline',decline));actions.append(accept,decline);}
+  if(['pending','accepted'].includes(i.state)&&!i.matchedByMe&&!i.matchedByOther){let cancel;cancel=button(i.state==='accepted'?'Ngừng kết nối':'Hủy lời mời','btn outline small',()=>respond(i,'cancel',cancel));actions.append(cancel);}
   card.append(actions);list.append(card);
  });
 }
-function commonEvents(p){const own=my?.profile;if(!own||own.age!==p.age||!own.active)return [];return own.events.filter(e=>p.events.includes(e)&&(e!=='Đôi nam nữ'||own.gender!==p.gender));}
+function commonEvents(p){const own=my?.profile;if(!own||own.age!==p.age||!own.active||own.matched||p.matched)return [];return own.events.filter(e=>p.events.includes(e)&&(e!=='Đôi nam nữ'||own.gender!==p.gender));}
 function openInvite(p){
  const dialog=$('inviteDialog'),body=$('inviteBody');target=p;$('inviteTitle').textContent='Gửi lời mời cho '+p.alias;body.replaceChildren();message($('inviteMessage'),'');
  if(!my){body.append(node('p','','Tạo hồ sơ tìm đồng đội của bạn trước khi gửi lời mời.'));body.append(button('Tạo hồ sơ','btn gold block',()=>{dialog.close();openEdit();}));}
+ else if(my.profile.matched){body.append(node('p','','Bạn đã tìm được đồng đội. Bạn có thể mở lại trạng thái tìm đồng đội trong mục Lời mời của tôi.'),button('Xem lời mời của tôi','btn gold block',()=>{dialog.close();showTab('mine');}));}
  else if(!my.profile.active){body.append(node('p','','Hồ sơ của bạn đang ẩn. Hãy mở lại hồ sơ trước khi gửi lời mời.'),button('Mở lại hồ sơ','btn gold block',()=>{dialog.close();openEdit();}));}
  else{
   const options=commonEvents(p);
