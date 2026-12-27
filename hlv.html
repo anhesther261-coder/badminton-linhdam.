@@ -973,12 +973,14 @@ async function syncAttendanceToGoogleSheets(quiet=false){
 function lastDayOfMonth(month){const [y,m]=month.split('-').map(Number);return localDate(new Date(y,m,0))}
 function msg(el,text,type='notice'){el.textContent=text;el.className='notice '+type;el.classList.remove('hidden')}
 function localDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function currentMonthVN(date=new Date()){const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit'}).formatToParts(date);return parts.find(p=>p.type==='year').value+'-'+parts.find(p=>p.type==='month').value}
+function adminMonthValue(){const input=$('adminMonth');return input.value||(input.value=currentMonthVN())}
 function monthValue(){return $('monthPick').value||localDate(new Date()).slice(0,7)}
 function datesFor(c,month){if(c.id===MONTHLY_8_CLASS_ID)return monthlyEightSessions(c,month).map(x=>x.date);const [y,m]=month.split('-').map(Number);const first=new Date(y,m-1,1),last=new Date(y,m,0),out=[];for(let d=new Date(first);d<=last;d.setDate(d.getDate()+1)){if(c.weekdays.includes(d.getDay())&&localDate(d)>=c.starts_on&&(!c.ends_on||localDate(d)<=c.ends_on))out.push(localDate(d))}return out}
 function fmtDate(s){return new Date(s+'T00:00:00').toLocaleDateString('vi-VN',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}
 function fmtTime(t){return t?String(t).slice(0,5):'—'}function classTime(c){return c.notes&&c.notes.startsWith('HISTORICAL_IMPORT')?'Lịch sử · không lưu giờ':fmtTime(c.start_time)+'–'+fmtTime(c.end_time)}
 function venueForDate(c,date){if(c?.notes?.includes('MỘT LỚP XUYÊN SUỐT'))return date<'2026-09-01'?'Sân 918 Kim Giang':'Sân Đại Thanh';return c?.venue||'Chưa rõ sân'}
-function venueForMonth(c,month){return venueForDate(c,(month||'2026-11')+'-01')}
+function venueForMonth(c,month){return venueForDate(c,(month||currentMonthVN())+'-01')}
 function classTitleForMonth(c,month){if(c?.notes?.includes('MỘT LỚP XUYÊN SUỐT'))return 'Lớp cầu lông thứ 7/CN – '+venueForMonth(c,month);return c?.title||''}
 
 function initProfileSettings(){
@@ -1599,7 +1601,7 @@ function monthDatesForClass(cls,month){
  return days
 }
 function shortDay(iso){const d=new Date(iso+'T12:00:00');return ['CN','T2','T3','T4','T5','T6','T7'][d.getDay()]}
-function classGroupName(c,month){if(c.status==='planned')return 'Các cơ sở dự kiến triển khai';if(c.notes?.includes('MỘT LỚP XUYÊN SUỐT'))return (month||'2026-11')<'2026-09'?'Cơ sở cũ · Sân 918 Kim Giang':'Cơ sở hiện tại · Sân Đại Thanh';const venue=(c.venue||'').toLowerCase();if(venue.includes('918'))return 'Cơ sở cũ · Sân 918 Kim Giang';if(venue.includes('đại thanh'))return 'Cơ sở hiện tại · Sân cầu lông Đại Thanh';return c.active?'Cơ sở đang hoạt động · '+(c.venue||'Chưa rõ sân'):'Cơ sở cũ · '+(c.venue||'Chưa rõ sân')}
+function classGroupName(c,month){if(c.status==='planned')return 'Các cơ sở dự kiến triển khai';if(c.notes?.includes('MỘT LỚP XUYÊN SUỐT'))return (month||currentMonthVN())<'2026-09'?'Cơ sở cũ · Sân 918 Kim Giang':'Cơ sở hiện tại · Sân Đại Thanh';const venue=(c.venue||'').toLowerCase();if(venue.includes('918'))return 'Cơ sở cũ · Sân 918 Kim Giang';if(venue.includes('đại thanh'))return 'Cơ sở hiện tại · Sân cầu lông Đại Thanh';return c.active?'Cơ sở đang hoạt động · '+(c.venue||'Chưa rõ sân'):'Cơ sở cũ · '+(c.venue||'Chưa rõ sân')}
 function sortClassesForAdmin(list,month){return [...list].sort((a,b)=>{const rank=c=>{const g=classGroupName(c,month);return g.includes('Cơ sở cũ')?0:g.includes('Cơ sở hiện tại')?1:2};return rank(a)-rank(b)||(a.title||'').localeCompare(b.title||'')||(a.start_time||'').localeCompare(b.start_time||'')})}
 function groupedClassOptions(list,includeStatus=true,month){const groups=new Map();sortClassesForAdmin(list,month).forEach(c=>{const key=classGroupName(c,month);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(c)});return [...groups].map(([name,items])=>'<optgroup label="'+name+'">'+items.map(c=>'<option value="'+c.id+'">'+classTitleForMonth(c,month)+' · '+venueForMonth(c,month)+' · '+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+(includeStatus?' · '+(c.status==='planned'?'Dự kiến':(!c.active?'Lịch sử':'Đang hoạt động')):'')+'</option>').join('')+'</optgroup>').join('')}
 function renderClassDirectory(){
@@ -1611,7 +1613,7 @@ function renderClassDirectory(){
  host.querySelectorAll('[data-open-class-roster]').forEach(btn=>btn.onclick=async()=>{const select=$('adminGroupClassSelect');select.value=btn.dataset.openClassRoster;await loadAdminGroupRoster();$('adminGroupRoster').scrollIntoView({behavior:'smooth',block:'start'})});
 }
 function renderAdminAttendance(){
- const host=$('adminAttendance'),month=$('adminMonth').value||'2026-11',filter=$('adminClassFilter').value||'all';
+ const host=$('adminAttendance'),month=adminMonthValue(),filter=$('adminClassFilter').value||'all';
  const selected=sortClassesForAdmin(adminClasses.filter(c=>(filter==='all'||c.id===filter)&&monthDatesForClass(c,month).length>0),month);
  if(!selected.length){host.innerHTML='<p class="muted small">Không có lớp trong danh mục.</p>';return}
  host.innerHTML=selected.map(cls=>{
@@ -1629,7 +1631,7 @@ function getPayrollRows(){
  return adminCoaches.map(coach=>{const sessions=adminRows.filter(a=>a.coach_id===coach.id);const rate=COACH_PAY_RATES[coach.full_name]||0;return {coach,rate,count:sessions.length,total:sessions.length*rate,sessions}})
 }
 function renderPayroll(){
- const rows=getPayrollRows(),filter=$('payrollCoachFilter').value||'all',visible=rows.filter(r=>filter==='all'||r.coach.id===filter),month=$('adminMonth').value||'2026-11';
+ const rows=getPayrollRows(),filter=$('payrollCoachFilter').value||'all',visible=rows.filter(r=>filter==='all'||r.coach.id===filter),month=adminMonthValue();
  $('payrollMonthLabel').textContent='Tháng '+month.slice(5,7)+'/'+month.slice(0,4);
  $('payrollSummary').innerHTML='<div class="stat"><span class="muted small">Tổng số buổi</span><b>'+visible.reduce((s,r)=>s+r.count,0)+'</b></div><div class="stat"><span class="muted small">Tổng tiền công</span><b>'+moneyVnd(visible.reduce((s,r)=>s+r.total,0))+'</b></div><div class="stat"><span class="muted small">Số HLV</span><b>'+visible.length+'</b></div>';
  $('payrollTable').innerHTML='<table><thead><tr><th>STT</th><th>Họ tên HLV</th><th>Chức vụ</th><th>Buổi</th><th>Mức công/buổi</th><th>Thành tiền</th></tr></thead><tbody>'+visible.map((r,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+r.coach.full_name+'</strong></td><td>'+(COACH_TITLES[r.coach.full_name]||'HLV')+'</td><td>'+r.count+'</td><td>'+moneyVnd(r.rate)+'</td><td><strong>'+moneyVnd(r.total)+'</strong></td></tr>').join('')+'</tbody></table>';
@@ -1707,7 +1709,7 @@ function initAdminAvatar(){
 }
 async function loadAdmin(){
  organizeAdminWorkspace();initAdminAvatar();
- const month=$('adminMonth').value||'2026-11';
+ const month=adminMonthValue();
  const [{data:coaches,error:coachErr},{data:classes,error:classErr},{data:attendance,error:attErr},{data:privateVenues,error:privateVenueErr}]=await Promise.all([
   sb.from('profiles').select('*').eq('role','coach').eq('active',true).order('full_name'),
   sb.from('classes').select('*').order('venue'),
@@ -1837,7 +1839,7 @@ function renderAnnualSummary(){
 }
 $('annualYear').onchange=renderAnnualSummary;
 $('refreshPrivateRoster').onclick=loadPrivateRoster;
-$('refreshAdmin').onclick=loadAdmin;syncTeachingType();$('adminMonth').value='2026-11';$('adminMonth').onchange=loadAdmin;$('adminClassFilter').onchange=renderAdminAttendance;$('payrollCoachFilter').onchange=renderPayroll;
+$('refreshAdmin').onclick=loadAdmin;syncTeachingType();$('adminMonth').value=currentMonthVN();$('adminMonth').onchange=loadAdmin;$('adminClassFilter').onchange=renderAdminAttendance;$('payrollCoachFilter').onchange=renderPayroll;
 function populateVenuePicker(selectId,inputId,names){const select=$(selectId),input=$(inputId);if(!select||!input)return;const current=input.value;select.innerHTML='<option value="">Chọn sân đã có</option>'+names.map(n=>'<option value="'+n.replaceAll('&','&amp;').replaceAll('"','&quot;')+'">'+n+'</option>').join('')+'<option value="__custom__">＋ Nhập sân mới…</option>';select.onchange=()=>{const custom=select.value==='__custom__';input.classList.toggle('hidden',!custom);input.required=custom;if(custom){input.value='';input.focus()}else{input.value=select.value}};if(current&&names.includes(current)){select.value=current;input.value=current;input.classList.add('hidden');input.required=false}else{select.value='';input.value='';input.classList.add('hidden');input.required=false}}
 function syncTeachingType(){const one=$('classType').value==='private_1_1';$('groupClassFields').classList.toggle('hidden',one);$('privateLessonFields').classList.toggle('hidden',!one);['classTitle','weekdays','classStatus','startsOn','startTime','endTime'].forEach(id=>$(id).required=!one);['privateStudentName','privateCoach','privateTarget','privateSchedule','privateStatus'].forEach(id=>$(id).required=one);$('venueChoice').required=!one;$('privateVenueChoice').required=one}
 $('classType').onchange=syncTeachingType;
