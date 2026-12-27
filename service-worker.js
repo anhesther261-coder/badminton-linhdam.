@@ -1,4 +1,4 @@
-const CACHE_NAME = 'linhdam-hlv-shell-v7';
+const CACHE_NAME = 'linhdam-hlv-shell-v8';
 const SHELL = ['/hlv.html', '/logo.png', '/giai1.jpg'];
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -18,7 +18,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
-  if (request.mode === 'navigate') {
+  if (request.mode === 'navigate' && new URL(request.url).pathname === '/hlv.html') {
     event.respondWith(fetch(request).catch(() => caches.match('/hlv.html')));
   }
 });
