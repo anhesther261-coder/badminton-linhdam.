@@ -252,7 +252,16 @@ header>a:last-child{border-radius:10px;background:#f7faf7;border-color:#e1e9e2;f
 #adminView .admin-class-item button{border-radius:9px}
 #adminView input,#adminView select,#coachView input,#coachView select{border-radius:10px}
 #adminView button,#coachView button{border-radius:10px}
-#adminView .admin-filter-row{gap:14px}
+#adminView .admin-filter-row{gap:14px;flex-wrap:wrap}
+#adminView .attendance-filters label{flex:1 1 240px;max-width:340px}
+#payrollTable .payroll-status{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;font-weight:700;font-size:12px;white-space:nowrap;background:#f0f1f1;color:#53635a}
+#payrollTable .payroll-status.paid{background:#e5f5ea;color:#17623b}
+#payrollTable .payroll-status.review{background:#fff2db;color:#8e540b}
+#payrollTable .payroll-status.unpaid{background:#fff0e4;color:#98531d}
+#payrollTable .payroll-action{min-width:150px;white-space:nowrap;font-size:12px;padding:8px 11px;margin:3px 0}
+#payrollTable .payroll-detail{display:block;white-space:normal;min-width:130px;margin:5px 0;color:var(--muted);font-size:12px}
+#payrollPaymentSummary{margin:10px 0}
+@media(max-width:650px){#adminView .attendance-filters label{flex:1 1 100%;max-width:none}}
 #adminView table th{background:#f5f8f5;color:#718076}
 #adminView .admin-work-panel{overflow:hidden}
 @media(max-width:850px){
@@ -934,7 +943,8 @@ body:has(#app:not(.hidden))>.portal-hero{display:none}
 <div class="panel admin-work-panel"><div class="topline"><div><h2>Mở lớp để xem bảng điểm danh – toàn trung tâm</h2><p class="muted small">Chọn lớp ở đây, bảng điểm danh theo tháng (8 buổi/tháng) của lớp sẽ hiển thị ngay bên dưới. Admin xem được mã điểm danh và HLV thực hiện từng buổi.</p></div><div class="row" style="align-items:end;gap:10px;flex-wrap:wrap"><label style="min-width:220px;margin:0">Chọn lớp<select id="adminGroupClassSelect"></select></label><a class="secondary" href="https://docs.google.com/spreadsheets/d/1kdf945flJQmhTFhAgVsJuOPetlreOjxU2WqPr7tPUhw/edit" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:700;white-space:nowrap">Mở Google Sheets dự phòng ↗</a></div></div><div id="adminGroupRoster"><p class="muted small">Đang tải danh sách...</p></div></div>
 <div class="panel admin-work-panel">
 <div class="topline"><div><h2>Bảng chấm công theo tháng</h2><p class="muted small">Theo dõi từng HLV theo ngày học cố định của từng lớp. Chỉ buổi đã được xác nhận mới tính công.</p></div><label style="min-width:170px;margin:0">Tháng xem<input id="adminMonth" type="month" style="margin-top:6px"></label></div>
-<div class="admin-filter-row"><label>Lọc lớp<select id="adminClassFilter"><option value="all">Tất cả lớp</option></select></label></div>
+<div class="admin-filter-row attendance-filters"><label>Lọc HLV<select id="attendanceCoachFilter"><option value="all">Tất cả HLV</option></select></label><label>Lọc lớp<select id="adminClassFilter"><option value="all">Tất cả lớp</option></select></label></div>
+<div id="adminAttendanceSummary" class="muted small" aria-live="polite"></div>
 <div id="adminAttendance" class="scroll"></div>
 <button id="exportCsv" class="secondary" style="margin-top:12px">Xuất bảng chấm công CSV</button>
 </div>
@@ -942,8 +952,11 @@ body:has(#app:not(.hidden))>.portal-hero{display:none}
 <div class="topline"><div><h2>Bảng lương HLV</h2><p class="muted small">Tự tính theo số buổi đã xác nhận × mức công/buổi.</p></div><span class="tag" id="payrollMonthLabel">—</span></div>
 <div id="payrollSummary" class="stats"></div>
 <div class="admin-filter-row"><label>Lọc HLV<select id="payrollCoachFilter"><option value="all">Tất cả HLV</option></select></label></div>
+<p id="payrollPaymentSummary" class="muted small" aria-live="polite"></p>
+<div id="payrollPaymentMessage" class="notice hidden" aria-live="polite"></div>
 <div id="payrollTable" class="scroll"></div>
 <button id="exportPayroll" class="secondary" style="margin-top:12px">Xuất bảng lương CSV</button>
+<p class="muted small">Chỉ đánh dấu đã thanh toán khi đã chi trả thực tế. Trạng thái được lưu riêng theo từng HLV và tháng; nếu số buổi hoặc số tiền thay đổi, hệ thống sẽ yêu cầu đối soát lại.</p>
 <p class="muted small" style="margin-top:10px">Mức công hiện áp dụng: Hiếu 300.000đ · Hùng 250.000đ · Bách 200.000đ · Nghĩa 200.000đ · Lâm 350.000đ/buổi. Chưa bao gồm lớp kèm riêng.</p>
 </div>
 </div>
@@ -1551,7 +1564,9 @@ function initCoachTabs(){const root=$('coachView');if(root.dataset.tabsReady==='
 
 const COACH_PAY_RATES={'Thầy Hiếu':300000,'Thầy Hùng':250000,'Thầy Bách':200000,'Thầy Nghĩa':200000,'Thầy Lâm':350000};
 const COACH_TITLES={'Thầy Hiếu':'HLV','Thầy Hùng':'HLV','Thầy Bách':'HLV','Thầy Nghĩa':'HLV','Thầy Lâm':'HLV Trưởng'};
-let adminCoaches=[],adminClasses=[];
+let adminCoaches=[],adminClasses=[],adminAttendanceClasses=[],adminAssignments=[],adminLoadedMonth='',adminLoadSeq=0;
+let payrollPayments=new Map(),payrollPaymentsError='',payrollPaymentsReady=false;
+const payrollPending=new Set();
 function escapeMessageHtml(value){return String(value||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")}
 async function loadCoachAdminMessage(){
  const messageEl=$('coachAdminMessageText'),metaEl=$('coachAdminMessageMeta');
@@ -1612,29 +1627,113 @@ function renderClassDirectory(){
  host.innerHTML=sorted.map(([venue,classes])=>'<section class="admin-facility-group"><div class="admin-facility-heading"><strong>'+escapeMessageHtml(venue)+'</strong><span class="tag">'+classes.length+' lớp</span></div>'+classes.sort((a,b)=>(a.title||'').localeCompare(b.title||'')).map(c=>'<div class="admin-class-item"><div><strong>'+escapeMessageHtml(c.title)+'</strong><small>'+fmtTime(c.start_time)+'–'+fmtTime(c.end_time)+' · '+(c.status==='planned'?'Dự kiến':(!c.active?'Lớp lịch sử':'Đang hoạt động'))+' · '+(c.weekdays||[]).map(d=>['CN','T2','T3','T4','T5','T6','T7'][Number(d)]).join('/')+'</small></div><button type="button" class="secondary" data-open-class-roster="'+c.id+'">Mở bảng điểm danh</button></div>').join('')+'</section>').join('')||'<p class="muted small">Chưa có lớp học. Dùng mục Thêm lịch giảng dạy bên dưới để tạo lớp đầu tiên.</p>';
  host.querySelectorAll('[data-open-class-roster]').forEach(btn=>btn.onclick=async()=>{const select=$('adminGroupClassSelect');select.value=btn.dataset.openClassRoster;await loadAdminGroupRoster();$('adminGroupRoster').scrollIntoView({behavior:'smooth',block:'start'})});
 }
+function attendanceCoaches(){
+ const byId=new Map(adminCoaches.map(c=>[c.id,c]));
+ adminRows.forEach(a=>{if(a.coach_id&&a.coach?.full_name&&!byId.has(a.coach_id))byId.set(a.coach_id,{id:a.coach_id,full_name:a.coach.full_name})});
+ return [...byId.values()].sort((a,b)=>a.full_name.localeCompare(b.full_name,'vi'));
+}
+function attendanceClassesForMonth(month,coachId='all'){
+ const hits=adminRows.filter(a=>coachId==='all'||a.coach_id===coachId);
+ const taught=new Set(hits.map(a=>a.class_id));
+ const assigned=new Set(adminAssignments.filter(a=>a.coach_id===coachId).map(a=>a.class_id));
+ return sortClassesForAdmin(adminAttendanceClasses.filter(c=>
+  (monthDatesForClass(c,month).length>0||taught.has(c.id))&&
+  (coachId==='all'||assigned.has(c.id)||c.primary_coach_id===coachId||taught.has(c.id))
+ ),month);
+}
+function refreshAttendanceClassFilter(){
+ const coachId=$('attendanceCoachFilter').value||'all',select=$('adminClassFilter'),previous=select.value,month=adminMonthValue();
+ const classes=attendanceClassesForMonth(month,coachId);
+ select.innerHTML='<option value="all">Tất cả lớp trong tháng</option>'+groupedClassOptions(classes,false,month);
+ select.value=classes.some(c=>c.id===previous)?previous:'all';
+}
+function filteredAttendanceRows(){
+ const coachId=$('attendanceCoachFilter').value||'all',classId=$('adminClassFilter').value||'all';
+ return adminRows.filter(a=>(coachId==='all'||a.coach_id===coachId)&&(classId==='all'||a.class_id===classId));
+}
 function renderAdminAttendance(){
- const host=$('adminAttendance'),month=adminMonthValue(),filter=$('adminClassFilter').value||'all';
- const selected=sortClassesForAdmin(adminClasses.filter(c=>(filter==='all'||c.id===filter)&&monthDatesForClass(c,month).length>0),month);
- if(!selected.length){host.innerHTML='<p class="muted small">Không có lớp trong danh mục.</p>';return}
+ const host=$('adminAttendance'),month=adminMonthValue(),filter=$('adminClassFilter').value||'all',coachId=$('attendanceCoachFilter').value||'all';
+ if(adminLoadedMonth!==month)return;
+ const selected=attendanceClassesForMonth(month,coachId).filter(c=>filter==='all'||c.id===filter);
+ const coaches=attendanceCoaches().filter(c=>coachId==='all'||c.id===coachId),hits=filteredAttendanceRows();
+ $('adminAttendanceSummary').textContent=selected.length+' lớp · '+hits.length+' buổi đã xác nhận'+(coachId==='all'?'':' · '+(coaches[0]?.full_name||'HLV'));
+ if(!selected.length){host.innerHTML='<p class="muted small">Không có lớp phù hợp với HLV và tháng đã chọn.</p>';return}
  host.innerHTML=selected.map(cls=>{
-  const dates=monthDatesForClass(cls,month);
-  const rows=adminCoaches.map(coach=>{
-   const hits=adminRows.filter(a=>a.class_id===cls.id&&a.coach_id===coach.id);
-   const cells=dates.map(d=>hits.some(a=>a.session_date===d)?'<td class="att-mark">X</td>':'<td class="att-empty">—</td>').join('');
-   return '<tr><td class="num">'+(adminCoaches.indexOf(coach)+1)+'</td><td><strong>'+coach.full_name+'</strong></td><td>'+ (COACH_TITLES[coach.full_name]||'HLV')+'</td>'+cells+'<td class="att-total">'+hits.length+'</td></tr>'
+  const classHits=hits.filter(a=>a.class_id===cls.id);
+  const scheduled=monthDatesForClass(cls,month);
+  const dates=[...new Set([...scheduled,...classHits.map(a=>a.session_date)])].sort();
+  const rows=coaches.map((coach,i)=>{
+   const coachHits=classHits.filter(a=>a.coach_id===coach.id);
+   const cells=dates.map(d=>coachHits.some(a=>a.session_date===d)?'<td class="att-mark">X</td>':'<td class="att-empty">—</td>').join('');
+   return '<tr><td class="num">'+(i+1)+'</td><td><strong>'+escapeMessageHtml(coach.full_name)+'</strong></td><td>'+escapeMessageHtml(COACH_TITLES[coach.full_name]||'HLV')+'</td>'+cells+'<td class="att-total">'+coachHits.length+'</td></tr>'
   }).join('');
-  const headers=dates.map(d=>'<th><span>'+Number(d.slice(8))+'/'+Number(d.slice(5,7))+'</span><small>'+shortDay(d)+'</small></th>').join('');
-  return '<section class="admin-class-table"><div class="admin-class-heading"><div><strong>'+cls.title+'</strong><small>'+venueForMonth(cls,month)+' · '+classTime(cls)+'</small></div><span>'+dates.length+' buổi theo lịch</span></div><div class="scroll"><table class="matrix-table"><thead><tr><th>STT</th><th>HỌ TÊN HLV</th><th>CHỨC VỤ</th>'+headers+'<th>TỔNG</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>'
+  const headers=dates.map(d=>'<th'+(scheduled.includes(d)?'':' title="Buổi phát sinh ngoài lịch cố định"')+'><span>'+Number(d.slice(8))+'/'+Number(d.slice(5,7))+'</span><small>'+shortDay(d)+'</small></th>').join('');
+  return '<section class="admin-class-table"><div class="admin-class-heading"><div><strong>'+escapeMessageHtml(classTitleForMonth(cls,month))+'</strong><small>'+escapeMessageHtml(venueForMonth(cls,month)+' · '+classTime(cls))+'</small></div><span>'+scheduled.length+' buổi theo lịch · '+classHits.length+' đã xác nhận</span></div><div class="scroll"><table class="matrix-table"><thead><tr><th>STT</th><th>HỌ TÊN HLV</th><th>CHỨC VỤ</th>'+headers+'<th>TỔNG</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>'
  }).join('');
 }
+function payrollCoaches(){
+ const byId=new Map(attendanceCoaches().map(c=>[c.id,c]));
+ payrollPayments.forEach(p=>{if(p.coach_id&&p.paid_at&&p.coach?.full_name&&!byId.has(p.coach_id))byId.set(p.coach_id,{id:p.coach_id,full_name:p.coach.full_name})});
+ return [...byId.values()].sort((a,b)=>a.full_name.localeCompare(b.full_name,'vi'));
+}
 function getPayrollRows(){
- return adminCoaches.map(coach=>{const sessions=adminRows.filter(a=>a.coach_id===coach.id);const rate=COACH_PAY_RATES[coach.full_name]||0;return {coach,rate,count:sessions.length,total:sessions.length*rate,sessions}})
+ return payrollCoaches().map(coach=>{const sessions=adminRows.filter(a=>a.coach_id===coach.id);const rate=COACH_PAY_RATES[coach.full_name]||0;return {coach,rate,count:sessions.length,total:sessions.length*rate,sessions}})
+}
+function payrollStatus(row){
+ if(!payrollPaymentsReady)return {label:'Không xác định',kind:'unknown',payment:null};
+ const payment=payrollPayments.get(row.coach.id);
+ if(payment?.paid_at){
+  const same=Number(payment.paid_amount)===row.total&&Number(payment.paid_sessions)===row.count;
+  return {label:same?'Đã thanh toán':'Cần đối soát',kind:same?'paid':'review',payment};
+ }
+ if(row.count&&!row.rate)return {label:'Chưa có mức công',kind:'unknown',payment:null};
+ if(!row.total)return {label:'Không phát sinh',kind:'none',payment:null};
+ return {label:'Chưa thanh toán',kind:'unpaid',payment:null};
+}
+function payrollPaymentDate(payment){
+ return payment?.paid_at?new Date(payment.paid_at).toLocaleDateString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):'';
+}
+async function savePayrollStatus(coachId,markPaid){
+ const month=adminLoadedMonth;
+ if(!month||month!==$('adminMonth').value||!payrollPaymentsReady||profile?.role!=='admin')return;
+ const row=getPayrollRows().find(r=>r.coach.id===coachId),key=month+':'+coachId;
+ if(!row||payrollPending.has(key)||(markPaid&&row.total<=0))return;
+ const label=month.slice(5,7)+'/'+month.slice(0,4);
+ const prompt=markPaid?'Xác nhận đã thanh toán đủ '+moneyVnd(row.total)+' tiền công ('+row.count+' buổi) cho '+row.coach.full_name+' tháng '+label+'?':'Bỏ đánh dấu đã thanh toán của '+row.coach.full_name+' tháng '+label+'? Thao tác này chỉ thay đổi trạng thái ghi nhận.';
+ if(!window.confirm(prompt))return;
+ payrollPending.add(key);
+ $('payrollPaymentMessage').classList.add('hidden');
+ renderPayroll();
+ try{
+  const payload={coach_id:coachId,payroll_month:month+'-01',paid_at:markPaid?new Date().toISOString():null,paid_amount:markPaid?row.total:0,paid_sessions:markPaid?row.count:0,updated_by:user.id};
+  const {data,error}=await sb.from('coach_payroll_payments').upsert(payload,{onConflict:'coach_id,payroll_month'}).select('coach_id,payroll_month,paid_at,paid_amount,paid_sessions,coach:profiles!coach_payroll_payments_coach_id_fkey(full_name)').single();
+  if(error)throw error;
+  if(adminLoadedMonth===month){
+   payrollPayments.set(coachId,data);
+   msg($('payrollPaymentMessage'),markPaid?'Đã lưu trạng thái thanh toán.':'Đã bỏ dấu thanh toán.','success');
+  }
+ }catch(error){
+  if(adminLoadedMonth===month)msg($('payrollPaymentMessage'),'Chưa lưu được trạng thái thanh toán: '+(error.message||error),'error');
+  else alert('Chưa lưu được trạng thái thanh toán: '+(error.message||error));
+ }finally{payrollPending.delete(key);if(adminLoadedMonth===month)renderPayroll()}
 }
 function renderPayroll(){
- const rows=getPayrollRows(),filter=$('payrollCoachFilter').value||'all',visible=rows.filter(r=>filter==='all'||r.coach.id===filter),month=adminMonthValue();
+ const month=adminMonthValue();
+ if(adminLoadedMonth!==month)return;
+ const rows=getPayrollRows(),filter=$('payrollCoachFilter').value||'all',visible=rows.filter(r=>filter==='all'||r.coach.id===filter);
  $('payrollMonthLabel').textContent='Tháng '+month.slice(5,7)+'/'+month.slice(0,4);
  $('payrollSummary').innerHTML='<div class="stat"><span class="muted small">Tổng số buổi</span><b>'+visible.reduce((s,r)=>s+r.count,0)+'</b></div><div class="stat"><span class="muted small">Tổng tiền công</span><b>'+moneyVnd(visible.reduce((s,r)=>s+r.total,0))+'</b></div><div class="stat"><span class="muted small">Số HLV</span><b>'+visible.length+'</b></div>';
- $('payrollTable').innerHTML='<table><thead><tr><th>STT</th><th>Họ tên HLV</th><th>Chức vụ</th><th>Buổi</th><th>Mức công/buổi</th><th>Thành tiền</th></tr></thead><tbody>'+visible.map((r,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+r.coach.full_name+'</strong></td><td>'+(COACH_TITLES[r.coach.full_name]||'HLV')+'</td><td>'+r.count+'</td><td>'+moneyVnd(r.rate)+'</td><td><strong>'+moneyVnd(r.total)+'</strong></td></tr>').join('')+'</tbody></table>';
+ const statuses=visible.map(payrollStatus);
+ $('payrollPaymentSummary').textContent=payrollPaymentsReady?'Đã thanh toán: '+statuses.filter(s=>s.kind==='paid').length+' HLV · Chưa thanh toán: '+statuses.filter(s=>s.kind==='unpaid').length+' HLV · Cần đối soát: '+statuses.filter(s=>s.kind==='review').length+' HLV':'Không tải được trạng thái thanh toán. '+payrollPaymentsError+' Hãy làm mới dữ liệu trước khi xác nhận.';
+ $('exportPayroll').disabled=!payrollPaymentsReady;
+ $('payrollTable').innerHTML=visible.length?'<table><thead><tr><th>STT</th><th>Họ tên HLV</th><th>Chức vụ</th><th>Buổi</th><th>Mức công/buổi</th><th>Thành tiền</th><th>Thanh toán</th><th>Thao tác</th></tr></thead><tbody>'+visible.map((r,i)=>{
+  const s=statuses[i],busy=payrollPending.has(month+':'+r.coach.id),disabled=busy?' disabled':'';
+  const detail=s.payment?'<small class="payroll-detail">Đã ghi nhận '+moneyVnd(Number(s.payment.paid_amount))+' · '+Number(s.payment.paid_sessions)+' buổi<br>'+payrollPaymentDate(s.payment)+'</small>':'';
+  const mark=payrollPaymentsReady&&r.total>0&&s.kind!=='paid'?'<button type="button" class="payroll-action" data-pay-coach="'+r.coach.id+'" data-paid="yes"'+disabled+'>'+(busy?'Đang lưu…':s.kind==='review'?'Xác nhận lại':'Đánh dấu đã thanh toán')+'</button>':'';
+  const undo=s.payment?'<button type="button" class="secondary payroll-action" data-pay-coach="'+r.coach.id+'" data-paid="no"'+disabled+'>'+(busy?'Đang lưu…':'Bỏ đánh dấu')+'</button>':'';
+  return '<tr><td>'+(i+1)+'</td><td><strong>'+escapeMessageHtml(r.coach.full_name)+'</strong></td><td>'+escapeMessageHtml(COACH_TITLES[r.coach.full_name]||'HLV')+'</td><td>'+r.count+'</td><td>'+moneyVnd(r.rate)+'</td><td><strong>'+moneyVnd(r.total)+'</strong></td><td><span class="payroll-status '+s.kind+'">'+s.label+'</span>'+detail+'</td><td>'+((mark+undo)||'—')+'</td></tr>';
+ }).join('')+'</tbody></table>':'<p class="muted small">Không có HLV phù hợp.</p>';
+ $('payrollTable').querySelectorAll('[data-pay-coach]').forEach(btn=>btn.onclick=()=>savePayrollStatus(btn.dataset.payCoach,btn.dataset.paid==='yes'));
 }
 function organizeAdminWorkspace(){
  const root=$('adminView');if(root.dataset.organized==='yes')return;
@@ -1709,32 +1808,41 @@ function initAdminAvatar(){
 }
 async function loadAdmin(){
  organizeAdminWorkspace();initAdminAvatar();
- const month=adminMonthValue();
- const [{data:coaches,error:coachErr},{data:classes,error:classErr},{data:attendance,error:attErr},{data:privateVenues,error:privateVenueErr}]=await Promise.all([
+ const month=adminMonthValue(),request=++adminLoadSeq;
+ adminLoadedMonth='';payrollPaymentsReady=false;payrollPaymentsError='';payrollPayments=new Map();
+ $('adminAttendance').innerHTML='<p class="muted small">Đang tải chấm công...</p>';
+ $('adminAttendanceSummary').textContent='';$('payrollSummary').innerHTML='';$('payrollPaymentSummary').textContent='';
+ $('payrollTable').innerHTML='<p class="muted small">Đang tải bảng lương...</p>';
+ $('payrollMonthLabel').textContent='Tháng '+month.slice(5,7)+'/'+month.slice(0,4);
+ $('payrollPaymentMessage').classList.add('hidden');$('exportCsv').disabled=true;$('exportPayroll').disabled=true;
+ const [{data:coaches,error:coachErr},{data:classes,error:classErr},{data:attendance,error:attErr},{data:privateVenues,error:privateVenueErr},{data:assignments,error:assignmentErr},{data:payments,error:paymentErr}]=await Promise.all([
   sb.from('profiles').select('*').eq('role','coach').eq('active',true).order('full_name'),
   sb.from('classes').select('*').order('venue'),
   sb.from('attendance').select('*,coach:profiles!attendance_coach_id_fkey(full_name),classes(id,title,venue,start_time,end_time,weekdays,starts_on,ends_on,notes)').gte('session_date',month+'-01').lte('session_date',lastDayOfMonth(month)).order('session_date'),
-  sb.from('private_lessons').select('venue')
+  sb.from('private_lessons').select('venue'),
+  sb.from('coach_assignments').select('id,class_id,coach_id,classes(title,venue,start_time,end_time),coach:profiles!coach_assignments_coach_id_fkey(full_name)').order('created_at'),
+  sb.from('coach_payroll_payments').select('coach_id,payroll_month,paid_at,paid_amount,paid_sessions,coach:profiles!coach_payroll_payments_coach_id_fkey(full_name)').eq('payroll_month',month+'-01')
  ]);
- if(coachErr||classErr||attErr||privateVenueErr){$('adminAttendance').innerHTML='<p class="notice error">'+(coachErr||classErr||attErr||privateVenueErr).message+'</p>';return}
- adminCoaches=coaches||[];adminRows=attendance||[];
+ if(request!==adminLoadSeq)return;
+ if(coachErr||classErr||attErr||privateVenueErr||assignmentErr){const error=coachErr||classErr||attErr||privateVenueErr||assignmentErr;const html='<p class="notice error">Không tải được dữ liệu: '+escapeMessageHtml(error.message)+'</p>';$('adminAttendance').innerHTML=html;$('payrollTable').innerHTML=html;return}
+ adminCoaches=coaches||[];adminRows=attendance||[];adminAssignments=assignments||[];
+ payrollPaymentsReady=!paymentErr;payrollPaymentsError=paymentErr?.message||'';
+ payrollPayments=new Map((payments||[]).map(p=>[p.coach_id,p]));
+ adminLoadedMonth=month;$('exportCsv').disabled=false;
  const classesWithHistory=new Set(adminRows.map(a=>a.class_id));
  adminClasses=(classes||[]).filter(c=>(c.weekdays||[]).length>0);
+ adminAttendanceClasses=(classes||[]).filter(c=>(c.weekdays||[]).length>0||classesWithHistory.has(c.id));
  const venueNames=[...new Set([...(classes||[]).map(x=>x.venue),...(privateVenues||[]).map(x=>x.venue),'Sân 918 Kim Giang','Sân Đại Thanh','Sân 32 Đại Từ','Sân Ngọc Vân'].map(x=>(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
  populateVenuePicker('venueChoice','venue',venueNames);populateVenuePicker('privateVenueChoice','privateVenue',venueNames);
  renderClassDirectory();
  $('coachCount').textContent=adminCoaches.length;$('classCount').textContent=(classes||[]).filter(c=>c.active&&c.status==='official').length;$('adminCount').textContent=adminRows.length;
  $('assignCoach').innerHTML=adminCoaches.map(c=>'<option value="'+c.id+'">'+c.full_name+'</option>').join('');$('privateCoach').innerHTML=adminCoaches.map(c=>'<option value="'+c.id+'">'+c.full_name+'</option>').join('');
  $('assignClass').innerHTML=groupedClassOptions(adminClasses,true,month);
- const oldClass=$('adminClassFilter').value;
- $('adminClassFilter').innerHTML='<option value="all">Tất cả lớp trong tháng</option>'+groupedClassOptions(adminClasses,false,month);
- if(adminClasses.some(c=>c.id===oldClass))$('adminClassFilter').value=oldClass;
- const oldCoach=$('payrollCoachFilter').value;
- $('payrollCoachFilter').innerHTML='<option value="all">Tất cả HLV</option>'+adminCoaches.map(c=>'<option value="'+c.id+'">'+c.full_name+'</option>').join('');
- if(adminCoaches.some(c=>c.id===oldCoach))$('payrollCoachFilter').value=oldCoach;
- renderAdminAttendance();renderPayroll();await loadAdminCoachMessages();await loadAdminGroupRoster();
- const {data:ass}=await sb.from('coach_assignments').select('id,classes(title,venue),profiles(full_name)').order('created_at');
- $('assignments').innerHTML=(ass||[]).map(a=>'<p class="small">• '+a.coach.full_name+' — '+a.classes.title+' ('+a.classes.venue+' · '+fmtTime(a.classes.start_time)+'–'+fmtTime(a.classes.end_time)+')</p>').join('')||'<p class="muted small">Chưa có phân công.</p>';
+ [['attendanceCoachFilter',attendanceCoaches()],['payrollCoachFilter',payrollCoaches()]].forEach(([id,allCoaches])=>{const select=$(id),previous=select.value;select.innerHTML='<option value="all">Tất cả HLV</option>'+allCoaches.map(c=>'<option value="'+c.id+'">'+escapeMessageHtml(c.full_name)+'</option>').join('');select.value=allCoaches.some(c=>c.id===previous)?previous:'all'});
+ refreshAttendanceClassFilter();
+ renderAdminAttendance();renderPayroll();
+ $('assignments').innerHTML=adminAssignments.map(a=>'<p class="small">• '+escapeMessageHtml(a.coach?.full_name||'HLV')+' — '+escapeMessageHtml(a.classes?.title||'Lớp')+' ('+escapeMessageHtml(a.classes?.venue||'')+' · '+fmtTime(a.classes?.start_time)+'–'+fmtTime(a.classes?.end_time)+')</p>').join('')||'<p class="muted small">Chưa có phân công.</p>';
+ await loadAdminCoachMessages();await loadAdminGroupRoster();
  await loadPrivateRoster();await loadAdminEnrollments()
 }
 let adminEnrollmentCache=[];
@@ -1839,7 +1947,7 @@ function renderAnnualSummary(){
 }
 $('annualYear').onchange=renderAnnualSummary;
 $('refreshPrivateRoster').onclick=loadPrivateRoster;
-$('refreshAdmin').onclick=loadAdmin;syncTeachingType();$('adminMonth').value=currentMonthVN();$('adminMonth').onchange=loadAdmin;$('adminClassFilter').onchange=renderAdminAttendance;$('payrollCoachFilter').onchange=renderPayroll;
+$('refreshAdmin').onclick=loadAdmin;syncTeachingType();$('adminMonth').value=currentMonthVN();$('adminMonth').onchange=loadAdmin;$('adminClassFilter').onchange=renderAdminAttendance;$('attendanceCoachFilter').onchange=()=>{$('adminClassFilter').value='all';refreshAttendanceClassFilter();renderAdminAttendance()};$('payrollCoachFilter').onchange=renderPayroll;
 function populateVenuePicker(selectId,inputId,names){const select=$(selectId),input=$(inputId);if(!select||!input)return;const current=input.value;select.innerHTML='<option value="">Chọn sân đã có</option>'+names.map(n=>'<option value="'+n.replaceAll('&','&amp;').replaceAll('"','&quot;')+'">'+n+'</option>').join('')+'<option value="__custom__">＋ Nhập sân mới…</option>';select.onchange=()=>{const custom=select.value==='__custom__';input.classList.toggle('hidden',!custom);input.required=custom;if(custom){input.value='';input.focus()}else{input.value=select.value}};if(current&&names.includes(current)){select.value=current;input.value=current;input.classList.add('hidden');input.required=false}else{select.value='';input.value='';input.classList.add('hidden');input.required=false}}
 function syncTeachingType(){const one=$('classType').value==='private_1_1';$('groupClassFields').classList.toggle('hidden',one);$('privateLessonFields').classList.toggle('hidden',!one);['classTitle','weekdays','classStatus','startsOn','startTime','endTime'].forEach(id=>$(id).required=!one);['privateStudentName','privateCoach','privateTarget','privateSchedule','privateStatus'].forEach(id=>$(id).required=one);$('venueChoice').required=!one;$('privateVenueChoice').required=one}
 $('classType').onchange=syncTeachingType;
@@ -1847,8 +1955,8 @@ $('classForm').onsubmit=async e=>{e.preventDefault();if($('classType').value==='
 
 $('assignForm').onsubmit=async e=>{e.preventDefault();const {error}=await sb.from('coach_assignments').insert({class_id:$('assignClass').value,coach_id:$('assignCoach').value});if(error){alert(error.code==='23505'?'HLV đã được phân công lớp này.':error.message);return}await loadAdmin()};
 function downloadCsv(rows,name){const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
-$('exportCsv').onclick=()=>{const rows=[['HLV','Ngày','Thứ','Lớp','Sân','Giờ'],...adminRows.map(a=>[a.coach.full_name,a.session_date,shortDay(a.session_date),a.classes.title,venueForDate(a.classes,a.session_date),classTime(a.classes)])];downloadCsv(rows,'cham-cong-hlv-'+$('adminMonth').value+'.csv')};
-$('exportPayroll').onclick=()=>{const rows=getPayrollRows().filter(r=>$('payrollCoachFilter').value==='all'||r.coach.id===$('payrollCoachFilter').value);const data=[['Tháng','HLV','Chức vụ','Số buổi','Mức công/buổi','Tổng tiền'],...rows.map(r=>[$('adminMonth').value,r.coach.full_name,COACH_TITLES[r.coach.full_name]||'HLV',r.count,r.rate,r.total])];const suffix=rows.length===1?rows[0].coach.full_name.replaceAll(' ','-'):'toan-trung-tam';downloadCsv(data,'bang-luong-'+$('adminMonth').value+'-'+suffix+'.csv')};
+$('exportCsv').onclick=()=>{if(adminLoadedMonth!==$('adminMonth').value)return;const rows=[['HLV','Ngày','Thứ','Lớp','Sân','Giờ'],...filteredAttendanceRows().map(a=>[a.coach?.full_name||'',a.session_date,shortDay(a.session_date),a.classes?.title||'',a.classes?venueForDate(a.classes,a.session_date):'',a.classes?classTime(a.classes):''])];downloadCsv(rows,'cham-cong-hlv-'+adminLoadedMonth+'.csv')};
+$('exportPayroll').onclick=()=>{if(adminLoadedMonth!==$('adminMonth').value||!payrollPaymentsReady)return;const rows=getPayrollRows().filter(r=>$('payrollCoachFilter').value==='all'||r.coach.id===$('payrollCoachFilter').value);const data=[['Tháng','HLV','Chức vụ','Số buổi','Mức công/buổi','Tổng tiền','Trạng thái thanh toán','Đã ghi nhận thanh toán','Ngày thanh toán'],...rows.map(r=>{const s=payrollStatus(r);return [adminLoadedMonth,r.coach.full_name,COACH_TITLES[r.coach.full_name]||'HLV',r.count,r.rate,r.total,s.label,s.payment?.paid_amount||0,payrollPaymentDate(s.payment)]})];const suffix=rows.length===1?rows[0].coach.full_name.replaceAll(' ','-'):'toan-trung-tam';downloadCsv(data,'bang-luong-'+adminLoadedMonth+'-'+suffix+'.csv')};
 $('adminView').querySelectorAll('[data-admin-tab]').forEach(btn=>btn.addEventListener('click',()=>setAdminTab(btn.dataset.adminTab)));
 
 // Disclosure navigation: use the existing permission-aware role tabs.
