@@ -1292,7 +1292,7 @@ async function loadManagerPrivateSchedule(){
  const host=$('managerPrivateSchedule');if(!host)return;
  host.innerHTML='<p class="muted small">Đang tải toàn bộ lịch 1-1 của tất cả HLV...</p>';
  const {data:lessons,error}=await sb.from('private_lessons')
-  .select('id,student_name,coach_id,venue,schedule_note,session_target,status,profiles(full_name)')
+  .select('id,student_name,coach_id,venue,schedule_note,session_target,status,profiles:profiles!private_lessons_coach_id_fkey(full_name)')
   .in('status',['active','planned','completed']).order('student_name');
  if(error){host.innerHTML='<p class="notice error">'+escapeMessageHtml(error.message)+'</p>';return}
  const ids=(lessons||[]).map(x=>x.id);let sessions=[];
@@ -1881,7 +1881,7 @@ function renderAdminPrivateReminders(rows){
 async function loadPrivateRoster(){
  const host=$('privateRoster');
  host.innerHTML='<p class="muted small">Đang tải danh sách học viên 1-1 toàn trung tâm...</p>';
- const {data:lessons,error}=await sb.from('private_lessons').select('id,student_name,coach_id,venue,schedule_note,session_target,status,created_at,profiles(full_name)').order('created_at');
+ const {data:lessons,error}=await sb.from('private_lessons').select('id,student_name,coach_id,venue,schedule_note,session_target,status,created_at,profiles:profiles!private_lessons_coach_id_fkey(full_name)').order('created_at');
  if(error){host.innerHTML='<p class="notice error">'+error.message+'</p>';return}
  const ids=(lessons||[]).map(x=>x.id);
  let sessions=[];
