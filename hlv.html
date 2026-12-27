@@ -160,7 +160,7 @@ td{line-height:1.55}
 .roster-matrix tfoot th{text-align:left;white-space:normal;min-width:170px}
 .roster-matrix tfoot small{display:block;font-size:11px;font-weight:500;color:#52675a;margin-top:3px}
 .roster-matrix tfoot tr:last-child th,.roster-matrix tfoot tr:last-child td{background:#fff3d2!important;color:#79580d}
-.roster-matrix thead .roster-teachers{display:block;white-space:normal;line-height:1.35;min-width:78px;max-width:128px;margin:4px auto 0;color:#075d32;font-weight:700;font-size:10px}
+.roster-matrix thead .roster-teachers{display:block;white-space:normal;line-height:1.3;min-width:78px;max-width:142px;margin:3px auto 0;color:#075d32;font-weight:650;font-size:11px;letter-spacing:0;text-transform:none;overflow-wrap:normal}
 .quick-coaches{padding:9px 10px;background:#eef5ef;border-radius:9px;color:#075d32;font-size:13px;line-height:1.5}
 .quick-footer{margin-top:12px;padding:12px;background:#e6f0e8;border-radius:10px;color:#075d32;display:grid;gap:5px;font-size:14px}
 .quick-footer div{display:flex;justify-content:space-between;gap:10px}
@@ -892,6 +892,25 @@ body:has(#app:not(.hidden))>.portal-hero{display:none}
  #app table{min-width:570px}
  #app table th,#app table td{font-size:12px}
 }
+/* Wide attendance workspace on desktop; preserve standard widths in other views. */
+@media(min-width:900px){
+ body:has(#app:not(.hidden) #adminView:not(.hidden) .admin-tab-panel.active #adminGroupRoster .roster-matrix)>.wrap,
+ body:has(#app:not(.hidden) #coachView:not(.hidden) #coachSchedulePanel.active #groupRoster .roster-matrix)>.wrap,
+ body:has(#app:not(.hidden) #managerView:not(.hidden) #managerGroupRoster .roster-matrix)>.wrap{
+  width:100%;max-width:1900px;padding:0 clamp(12px,1.5vw,24px);
+ }
+ #app .panel:has(.roster-matrix){padding-left:16px;padding-right:16px}
+ #app .roster-matrix th,#app .roster-matrix td{padding:9px 7px}
+ #app .roster-matrix thead th:nth-child(n+4){min-width:83px}
+ #app .roster-matrix th:nth-child(2),#app .roster-matrix td:nth-child(2){min-width:150px}
+ #app .roster-matrix th:nth-child(3),#app .roster-matrix td:nth-child(3){min-width:104px}
+ #app .roster-matrix thead th small{white-space:nowrap}
+ #app .roster-matrix thead .roster-teachers{max-width:140px}
+ #app #groupRoster .scroll,#app #adminGroupRoster .scroll,#app #managerGroupRoster .scroll{border-radius:6px;scrollbar-width:auto}
+}
+@media(max-width:899px){
+ #app .roster-matrix thead .roster-teachers{max-width:106px;font-size:11px}
+}
 </style>
 <link rel="stylesheet" href="ld-typography.css">
 </head><body>
@@ -1340,6 +1359,13 @@ function bindRosterMatrix(host,{classId,enrollments,dates,markMap,displayedGroup
  };
  search.oninput=run;day.onchange=()=>{state.value='all';run()};state.onchange=run;run();
 }
+function compactTeachingNames(names){
+ const valid=[...new Set((names||[]).map(n=>String(n||'').trim()).filter(n=>n&&n!=='HLV'))];
+ const male=valid.filter(n=>/^Thầy\s+/i.test(n)).map(n=>n.replace(/^Thầy\s+/i,''));
+ const female=valid.filter(n=>/^Cô\s+/i.test(n)).map(n=>n.replace(/^Cô\s+/i,''));
+ const other=valid.filter(n=>!/^(Thầy|Cô)\s+/i.test(n));
+ return [...(male.length?['Thầy '+male.join(', ')]:[]),...(female.length?['Cô '+female.join(', ')]:[]),...other].join('; ');
+}
 function mountQuickAttendance(host,opts){
  const {classId,hostId,readOnly,dates,enrollments,opening,markMap,isTenLessonIntroClass,monthlyClass,openingRows,teacherNamesByDate}=opts;
  const panel=host.querySelector('[data-quick-panel]'),history=host.querySelector('[data-roster-history]');
@@ -1364,7 +1390,7 @@ function mountQuickAttendance(host,opts){
   const present=records.filter(m=>['X','D'].includes(m?.attendance_code)).length,trialCount=records.filter(m=>['TRIAL','1'].includes(m?.attendance_code)).length,unmarked=records.filter(m=>!m?.attendance_code).length;
   counts.innerHTML='<div><strong>'+present+'</strong>Có mặt (X)</div><div><strong>'+trialCount+'</strong>Học thử (1)</div><div><strong>'+unmarked+'</strong>Chưa điểm danh</div>';
   const names=teacherNamesByDate.get(selected?.date)||[];
-  coaches.textContent=selected?.holiday?'Nghỉ Tết':names.length?'HLV đã chấm công: '+names.join(', '):'Chưa có HLV xác nhận chấm công';
+  coaches.textContent=selected?.holiday?'Nghỉ Tết':names.length?'Đã chấm công: '+(compactTeachingNames(names)||'Chưa rõ tên HLV'):'Chưa có HLV xác nhận chấm công';
   const total=rosterAttendanceTotals(eligibleRows,selected?[selected]:[],markMap);
   footer.innerHTML='<div><span>Tổng học viên trong danh sách buổi</span><strong>'+total.roster+'</strong></div><div><span>Tổng có mặt (gồm học thử)</span><strong>'+(total.days[0]?.total||0)+'</strong></div><div><span>Học viên học thử</span><strong>'+(total.days[0]?.trial||0)+'</strong></div>';
   if(!selected||selected.holiday){list.innerHTML='<p class="muted small">'+(selected?.holiday?'NT – Nghỉ Tết, không tính buổi.':'Chưa có lịch học.')+'</p>';return}
@@ -1426,7 +1452,7 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
   sb.from('classes').select('id,title,venue,weekdays,starts_on,ends_on,start_time,end_time,primary_coach_id').eq('id',classId).single(),
   rosterQuery,
   readRosterPages(()=>sb.from('student_attendance_display').select('id,enrollment_id,student_id,session_no,session_date,attendance_code,recorded_by').eq('class_id',classId).order('session_no').order('id')),
-  readRosterPages(()=>sb.from('attendance').select('class_id,coach_id,session_date').eq('class_id',classId).order('session_date').order('coach_id')),
+  readRosterPages(()=>sb.from('confirmed_teaching_display').select('class_id,coach_id,session_date,coach_name').eq('class_id',classId).order('session_date').order('coach_id')),
   monthlyClass?sb.from('class_2027_opening_roster').select('*').eq('class_id',classId):Promise.resolve({data:[]})
  ]);
  if(host.dataset.rosterLoad!==loadToken)return;
@@ -1448,20 +1474,20 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
  const dates=isTenLessonIntroClass?scheduledDates.filter(entry=>entry.date!=='2026-12-20').slice(0,11):scheduledDates;
  const attendanceByDate=new Map();for(const x of classAttendance||[]){if(!attendanceByDate.has(x.session_date))attendanceByDate.set(x.session_date,new Set());attendanceByDate.get(x.session_date).add(x.coach_id)}
  const recorderIds=[...new Set((marks||[]).map(x=>x.recorded_by).filter(Boolean))];
- const teacherIds=[...new Set((classAttendance||[]).map(x=>x.coach_id).filter(Boolean))];
- const allIds=[...new Set([...recorderIds,...teacherIds])];
+ const confirmedNameById=new Map((classAttendance||[]).filter(x=>x.coach_id&&x.coach_name).map(x=>[x.coach_id,x.coach_name]));
+ const allIds=recorderIds.filter(id=>!confirmedNameById.has(id));
  let profiles=[];
  if(allIds.length){const pr=await sb.from('profiles').select('id,full_name').in('id',allIds);if(pr.error){host.innerHTML='<p class="notice error">'+escapeMessageHtml(pr.error.message)+'</p>';return}profiles=pr.data||[]}
  if(host.dataset.rosterLoad!==loadToken)return;
- const profileName=id=>(profiles.find(p=>p.id===id)||{}).full_name||'HLV';
+ const profileName=id=>confirmedNameById.get(id)||(profiles.find(p=>p.id===id)||{}).full_name||'HLV';
  const recordedName=m=>m?.recorded_by?profileName(m.recorded_by):archiveMonth?'Sheet':'HLV';
  const markMap=new Map((marks||[]).map(m=>[m.enrollment_id+'|'+m.session_no,m]));
  const teacherNamesByDate=new Map([...attendanceByDate].map(([date,ids])=>[date,[...ids].map(profileName).sort((a,b)=>a.localeCompare(b,'vi'))]));
  const sessionHeaders=dates.map((entry,i)=>{
-  const date=entry.date,names=teacherNamesByDate.get(date)||[];
+  const date=entry.date,names=teacherNamesByDate.get(date)||[],teacherLabel=compactTeachingNames(names);
   if(entry.holiday)return '<th class="att-empty" title="NT – Nghỉ Tết">NT<small>'+fmtDate(date).replace(/^[^,]+,\s*/,'')+'</small><small>Nghỉ Tết</small></th>';
   const label=isTenLessonIntroClass?(i===0?'HỌC THỬ':'B'+i):'B'+(i+1);
-  return '<th title="'+escapeMessageHtml(names.length?'HLV đã chấm công: '+names.join(', '):'Chưa có HLV xác nhận chấm công')+'">'+label+'<small>'+fmtDate(date)+'</small><span class="roster-teachers">'+(names.length?names.map(n=>escapeMessageHtml(n)).join('<br>'):'<span class="muted">Chưa chấm công</span>')+'</span></th>';
+  return '<th title="'+escapeMessageHtml(names.length?'HLV đã chấm công: '+names.join(', '):'Chưa có HLV xác nhận chấm công')+'">'+label+'<small>'+fmtDate(date)+'</small><span class="roster-teachers">'+(names.length?escapeMessageHtml(teacherLabel||'Chưa rõ tên HLV'):'<span class="muted">Chưa chấm công</span>')+'</span></th>';
  }).join('');
  const studentRows=(enrollments||[]).map((en,i)=>{
   const student=en.students||{},phone=student.parent_phone||student.phone||'—';
