@@ -135,6 +135,9 @@ input::placeholder{color:#89958c}
 <style>
 .event-overview{margin:18px 0;padding:22px}.event-overview-header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}.event-overview-header h2{margin:0;font-size:19px}.event-overview-header p{font-size:13px;color:#597166;margin:6px 0 0}.event-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.event-age{background:#f3f8f4;border:1px solid #dae8de;border-radius:12px;padding:12px}.event-age>h3{font-size:16px;color:#07552f;margin:0 0 10px}.event-item{display:flex;gap:5px;align-items:stretch;margin:8px 0}.event-tile{flex:1;text-align:left;border:1px solid #d7e4da;border-radius:9px;background:#fff;padding:10px;cursor:pointer;font-family:inherit;color:#20392a;min-width:0}.event-tile[aria-pressed=true]{border:2px solid #087848;background:#e7f4e9}.event-tile strong{display:block;font-size:13px}.event-tile small{display:block;font-size:11px;margin-top:4px;color:#5c6f63}.event-tile .met{color:#08643d;font-weight:800}.event-progress{height:6px;background:#e1e8e2;border-radius:6px;margin-top:7px;overflow:hidden}.event-progress span{display:block;height:100%;background:#dfa93a}.event-tile .qualified span{background:#0a874a}.event-link{align-self:center;font-size:11px;color:#07552f;text-decoration:underline;padding:4px}.category-title{margin:10px 0 2px;font-size:15px;font-weight:800;color:#07552f}.group-filters{display:flex;gap:10px;padding:2px 0 14px;flex-wrap:wrap;align-items:end}.group-filters .field{min-width:150px;flex:1;max-width:240px}.group-filters .btn{white-space:nowrap}.group-filters label{display:block}.overview-note{font-size:12px;color:#526b5b;margin-top:10px}.list-heading{flex-wrap:wrap}
 @media(max-width:780px){.event-grid{grid-template-columns:1fr}.event-age{padding:10px}.event-overview{padding:14px}.group-filters .field{min-width:128px}.event-link{font-size:12px}}
+</style><style>
+.tf-panel{margin:18px 0;padding:22px}.tf-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.tf-title h2{font-size:19px;margin:0}.tf-title p{margin:5px 0 0;color:var(--muted);font-size:13px}.tf-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tf-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.tf-stat{background:#f4f8f4;border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}.tf-stat span{display:block;font-size:12px;color:#536d5c;font-weight:600}.tf-stat strong{font-size:clamp(17px,2.25vw,25px);line-height:1.3;display:block;margin-top:6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.tf-stat.balance{background:#e7f4e9;border-color:#bad9bf}.tf-stat.negative strong,.tf-expense{color:#9d302e}.tf-income{color:#09683a}.tf-note{font-size:12px;color:var(--muted);margin:10px 0 0}.tf-form{border:1px solid #bcd8c1;background:#f7faf7;border-radius:13px;padding:15px;margin:14px 0}.tf-form h3{font-size:16px;margin:0}.tf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:14px 0}.tf-grid .wide{grid-column:span 2}.tf-grid textarea{width:100%;font:inherit;color:var(--ink);min-height:65px;resize:vertical;border:1px solid #d7e1d7;border-radius:9px;padding:10px 12px}.tf-check{display:flex;gap:8px;align-items:center;align-self:end;padding:11px 0;font-weight:600;font-size:12px}.tf-check input{width:18px;height:18px;min-height:18px;flex:none}.tf-filters{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:15px 0 10px}.tf-filters>.field{flex:1;min-width:135px}.tf-scroll{overflow-x:auto}.tf-table{border-collapse:collapse;width:100%;min-width:810px;font-size:13px}.tf-table th{font-size:11px;background:#eff6ef;color:#436453;text-align:left;white-space:nowrap}.tf-table th,.tf-table td{padding:10px 8px;border-bottom:1px solid #e2eae1;vertical-align:top}.tf-table td small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.tf-table .sum{white-space:nowrap;font-weight:700}.tf-table .tf-void{opacity:.65}.tf-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.tf-pill{font-size:11px;color:#526557;padding:3px 7px;border-radius:7px;background:#edf4ed;white-space:nowrap}.tf-pill.pending{background:#fff3dd;color:#79521c}
+@media(max-width:850px){.tf-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.tf-panel{padding:14px}.tf-stats{gap:8px}.tf-stat{padding:10px}.tf-grid{grid-template-columns:1fr}.tf-grid .wide{grid-column:1}.tf-title .tf-actions{width:100%}.tf-title .btn{flex:1}.tf-grid input,.tf-grid select,.tf-grid textarea{font-size:16px}}
 </style></head>
 <body>
 <header class="brand-bar"><div class="brand-inner"><div><img class="brand-logo" src="logo.png" alt="Logo Trung tâm Cầu lông Linh Đàm"><div><div class="brand-title">LINHDAM OPEN II – 2027</div><span class="brand-sub">Khu vực Ban tổ chức</span></div></div><a class="brand-link" href="giai-dau-2027.html">Trang giải đấu</a></div></header>
@@ -149,6 +152,16 @@ input::placeholder{color:#89958c}
 <button type="button" class="stat paid" data-filter="paid" aria-pressed="false"><span>Đã thanh toán</span><strong id="nPaid">0</strong></button>
 <button type="button" class="stat done" data-filter="done" aria-pressed="false"><span>Đăng ký thành công</span><strong id="nDone">0</strong></button>
 </div>
+<section class="card tf-panel" aria-label="Thu chi giải đấu" id="tournamentFinance">
+<div class="tf-title"><div><h2>Thu – chi giải đấu</h2><p>LINHDAM OPEN II · Sổ nội bộ Ban tổ chức</p></div><div class="tf-actions"><button type="button" id="tfNewIncome" class="btn secondary" disabled>＋ Khoản thu khác</button><button type="button" id="tfNewExpense" class="btn gold" disabled>＋ Khoản chi</button></div></div>
+<div class="tf-stats" id="tfStats"></div><p class="tf-note" id="tfSummary"></p><p class="tf-note">Lệ phí được cộng tự động theo hồ sơ đã xác nhận thanh toán; mỗi hồ sơ tính một lần, hồ sơ hoàn tiền không tính. Không nhập lại lệ phí hoặc chi hoàn lệ phí đã loại khỏi tổng thu.</p>
+<div class="msg" role="status" id="tfMsg"></div>
+<form class="tf-form" id="tfForm" hidden><div class="tf-title"><h3 id="tfFormTitle">Ghi nhận thu chi</h3><button type="button" id="tfClose" class="btn secondary small">Đóng</button></div>
+<div class="tf-grid"><label class="field"><span>Loại giao dịch</span><select id="tfType"><option value="income">Khoản thu khác</option><option value="expense">Khoản chi</option></select></label><label class="field"><span>Danh mục</span><select id="tfCategory" required></select></label><label class="field"><span>Ngày ghi nhận</span><input type="date" id="tfDate" required></label><label class="field wide"><span>Nội dung khoản thu/chi</span><input id="tfDescription" maxlength="300" required placeholder="VD: Tiền thuê sân / Nhà tài trợ"></label><label class="field"><span>Người nộp / đơn vị nhận</span><input id="tfParty" maxlength="300" placeholder="Không bắt buộc"></label><label class="field"><span>Số tiền phải thu/chi (đ)</span><input type="number" id="tfAmount" min="1" max="100000000000" step="1" required placeholder="VD: 2100000"></label><label class="field"><span id="tfActualLabel">Đã thu (đ)</span><input type="number" id="tfActual" min="0" max="100000000000" step="1" required value="0"></label><label class="tf-check"><input type="checkbox" id="tfFull"> <span id="tfFullLabel">Đã thu đủ</span></label><label class="field"><span>Ngày thanh toán (nếu có)</span><input type="date" id="tfPaidOn"></label><label class="field"><span>Hình thức</span><select id="tfMethod"><option value="">Chưa ghi</option><option value="bank">Chuyển khoản</option><option value="cash">Tiền mặt</option><option value="other">Khác</option></select></label><label class="field wide"><span>Ghi chú / mã giao dịch</span><textarea id="tfNotes" maxlength="1500" placeholder="Đối soát, hóa đơn, chi tiết..."></textarea></label></div>
+<div class="tf-actions"><button type="submit" class="btn" id="tfSave">Lưu thu chi</button></div><div id="tfFormMsg" class="msg" role="status"></div></form>
+<div class="tf-filters"><label class="field"><span>Loại</span><select id="tfFilterType"><option value="all">Tất cả</option><option value="income">Thu khác</option><option value="expense">Chi</option></select></label><label class="field"><span>Trạng thái</span><select id="tfFilterStatus"><option value="active">Tất cả (không hủy)</option><option value="pending">Chưa thu/chi đủ</option><option value="settled">Đã thu/chi đủ</option><option value="void">Đã hủy ghi nhận</option></select></label><label class="field"><span>Tìm khoản</span><input type="search" id="tfSearch" placeholder="Nội dung, danh mục..."></label><button type="button" id="tfRefresh" class="btn secondary">Làm mới</button></div>
+<div class="tf-scroll" id="tfList"><div class="empty">Đang tải sổ thu chi…</div></div><div class="tf-bottom"><button type="button" id="tfExport" class="btn secondary small" disabled>Xuất thu chi CSV</button><p class="tf-note">Tổng hợp toàn giải; bộ lọc chỉ áp dụng cho danh sách khoản nhập.</p></div>
+</section>
 <section class="card event-overview" aria-label="Tiến độ nội dung"><div class="event-overview-header"><div><h2>Tiến độ theo nhóm tuổi &amp; nội dung</h2><p>Chỉ tính VĐV/cặp đã hoàn tất thanh toán và đăng ký.</p></div><a class="btn secondary" href="https://docs.google.com/spreadsheets/d/1NMa3vXGEbyWNqrv2cvXKp7zqqpLgudzuJbnXjh-xHH4/edit#gid=270099" target="_blank" rel="noopener noreferrer">Mở Google Sheet ↗</a></div><div id="eventOverview" class="event-grid"></div><div class="overview-note">Điều kiện tổ chức: đủ 16 VĐV với nội dung đơn hoặc 16 cặp đã ghép và được duyệt với nội dung đôi. Bấm nội dung để lọc hồ sơ.</div></section>
 <section class="card event-overview" aria-label="Quản lý nhu cầu ghép cặp"><div class="event-overview-header"><div><h2>Tìm đồng đội – dữ liệu trước đây</h2><p>Các yêu cầu cũ vẫn được lưu. Luồng mới là hồ sơ tự tìm đồng đội; VĐV tự kết nối và đăng ký.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn secondary" href="https://docs.google.com/spreadsheets/d/1NMa3vXGEbyWNqrv2cvXKp7zqqpLgudzuJbnXjh-xHH4/edit#gid=270107" target="_blank" rel="noopener noreferrer">Nhu cầu ban đầu ↗</a><a class="btn gold" href="https://docs.google.com/spreadsheets/d/1NMa3vXGEbyWNqrv2cvXKp7zqqpLgudzuJbnXjh-xHH4/edit#gid=270108" target="_blank" rel="noopener noreferrer">Yêu cầu chờ duyệt ↗</a></div></div><div class="overview-note">Theo dõi luồng mới tại trang Tìm đồng đội. Một hồ sơ đủ hai VĐV được tính một cặp sau khi BTC duyệt thanh toán và đăng ký. <a href="tim-dong-doi.html" target="_blank" rel="noopener">Mở trang tìm đồng đội ↗</a></div></section><div class="group-filters"><div class="field"><label for="ageFilter">Nhóm tuổi</label><select id="ageFilter"><option value="">Tất cả nhóm tuổi</option><option>U14</option><option>U16</option><option>U19</option></select></div><div class="field"><label for="eventFilter">Nội dung</label><select id="eventFilter"><option value="">Tất cả nội dung</option><option>Đơn nam</option><option>Đơn nữ</option><option>Đôi nam</option><option>Đôi nam nữ</option></select></div><button id="clearGroup" type="button" class="btn secondary">Tất cả nhóm</button></div>
 <div class="card toolbar">
@@ -346,7 +359,7 @@ function renderOverview(){
  }
 }
 function render(){
- updateStats();renderOverview();const list=$('records'),visible=filtered();list.replaceChildren();
+ updateStats();renderOverview();tfRender();const list=$('records'),visible=filtered();list.replaceChildren();
  if(!visible.length)list.append(element('div','card empty',records.length?'Không có hồ sơ phù hợp với bộ lọc.':'Chưa có hồ sơ đăng ký.'));
  else {
  const ages=['U14','U16','U19','Khác'];
@@ -373,6 +386,7 @@ async function load({initial=false,quiet=false}={}){
    for(const r of records)if(!changed(r))drafts.delete(keyOf(r));
    uncertain=false;$('loginCard').hidden=true;$('panel').hidden=false;$('key').value='';
    if(!quiet)feedback('Đã tải '+records.length+' hồ sơ.');
+   tfLoad();
    return true;
  }catch(err){feedback(err.message||'Không tải được danh sách.','error');return false}
  finally{loading=false;render()}
@@ -432,9 +446,10 @@ $('search').addEventListener('input',render);$('ageFilter').addEventListener('ch
 $('paymentFilter').addEventListener('change',manualFilter);$('statusFilter').addEventListener('change',manualFilter);$('pairFilter').addEventListener('change',render);$('avatarFilter').addEventListener('change',render);
 document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>selectFilter(btn.dataset.filter)));
 $('logout').addEventListener('click',()=>{
- if(pending||loading)return;
+ if(pending||loading||tfSaving)return;
+ if(!$('tfForm').hidden&&!window.confirm('Có khoản thu/chi chưa lưu. Đăng xuất và bỏ thay đổi?'))return;
  if(dirtyCount()&&!window.confirm('Có hồ sơ chưa lưu. Đăng xuất và bỏ các thay đổi này?'))return;
- activeKey='';records=[];recordMap.clear();drafts.clear();uncertain=false;quickFilter='all';
+ activeKey='';records=[];recordMap.clear();drafts.clear();uncertain=false;quickFilter='all';tfResetSession();
  $('search').value='';$('ageFilter').value='';$('eventFilter').value='';$('paymentFilter').value='';$('statusFilter').value='';$('pairFilter').value='';$('key').value='';
  $('records').replaceChildren();$('msg').textContent='';$('loginMsg').textContent='';$('panel').hidden=true;$('loginCard').hidden=false;$('key').focus();
 });
@@ -445,7 +460,107 @@ $('csv').addEventListener('click',()=>{
  const csv=[header,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n');
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='danh-sach-dang-ky-LinhDam-Open-II-2027.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
-window.addEventListener('beforeunload',e=>{if(pending||dirtyCount()){e.preventDefault();e.returnValue=''}});
+
+// Shared tournament ledger. Existing BTC keys are verified by the finance backend on every request.
+const TF_URL='https://tbpzglqtjyhvhbuylucb.supabase.co/functions/v1/tournament-finance';
+const TF_CATS={income:[['sponsorship','Tài trợ'],['sales','Bán hàng / dịch vụ'],['other_income','Thu khác']],expense:[['court','Thuê sân'],['shuttle','Cầu thi đấu'],['officials','Trọng tài / BTC'],['awards','Cúp / huy chương / giải thưởng'],['media','Truyền thông / in ấn'],['food','Ăn uống / nước'],['medical','Y tế'],['logistics','Hậu cần / vật tư'],['other_expense','Chi khác']]};
+let tfRows=[],tfLoaded=false,tfLoading=false,tfSaving=false,tfSeq=0,tfEditing=null,tfId=null;
+function tfCategoryLabel(r){return TF_CATS[r.entry_type]?.find(c=>c[0]===r.category)?.[1]||r.category||'—'}
+function tfDateLabel(v){return v&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v.split('-').reverse().join('/'):s(v)}
+function tfNotice(t='',kind='',form=false){const n=$(form?'tfFormMsg':'tfMsg');n.textContent=t;n.className='msg'+(kind?' '+kind:'')}
+function tfRegistrationTotals(rows){
+ const a={fee:0,paid:0,pendingFee:0,pendingCount:0,refunded:0,invalid:0};
+ for(const r of rows){const p=normalize(r.payment),v=Number(r.fee),valid=Number.isSafeInteger(v)&&v>0;if(p==='da thanh toan'){a.paid++;if(valid)a.fee+=v;else a.invalid++}else if(p==='cho doi soat'){a.pendingCount++;if(valid)a.pendingFee+=v;else a.invalid++}else if(p==='hoan tien'){a.refunded++}}
+ return a;
+}
+function tfTotals(rows){return rows.filter(r=>!r.is_void).reduce((a,r)=>{const v=Number(r.amount),paid=Number(r.settled_amount);if(r.entry_type==='income'){a.income+=paid;a.incomeDue+=v-paid}else{a.expense+=paid;a.expenseDue+=v-paid}return a},{income:0,expense:0,incomeDue:0,expenseDue:0})}
+function tfStatus(r){return r.is_void?'Đã hủy ghi nhận':Number(r.settled_amount)>=Number(r.amount)?'Đã thu/chi đủ':Number(r.settled_amount)>0?'Một phần':'Chưa thu/chi'}
+function tfFiltered(){const type=$('tfFilterType').value,status=$('tfFilterStatus').value,q=normalize($('tfSearch').value);return tfRows.filter(r=>{if(type!=='all'&&type!==r.entry_type)return false;if(status==='void'?!r.is_void:r.is_void)return false;if(status==='pending'&&Number(r.settled_amount)>=Number(r.amount)||status==='settled'&&Number(r.settled_amount)<Number(r.amount))return false;return !q||normalize([r.description,r.counterparty,r.notes,tfCategoryLabel(r)].join(' ')).includes(q)})}
+function tfButtons(){const available=!!activeKey&&tfLoaded&&!tfLoading&&!tfSaving;$('tfNewIncome').disabled=$('tfNewExpense').disabled=$('tfExport').disabled=!available;$('tfRefresh').disabled=!activeKey||tfLoading||tfSaving;$('tfSave').disabled=!available;$('tfClose').disabled=tfSaving}
+function tfRender(){
+ if(!activeKey)return;
+ const reg=tfRegistrationTotals(records),t=tfTotals(tfRows),balance=reg.fee+t.income-t.expense;
+ const stats=$('tfStats');stats.replaceChildren();
+ const vals=[['Lệ phí đã xác nhận',money(reg.fee),''],['Thu khác thực tế',tfLoaded?money(t.income):'—',''],['Chi thực tế',tfLoaded?money(t.expense):'—',''],['Số dư hiện tại',tfLoaded?money(balance):'—','balance'+(balance<0?' negative':'')]];
+ for(const [label,val,cl] of vals){const card=element('div','tf-stat '+cl);card.append(element('span','',label),element('strong','',val));stats.append(card)}
+ $('tfSummary').textContent=reg.paid+' hồ sơ đã thanh toán · '+reg.pendingCount+' chờ đối soát ('+money(reg.pendingFee)+') · '+reg.refunded+' hồ sơ hoàn tiền'+(tfLoaded?' · Còn thu khác '+money(t.incomeDue)+' · Còn phải chi '+money(t.expenseDue):'')+(reg.invalid?' · '+reg.invalid+' hồ sơ chưa có lệ phí hợp lệ, cần kiểm tra.':'');
+ tfButtons();
+ const list=$('tfList');list.replaceChildren();
+ if(!tfLoaded){list.append(element('div','empty',tfLoading?'Đang tải sổ thu chi…':'Chưa tải được sổ thu chi. Bấm Làm mới để thử lại.'));return}
+ const rows=tfFiltered();if(!rows.length){list.append(element('div','empty','Chưa có khoản thu/chi thủ công phù hợp.'));return}
+ const table=element('table','tf-table'),thead=element('thead'),head=element('tr'),body=element('tbody');
+ for(const title of ['Ngày','Khoản thu/chi','Danh mục','Phải thu/chi','Đã thu/chi','Còn lại','Trạng thái','Thao tác'])head.append(element('th','',title));
+ thead.append(head);table.append(thead,body);
+ for(const r of rows){
+  const tr=element('tr',r.is_void?'tf-void':''),date=element('td','',tfDateLabel(r.entry_date)),details=element('td'),category=element('td'),actual=element('td','sum',money(r.settled_amount)),status=element('td'),actions=element('td');
+  details.append(element('strong','',r.description));if(r.counterparty)details.append(element('small','',r.counterparty));if(r.notes)details.append(element('small','',r.notes));
+  category.append(element('strong',r.entry_type==='income'?'tf-income':'tf-expense',r.entry_type==='income'?'Thu khác':'Chi'),element('small','',tfCategoryLabel(r)));
+  if(r.settled_on)actual.append(element('small','',tfDateLabel(r.settled_on)));
+  const method={bank:'Chuyển khoản',cash:'Tiền mặt',other:'Khác'}[r.payment_method];if(method)actual.append(element('small','',method));
+  status.append(element('span','tf-pill'+(!r.is_void&&Number(r.settled_amount)<Number(r.amount)?' pending':''),tfStatus(r)));
+  const box=element('div','tf-actions');if(!r.is_void){const edit=element('button','btn secondary small','Sửa');edit.type='button';edit.disabled=tfSaving||tfLoading;edit.onclick=()=>tfOpen(r.entry_type,r);box.append(edit)}
+  const toggle=element('button','btn secondary small',r.is_void?'Khôi phục':'Hủy ghi nhận');toggle.type='button';toggle.disabled=tfSaving||tfLoading;toggle.onclick=()=>tfVoid(r);box.append(toggle);actions.append(box);
+  tr.append(date,details,category,element('td','sum',money(r.amount)),actual,element('td','sum',r.is_void?'—':money(Number(r.amount)-Number(r.settled_amount))),status,actions);body.append(tr);
+ }
+ list.append(table);
+}
+async function tfCall(action,body={}){
+ const r=await fetch(TF_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,key:activeKey,...body}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(40000)});
+ let d;try{d=await r.json()}catch{throw Error('Không nhận được dữ liệu sổ thu chi.')}
+ if(!r.ok||!d.ok)throw Error(d.message||'Không kết nối được sổ thu chi.');return d;
+}
+async function tfLoad(){
+ if(!activeKey||tfLoading||tfSaving)return;
+ const seq=++tfSeq,key=activeKey;tfLoading=true;tfNotice();tfRender();
+ try{const d=await tfCall('list');if(seq!==tfSeq||key!==activeKey)return;if(!Array.isArray(d.entries))throw Error('Dữ liệu thu chi chưa hợp lệ.');tfRows=d.entries;tfLoaded=true}
+ catch(e){if(seq===tfSeq&&key===activeKey){tfLoaded=false;tfNotice('Không tải được sổ thu chi: '+e.message,'error')}}
+ finally{if(seq===tfSeq&&key===activeKey){tfLoading=false;tfRender()}}
+}
+function tfCategories(selected=''){
+ const type=$('tfType').value,cats=TF_CATS[type]||[];const el=$('tfCategory');el.replaceChildren();for(const [value,label] of cats){const opt=element('option','',label);opt.value=value;el.append(opt)}if(cats.some(c=>c[0]===selected))el.value=selected;
+ $('tfActualLabel').textContent=type==='income'?'Đã thu thực tế (đ)':'Đã chi thực tế (đ)';$('tfFullLabel').textContent=type==='income'?'Đã thu đủ':'Đã chi đủ';
+}
+function tfClose(){if(tfSaving)return;$('tfForm').hidden=true;tfEditing=null;tfId=null;tfNotice('','',true)}
+function tfOpen(type,r=null){
+ if(!tfLoaded||tfLoading||tfSaving)return;if(!$('tfForm').hidden&&!window.confirm('Bỏ thay đổi khoản đang nhập?'))return;
+ $('tfForm').reset();tfEditing=r;tfId=r?.id||crypto.randomUUID();$('tfType').value=type;tfCategories(r?.category);
+ $('tfFormTitle').textContent=r?'Sửa khoản thu/chi':type==='income'?'Ghi khoản thu khác':'Ghi khoản chi';
+ $('tfDate').value=r?.entry_date||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ if(!$('tfDate').value){const d=new Date(Date.now()+7*3600000);$('tfDate').value=d.toISOString().slice(0,10)}
+ $('tfDescription').value=r?.description||'';$('tfParty').value=r?.counterparty||'';$('tfAmount').value=r?.amount??'';$('tfActual').value=r?.settled_amount??0;$('tfPaidOn').value=r?.settled_on||'';$('tfMethod').value=r?.payment_method||'';$('tfNotes').value=r?.notes||'';
+ $('tfFull').checked=Number($('tfAmount').value)>0&&Number($('tfAmount').value)===Number($('tfActual').value);
+ tfNotice('','',true);$('tfForm').hidden=false;$('tfForm').scrollIntoView({behavior:'smooth',block:'nearest'});tfButtons();
+}
+function tfResetSession(){++tfSeq;tfRows=[];tfLoaded=false;tfLoading=false;tfSaving=false;tfClose();$('tfStats').replaceChildren();$('tfList').replaceChildren();$('tfSummary').textContent='';tfNotice();tfButtons()}
+$('tfRefresh').onclick=tfLoad;$('tfNewIncome').onclick=()=>tfOpen('income');$('tfNewExpense').onclick=()=>tfOpen('expense');$('tfClose').onclick=tfClose;
+$('tfType').onchange=()=>tfCategories();$('tfFilterType').onchange=$('tfFilterStatus').onchange=$('tfSearch').oninput=tfRender;
+$('tfFull').onchange=()=>{if($('tfFull').checked)$('tfActual').value=$('tfAmount').value||0};
+$('tfAmount').oninput=()=>{if($('tfFull').checked)$('tfActual').value=$('tfAmount').value||0};
+$('tfActual').oninput=()=>{$('tfFull').checked=Number($('tfAmount').value)>0&&Number($('tfAmount').value)===Number($('tfActual').value)};
+$('tfForm').onsubmit=async e=>{
+ e.preventDefault();if(tfLoading||tfSaving||!tfLoaded||!tfId)return;
+ const amount=Number($('tfAmount').value),paid=Number($('tfActual').value),desc=$('tfDescription').value.trim(),date=$('tfDate').value;
+ if(!desc||!date||!Number.isSafeInteger(amount)||amount<1||amount>100000000000||!Number.isSafeInteger(paid)||paid<0||paid>amount){tfNotice('Kiểm tra nội dung, ngày và số tiền. Đã thu/chi không vượt số tiền ghi nhận.','error',true);return}
+ const data={id:tfId,updated_at:tfEditing?.updated_at||null,entry_type:$('tfType').value,category:$('tfCategory').value,entry_date:date,description:desc,counterparty:$('tfParty').value.trim(),amount,settled_amount:paid,settled_on:paid?$('tfPaidOn').value||null:null,payment_method:$('tfMethod').value||null,notes:$('tfNotes').value.trim()};
+ tfSaving=true;tfNotice('Đang lưu…','',true);tfRender();
+ try{const d=await tfCall('save',data);const row=d.entry;if(!row)throw Error('Chưa nhận xác nhận lưu. Hãy làm mới để kiểm tra.');
+ tfRows=[row,...tfRows.filter(r=>r.id!==row.id)].sort((a,b)=>b.entry_date.localeCompare(a.entry_date));tfSaving=false;tfClose();tfNotice('Đã lưu khoản thu/chi.');tfRender()}
+ catch(e){tfNotice('Không lưu được: '+e.message,'error',true)}
+ finally{tfSaving=false;tfRender()}
+};
+async function tfVoid(r){
+ if(!tfLoaded||tfSaving||tfLoading)return;
+ if(!window.confirm(r.is_void?'Khôi phục khoản '+r.description+' vào sổ?':'Hủy ghi nhận khoản '+r.description+'? Chỉ thực hiện với khoản ghi nhầm; không phải hoàn tiền. Lịch sử vẫn được giữ.'))return;
+ tfSaving=true;tfRender();try{const d=await tfCall('void',{id:r.id,updated_at:r.updated_at,is_void:!r.is_void});if(!d.entry)throw Error('Chưa nhận xác nhận cập nhật.');tfRows=tfRows.map(x=>x.id===r.id?d.entry:x);tfNotice(r.is_void?'Đã khôi phục khoản thu/chi.':'Đã hủy ghi nhận khoản thu/chi.')}
+ catch(e){tfNotice(e.message,'error')}finally{tfSaving=false;tfRender()}
+}
+$('tfExport').onclick=()=>{
+ if(!tfLoaded)return;const a=tfRegistrationTotals(records),t=tfTotals(tfRows),header=['Ngày','Loại','Danh mục','Nội dung','Người/đơn vị','Phải thu/chi','Đã thu/chi','Còn lại','Trạng thái','Ngày thanh toán','Hình thức','Ghi chú'];
+ const rows=[header,['','Thu tự động','Lệ phí đăng ký','Tổng hồ sơ thanh toán xác nhận ('+a.paid+')','',a.fee,a.fee,0,'Đã thanh toán','','','Hồ sơ hoàn tiền bị loại'],...tfRows.map(r=>[r.entry_date,r.entry_type==='income'?'Thu khác':'Chi',tfCategoryLabel(r),r.description,r.counterparty,r.amount,r.settled_amount,r.is_void?'':Number(r.amount)-Number(r.settled_amount),tfStatus(r),r.settled_on,{bank:'Chuyển khoản',cash:'Tiền mặt',other:'Khác'}[r.payment_method]||'',r.notes]),['','Tổng hợp','','Số dư thực tế','','',a.fee+t.income-t.expense,'','','','','']];
+ const blob=new Blob(['\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='thu-chi-LINHDAM-OPEN-II-2027.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+
+window.addEventListener('beforeunload',e=>{if(pending||dirtyCount()||tfSaving||!$('tfForm').hidden){e.preventDefault();e.returnValue=''}});
 </script>
 </body></html>
 
