@@ -723,6 +723,32 @@ th{font-weight:800;letter-spacing:.055em}
 .private-payment-caption{font-size:12px;font-weight:800;color:var(--g,#17653e);margin-bottom:4px}.private-payment-cycles{padding:10px 14px;border-top:1px solid #dce8df;display:flex;flex-direction:column;gap:5px}.private-payment-chips{display:flex;gap:8px;flex-wrap:wrap}.private-payment-chips span{background:#edf5ef;border:1px solid #d8e6dc;border-radius:7px;padding:5px 8px;font-size:13px;color:#34543f}.private-payment-cycles small{font-size:12px}
 .court-ledger-filters{margin:14px 0;align-items:end}.court-ledger-panel .stats{margin-bottom:10px}.court-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.court-split>div{background:#f2f8f3;border:1px solid #d9e8dc;border-radius:11px;padding:12px}.court-split strong{color:var(--g,#157548)}.court-ledger-form{padding:16px;border:1px solid #d8e5dc;border-radius:13px;background:#f7fbf8;margin:14px 0}.court-ledger-form.hidden{display:none}.court-kind-choices{border:0;display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:10px 0 14px}.court-kind-choices legend{font-weight:700;margin-bottom:7px}.court-kind-choices label{display:flex;align-items:center;gap:8px;margin:0;padding:10px 14px;border:1px solid #c8dbc9;border-radius:10px;background:#fff;cursor:pointer}.court-kind-choices label:has(input:checked){border-color:#167345;background:#eaf6ee;color:#12633a}.court-kind-choices input,.court-checkbox input{width:18px!important;height:18px!important;margin:0!important;accent-color:#167345}.court-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 15px}.court-form-grid>label{margin:0}.court-form-grid .court-checkbox{display:flex;align-items:center;gap:9px;align-self:end;padding:10px 0}.court-ledger-table{min-width:940px}.court-ledger-table td{vertical-align:top}.court-ledger-table small{display:block;font-size:12px;margin-top:4px;color:#597465;white-space:normal}.court-ledger-table button{font-size:12px;white-space:nowrap;padding:7px 10px;margin:2px 0}.court-ledger-table .money{white-space:nowrap;font-variant-numeric:tabular-nums}.court-ledger-table .court-action{display:flex;flex-direction:column;gap:3px}.court-ledger-table .court-paid{color:#14783b;font-weight:700}.court-ledger-table .court-unpaid{color:#aa6415;font-weight:700}.court-ledger-panel textarea{width:100%}.court-ledger-panel .court-split small{display:block;margin-top:4px}@media(max-width:650px){.court-form-grid,.court-split{grid-template-columns:1fr}.court-ledger-filters>*{min-width:140px}.court-ledger-form{padding:12px}.court-kind-choices label{flex:1;justify-content:center}}
 .renewal-badge{display:inline-block;margin:3px 2px;padding:3px 8px;border-radius:7px;font-size:11px;font-weight:750;white-space:normal;line-height:1.3}.renewal-badge.renewal-low{background:#ffedb0;color:#77520a;border:1px solid #e9ce75}.renewal-badge.renewal-empty{background:#fbe1dc;color:#982e22;border:1px solid #e9b6ac}.renewal-cell-low{background:#fff1bd!important;color:#71500b!important;font-weight:750}.renewal-cell-empty{background:#fce4df!important;color:#982e22!important;font-weight:750}[data-opening-row][data-renewal="low"] td{background:#fff9e8}[data-opening-row][data-renewal="empty"] td{background:#fff1ee}.renewal-help{margin:8px 0;line-height:1.5}
+
+.quick-attendance{border:1px solid #d9e6dc;border-radius:15px;background:#fff;padding:13px;margin:12px 0 16px;min-width:0}
+.quick-attendance h3{margin:0 0 4px;font-size:18px;color:#075d32}
+.quick-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.quick-tools label{margin:0;min-width:0;display:block;font-size:13px}
+.quick-tools input,.quick-tools select{width:100%;min-width:0;min-height:46px;font-size:16px}
+.quick-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.quick-counts div{padding:9px 5px;border-radius:9px;background:#f0f5f0;text-align:center;font-size:12px}
+.quick-counts strong{display:block;color:#075d32;font-size:21px}
+.quick-list{display:grid;gap:8px}
+.quick-row{display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:7px;align-items:stretch;min-width:0}
+.quick-attendance .quick-tap{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;width:100%;min-height:65px;min-width:0;padding:11px 12px;background:#f8faf8;color:#213b2a;border:1px solid #dce7dd;border-radius:12px;box-shadow:none;white-space:normal;font-size:15px;line-height:1.4;touch-action:manipulation}
+.quick-tap strong{overflow-wrap:anywhere;font-size:15px}
+.quick-tap small{display:block;font-size:12px;margin-top:2px;font-weight:600;color:inherit}
+.quick-icon{flex:none;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-size:17px;background:#e4eee5;color:#075d32}
+.quick-attendance .quick-tap.present{background:#e0f3e4;border-color:#9dcea8;color:#075d32}
+.quick-attendance .quick-tap.trial,.quick-attendance .quick-tap.dropin{background:#fff6d9;border-color:#e5cf8b;color:#735b13}
+.quick-attendance .quick-tap.absent{background:#fbe8e6;border-color:#ecc4be;color:#a03a35}
+.quick-attendance .quick-extra{width:100%;min-width:0;min-height:48px;align-self:center;font-size:13px;padding:8px 3px}
+.quick-feedback{min-height:20px;margin:8px 0 3px;font-size:13px;overflow-wrap:anywhere;color:#075d32}
+.quick-feedback.error{color:#a32626}
+.quick-attendance button:disabled,.quick-attendance select:disabled{opacity:.65;cursor:default}
+.roster-history{margin:12px 0;border:1px solid #dce7dd;border-radius:12px;padding:10px;min-width:0}
+.roster-history>summary{cursor:pointer;color:#075d32;font-weight:800;font-size:15px;padding:8px 2px;min-height:38px}
+@media(max-width:600px){.quick-attendance{padding:11px}.quick-tools{grid-template-columns:1fr;gap:8px}.quick-attendance .quick-tap{min-height:68px}.quick-row{grid-template-columns:minmax(0,1fr) 76px}.quick-tap strong{font-size:16px}.quick-attendance .quick-extra{font-size:12px}.roster-history{padding:7px}}
+
 </style><style id="annual-summary-style">
 .annual-summary-panel{border-color:#dce9de;background:linear-gradient(145deg,#fff,#f8fcf8)}
 .annual-summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
@@ -1189,11 +1215,90 @@ function bindOpeningRoster(host){
  const run=()=>{const q=normalizePrivateSearch(search.value);host.querySelectorAll('[data-opening-row]').forEach(row=>{const status=filter.value;row.style.display=normalizePrivateSearch(row.cells[0].textContent).includes(q)&&(status==='all'||(status==='unresolved'?row.dataset.balanceUnknown==='true':status==='renewal'?!!row.dataset.renewal:status==='renewal-low'?row.dataset.renewal==='low':status==='renewal-empty'?row.dataset.renewal==='empty':row.dataset.rosterState===status))?'':'none';});};
  search.oninput=run;filter.onchange=run;
 }
+const QUICK_SHEET_CLASS='43e32928-f94a-4ac6-8733-36e98cb1da23';
+let quickSheetTimer=null,quickSheetRunning=false,quickSheetWaiting=false,quickSheetNotify=null;
+function queueQuickSheet(notify){
+ quickSheetNotify=notify;quickSheetWaiting=true;clearTimeout(quickSheetTimer);
+ quickSheetTimer=setTimeout(async function flush(){
+  if(quickSheetRunning)return;
+  quickSheetRunning=true;
+  while(quickSheetWaiting){quickSheetWaiting=false;const ok=await syncAttendanceToGoogleSheets(true);if(!quickSheetWaiting)quickSheetNotify?.(ok)}
+  quickSheetRunning=false;
+ },400);
+}
+function quickDateVN(){return new Date(Date.now()+7*3600000).toISOString().slice(0,10)}
+function mountQuickAttendance(host,opts){
+ const {classId,hostId,readOnly,dates,enrollments,opening,markMap,isTenLessonIntroClass,monthlyClass,openingRows}=opts;
+ const panel=host.querySelector('[data-quick-panel]'),history=host.querySelector('[data-roster-history]');
+ if(!panel)return;
+ const today=quickDateVN(),pending=new Set(),esc=escapeMessageHtml;
+ const format=entry=>{const i=dates.indexOf(entry);return (entry.holiday?'NT':isTenLessonIntroClass?(i===0?'Học thử':'B'+i):'B'+(i+1))+' · '+fmtDate(entry.date)+(entry.holiday?' – Nghỉ Tết':'')};
+ let selected=dates.find(d=>host.dataset.quickClass===classId&&d.date===host.dataset.quickDate)||dates.find(d=>d.date===today)||[...dates].reverse().find(d=>!d.holiday&&d.date<=today)||dates[0];
+ host.dataset.quickClass=classId;host.dataset.quickDate=selected?.date||'';
+ panel.innerHTML='<h3>Điểm danh từng buổi</h3><div class="muted small">Chạm tên học viên để ghi nhận có mặt. Chọn Khác để chỉnh trạng thái.</div><div class="quick-tools"><label>Buổi học<select data-quick-date aria-label="Chọn buổi học">'+dates.map(d=>'<option value="'+d.date+'" '+(d===selected?'selected':'')+'>'+esc(format(d))+'</option>').join('')+'</select></label><label>Tìm học viên<input type="search" data-quick-search placeholder="Nhập tên học viên" autocomplete="off"></label></div><div class="quick-counts" data-quick-counts></div><p data-quick-feedback class="quick-feedback" role="status" aria-live="polite"></p><div data-quick-list class="quick-list"></div>';
+ const picker=panel.querySelector('[data-quick-date]'),search=panel.querySelector('[data-quick-search]'),list=panel.querySelector('[data-quick-list]'),counts=panel.querySelector('[data-quick-counts]'),feedback=panel.querySelector('[data-quick-feedback]');
+ let stale=false;
+ const active=()=>host.querySelector('[data-quick-panel]')===panel;
+ function say(message,error=false){if(active()){feedback.textContent=message;feedback.classList.toggle('error',error)}}
+ const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+ const trialDate=en=>opening.byEnrollment.has(en.id)?null:(en.trial_session_date||dates[0]?.date);
+ const eligible=en=>selected&&!selected.holiday&&!(monthlyClass&&en.start_date?selected.date<en.start_date:trialDate(en)&&selected.date<trialDate(en));
+ const statusInfo=code=>code==='X'?['Có mặt','✓','present']:code==='D'?['Buổi lẻ đã thanh toán','D','dropin']:code==='N'?['Nghỉ','N','absent']:code==='TRIAL'||code==='1'?['Học thử','1','trial']:code?['Đã ghi nhận','•','']:['Chạm để điểm danh','+',''];
+ function render(){
+  picker.disabled=pending.size>0||!dates.length;
+  const eligibleRows=enrollments.filter(eligible);
+  const records=eligibleRows.map(en=>markMap.get(en.id+'|'+selected.sessionNo));
+  const present=records.filter(m=>m&&['X','D','TRIAL','1'].includes(m.attendance_code)).length,absent=records.filter(m=>m?.attendance_code==='N').length,unmarked=records.filter(m=>!m).length;
+  counts.innerHTML='<div><strong>'+present+'</strong>Có mặt</div><div><strong>'+absent+'</strong>Nghỉ</div><div><strong>'+unmarked+'</strong>Chưa điểm danh</div>';
+  if(!selected||selected.holiday){list.innerHTML='<p class="muted small">'+(selected?.holiday?'NT – Nghỉ Tết, không tính buổi.':'Chưa có lịch học.')+'</p>';return}
+  const future=selected.date>today,q=normalize(search.value.trim());
+  list.innerHTML=eligibleRows.filter(en=>normalize(en.students?.full_name).includes(q)).map(en=>{
+   const key=en.id+'|'+selected.sessionNo,m=markMap.get(key),code=m?.attendance_code||'',info=statusInfo(code),trial=selected.date===trialDate(en),busy=pending.has(key),disabled=future||busy;
+   const status=busy?'Đang lưu...':future&&!code?'Chưa tới ngày học':!code&&trial?'Chạm để ghi học thử':info[0];
+   return '<div class="quick-row"><button class="quick-tap '+info[2]+'" type="button" data-quick-tap="'+en.id+'" '+(disabled?'disabled':'')+'><span><strong>'+esc(en.students?.full_name||'Học viên')+'</strong><small>'+esc(status)+'</small></span><span class="quick-icon" aria-hidden="true">'+info[1]+'</span></button><select class="quick-extra" aria-label="Đổi trạng thái '+esc(en.students?.full_name||'học viên')+'" data-quick-extra="'+en.id+'" '+(disabled?'disabled':'')+'><option value="" selected>Khác ▾</option><option value="X">Có mặt (X)</option>'+(trial||code==='TRIAL'||code==='1'?'<option value="TRIAL">Học thử (1)</option>':'')+'<option value="N">Nghỉ (N)</option><option value="D">Buổi lẻ (D)</option>'+(code?'<option value="CLEAR">Bỏ dấu</option>':'')+'</select></div>';
+  }).join('')||'<p class="muted small">Không có học viên phù hợp.</p>';
+  if(future)say('Chưa đến ngày học; chưa thể điểm danh trước.');
+ }
+ async function save(id,code){
+  const en=enrollments.find(e=>e.id===id),entry=selected;
+  if(!en||!entry||!eligible(en)||entry.date>today)return;
+  const key=id+'|'+entry.sessionNo,old=markMap.get(key);
+  if(pending.has(key)||code===old?.attendance_code||(!code&&!old))return;
+  if(old?.attendance_code==='D'&&code!=='D'&&!confirm('Buổi này đã ghi D – buổi lẻ đã thanh toán. Bạn có chắc muốn thay đổi không?')){render();return}
+  pending.add(key);render();say('Đang lưu điểm danh...');
+  try{
+   let result;
+   const fields='id,enrollment_id,student_id,session_no,session_date,attendance_code,recorded_by';
+   if(!code)result=await sb.from('student_attendance').delete().eq('id',old.id).eq('attendance_code',old.attendance_code).select('id').maybeSingle();
+   else if(old)result=await sb.from('student_attendance').update({attendance_code:code,paid_separately:code==='D',recorded_by:user.id}).eq('id',old.id).eq('attendance_code',old.attendance_code).select(fields).maybeSingle();
+   else result=await sb.from('student_attendance').insert({enrollment_id:id,student_id:en.student_id,class_id:classId,session_no:entry.sessionNo,session_date:entry.date,attendance_code:code,paid_separately:code==='D',amount:0,recorded_by:user.id}).select(fields).single();
+   if(result.error||!result.data)throw new Error(result.error?.message||'Dữ liệu vừa thay đổi ở thiết bị khác. Hãy làm mới trước khi thử lại.');
+   if(code)markMap.set(key,result.data);else markMap.delete(key);
+   stale=true;
+   if(active()&&monthlyClass&&host.querySelector('[data-quick-opening]')){host.querySelector('[data-quick-opening]').innerHTML=openingRosterSection(openingProgress(openingRows,[...markMap.values()]));bindOpeningRoster(host)}
+   if(active()&&history)history.open=false;
+   say('Đã lưu điểm danh trên web ✓'+(classId===QUICK_SHEET_CLASS?' · Chờ đồng bộ Sheet':''));
+   if(classId===QUICK_SHEET_CLASS)queueQuickSheet(ok=>say(ok?'Đã lưu và đồng bộ Google Sheet ✓':'Đã lưu trên web · Sheet chưa đồng bộ, hãy thử làm mới.',!ok));
+  }catch(e){say('Không lưu được: '+(e.message||e),true)}
+  finally{pending.delete(key);if(active())render()}
+ }
+ picker.onchange=()=>{selected=dates.find(d=>d.date===picker.value);host.dataset.quickDate=selected?.date||'';say('');render()};
+ search.oninput=render;
+ list.onclick=ev=>{const btn=ev.target.closest('[data-quick-tap]');if(!btn||btn.disabled)return;const en=enrollments.find(e=>e.id===btn.dataset.quickTap);if(!en||!selected)return;const m=markMap.get(en.id+'|'+selected.sessionNo);if(m){if(m.attendance_code==='D'){say('Buổi lẻ đã thanh toán. Dùng mục Khác nếu cần chỉnh.');return}if(confirm('Bỏ dấu điểm danh của '+(en.students?.full_name||'học viên')+'?'))save(en.id,'')}else save(en.id,selected.date===trialDate(en)?'TRIAL':'X')};
+ list.onchange=ev=>{const sel=ev.target.closest('[data-quick-extra]');if(sel&&sel.value){const code=sel.value;sel.value='';save(sel.dataset.quickExtra,code==='CLEAR'?'':code)}};
+ if(history)host.dataset.quickHistoryOpen=history.open?'yes':'';
+ if(history)history.ontoggle=()=>{if(history.open&&stale){if(pending.size){history.open=false;say('Đợi lưu xong rồi mở lịch sử.');return}host.dataset.quickHistoryOpen='yes';loadGroupRoster(classId,hostId,readOnly)}else host.dataset.quickHistoryOpen=history.open?'yes':''};
+ render();
+}
+
 async function loadGroupRoster(classId,hostId,readOnly=false){
  const host=$(hostId);if(!host)return;
  const isAdmin=hostId==='adminGroupRoster';
  const managerCanManage=profile?.role!=='manager'||classId==='43e32928-f94a-4ac6-8733-36e98cb1da23';
  const managerReadOnly=profile?.role==='manager'&&!managerCanManage;
+ const quickEditable=!isAdmin&&!readOnly&&!managerReadOnly;
+ const reopenHistory=host.dataset.quickClass===classId&&host.dataset.quickHistoryOpen==='yes';
+ const loadToken=String(Number(host.dataset.rosterLoad||0)+1);host.dataset.rosterLoad=loadToken;
  const monthlyClass=classId===MONTHLY_8_CLASS_ID;
  const selectedMonth=monthlyClass?(host.dataset.rosterMonth||(isAdmin?$('adminMonth')?.value:$('monthPick')?.value)||localDate(new Date()).slice(0,7)):null;
  host.innerHTML='<p class="muted small">Đang tải danh sách học viên...</p>';
@@ -1204,13 +1309,14 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
   sb.from('attendance').select('class_id,coach_id,session_date').eq('class_id',classId).order('session_date'),
   monthlyClass?sb.from('class_2027_opening_roster').select('*').eq('class_id',classId):Promise.resolve({data:[]})
  ]);
+ if(host.dataset.rosterLoad!==loadToken)return;
  if(cErr||eErr||mErr||aErr||openingResult.error){host.innerHTML='<p class="notice error">'+escapeMessageHtml((cErr||eErr||mErr||aErr||openingResult.error).message)+'</p>';return}
  const enrollments=(enrollmentsRaw||[]).filter(e=>!monthlyClass||!e.start_date||e.start_date<=lastDayOfMonth(selectedMonth));
  const isCarryMonth=monthlyClass&&selectedMonth>='2027-01';
  const opening=openingProgress(openingResult.data||[],marks||[]);
  if(!sheetsInitialSyncDone&&classRow?.title==='Lớp cơ bản – ca sáng'&&classRow?.venue==='Sân 32 Đại Từ'){
   sheetsInitialSyncDone=true;
-  await syncAttendanceToGoogleSheets(true);
+  queueQuickSheet(()=>{});
  }
  const isTenLessonIntroClass=classRow?.title==='Lớp cơ bản – ca sáng'&&classRow?.venue==='Sân 32 Đại Từ';
  const scheduledDates=monthlyClass?monthlyEightSessions(classRow||{},selectedMonth):scheduledClassSessions(classRow||{}).map((date,i)=>({date,sessionNo:i+1}));
@@ -1222,6 +1328,7 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
  const allIds=[...new Set([...recorderIds,...teacherIds])];
  let profiles=[];
  if(allIds.length){const pr=await sb.from('profiles').select('id,full_name').in('id',allIds);if(pr.error){host.innerHTML='<p class="notice error">'+escapeMessageHtml(pr.error.message)+'</p>';return}profiles=pr.data||[]}
+ if(host.dataset.rosterLoad!==loadToken)return;
  const profileName=id=>(profiles.find(p=>p.id===id)||{}).full_name||'HLV';
  const markMap=new Map((marks||[]).map(m=>[m.enrollment_id+'|'+m.session_no,m]));
  const sessionHeaders=dates.map((entry,i)=>{
@@ -1263,7 +1370,8 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
  const adminSummary=isAdmin&&isCarryMonth?'<p class="muted small">Học phí chuyển tiếp chưa đối soát; không suy diễn từ ô HP hoặc số dư buổi.</p>':isAdmin?'<div class="stats roster-admin-stats"><div class="stat"><span class="muted small">Học viên</span><b>'+(enrollments||[]).length+'</b></div><div class="stat"><span class="muted small">Tổng học phí</span><b>'+totalTuition.toLocaleString('vi-VN')+'đ</b></div><div class="stat"><span class="muted small">Đã thu</span><b>'+totalPaid.toLocaleString('vi-VN')+'đ</b></div><div class="stat"><span class="muted small">Còn phải thu</span><b>'+Math.max(0,totalTuition-totalPaid).toLocaleString('vi-VN')+'đ</b></div></div>':'';
  const help=isAdmin?'Admin theo dõi gói học, học phí và số tiền đã thu. Ô vàng là buổi học thử đầu tiên; cột HLV ở tiêu đề cho biết người dạy buổi đó.':(managerReadOnly?'Chế độ theo dõi: chỉ xem danh sách, tiến độ và lịch sử điểm danh; không thể thay đổi dữ liệu.':'HLV / Quản lý lớp Đại Từ chọn trạng thái điểm danh tại từng buổi. Ô vàng = buổi học thử đầu tiên; ô trắng = chưa ghi nhận.');
  const monthControl=monthlyClass?'<div class="row" style="align-items:end;justify-content:space-between;margin:8px 0 12px"><div><strong style="color:var(--g)">ĐIỂM DANH THEO THÁNG</strong><div class="muted small">Hiển thị toàn bộ buổi thứ 7/CN trong tháng · NT = Nghỉ Tết, không tính buổi</div></div><label style="min-width:170px;margin:0">Tháng điểm danh<input type="month" data-roster-month-picker value="'+selectedMonth+'"></label></div>':'';
- host.innerHTML=monthControl+(monthlyClass&&!isCarryMonth?'<button type="button" class="secondary" data-opening-jump style="margin:8px 0">Xem toàn bộ danh sách chuyển tiếp 2027</button>':'')+(isCarryMonth?openingRosterSection(opening):'')+adminSummary+'<div class="roster-help"><p>'+help+'</p>'+trialHint+'</div>'+addForm+'<div class="scroll"><table class="matrix-table roster-matrix" style="min-width:max-content"><thead><tr><th>STT</th><th>HỌ TÊN</th><th>SĐT PHỤ HUYNH</th>'+sessionHeaders+'<th>TỔNG X</th><th>BUỔI LẺ D</th>'+financeHeaders+'</tr></thead><tbody>'+(studentRows||'<tr><td colspan="'+(5+dates.length+(isAdmin?6:0))+'" class="muted">Chưa có học viên đăng ký lớp này.</td></tr>')+'</tbody></table></div>';
+ host.innerHTML=monthControl+(quickEditable?'<section class="quick-attendance" data-quick-panel></section>':'')+(monthlyClass&&!isCarryMonth?'<button type="button" class="secondary" data-opening-jump style="margin:8px 0">Xem toàn bộ danh sách chuyển tiếp 2027</button>':'')+(isCarryMonth?(quickEditable?'<div data-quick-opening>'+openingRosterSection(opening)+'</div>':openingRosterSection(opening)):'')+adminSummary+'<div class="roster-help"><p>'+help+'</p>'+trialHint+'</div>'+addForm+(quickEditable?'<details class="roster-history" data-roster-history '+(reopenHistory?'open':'')+'><summary>Xem bảng điểm danh đầy đủ / lịch sử</summary>':'')+'<div class="scroll"><table class="matrix-table roster-matrix" style="min-width:max-content"><thead><tr><th>STT</th><th>HỌ TÊN</th><th>SĐT PHỤ HUYNH</th>'+sessionHeaders+'<th>TỔNG X</th><th>BUỔI LẺ D</th>'+financeHeaders+'</tr></thead><tbody>'+(studentRows||'<tr><td colspan="'+(5+dates.length+(isAdmin?6:0))+'" class="muted">Chưa có học viên đăng ký lớp này.</td></tr>')+'</tbody></table></div>'+(quickEditable?'</details>':'');
+ if(quickEditable)mountQuickAttendance(host,{classId,hostId,readOnly,dates,enrollments,opening,markMap,isTenLessonIntroClass,monthlyClass,openingRows:openingResult.data||[]});
  if(isAdmin&&monthlyClass){
   const links=document.createElement('div');links.className='row';links.style.cssText='gap:8px;flex-wrap:wrap;margin:10px 0';
   links.innerHTML='<a class="secondary" style="padding:9px 13px;border-radius:9px;text-decoration:none;font-weight:700" href="https://docs.google.com/spreadsheets/d/1u4LwyVno6Bo5mR4YMCyX38hHKk5MisPPINWJdi1dPyo/edit?gid=1064688570#gid=1064688570" target="_blank" rel="noopener noreferrer">Mở Sheet tháng 1/2027</a><a class="secondary" style="padding:9px 13px;border-radius:9px;text-decoration:none;font-weight:700" href="https://docs.google.com/spreadsheets/d/1u4LwyVno6Bo5mR4YMCyX38hHKk5MisPPINWJdi1dPyo/edit?gid=2027012701#gid=2027012701" target="_blank" rel="noopener noreferrer">Đối soát chuyển năm 2027</a>';
@@ -1283,7 +1391,7 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
   if(studentError){alert('Không thêm được học viên: '+studentError.message);addButton.disabled=false;addButton.textContent='＋ Thêm học viên';return}
   const {error:enrollError}=await sb.from('course_enrollments').insert({student_id:student.id,class_id:classId,course_name:classRow.title,package_price:0,status:'active',start_date:trialDate,trial_session_date:trialDate,notes:'Học viên mới; Admin cập nhật gói học và học phí.'});
   if(enrollError){alert('Đã tạo hồ sơ học viên nhưng chưa thêm được vào lớp: '+enrollError.message);addButton.disabled=false;addButton.textContent='＋ Thêm học viên';return}
-  await syncAttendanceToGoogleSheets(false);
+  if(classId===QUICK_SHEET_CLASS)queueQuickSheet(ok=>{if(!ok)alert('Đã lưu trên web nhưng Sheet chưa đồng bộ. Hãy làm mới để thử lại.')});
   await loadGroupRoster(classId,hostId,readOnly);
  };
  if(!readOnly&&!managerReadOnly){
@@ -1295,7 +1403,7 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
     ?await sb.from('student_attendance').upsert({enrollment_id:enrollmentId,student_id:studentId,class_id:classId,session_no:sessionNo,session_date:date,attendance_code:code,paid_separately:code==='D',amount:0,recorded_by:user.id},{onConflict:'enrollment_id,session_no'})
     :await sb.from('student_attendance').delete().eq('id',existing?.id||'00000000-0000-0000-0000-000000000000');
    if(result.error){alert('Không lưu được điểm danh: '+result.error.message);sel.disabled=false;return}
-   await syncAttendanceToGoogleSheets(false);
+   if(classId===QUICK_SHEET_CLASS)queueQuickSheet(ok=>{if(!ok)alert('Đã lưu trên web nhưng Sheet chưa đồng bộ. Hãy làm mới để thử lại.')});
    await loadGroupRoster(classId,hostId,false);
   });
  }
