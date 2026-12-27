@@ -911,6 +911,15 @@ body:has(#app:not(.hidden))>.portal-hero{display:none}
 @media(max-width:899px){
  #app .roster-matrix thead .roster-teachers{max-width:106px;font-size:11px}
 }
+.diligence-table th,.diligence-table td{vertical-align:middle}
+.diligence-table th:first-child,.diligence-table td:first-child{width:55px;text-align:center}
+.diligence-rank{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:8px;background:#edf3ee;color:#376149;font-weight:750}
+.diligence-rank.first{background:#fff0bb;color:#755508}
+.diligence-rate{display:flex;align-items:center;gap:9px;min-width:102px;white-space:nowrap}
+.diligence-rate strong{min-width:48px;color:#075d32;text-align:right;font-variant-numeric:tabular-nums}
+.diligence-meter{width:88px;height:7px;border-radius:9px;background:#e3ebe4;overflow:hidden;flex:1}
+.diligence-meter i{display:block;height:100%;background:#2e995d;border-radius:9px}
+@media(max-width:600px){#app .diligence-table{min-width:0;font-size:12px}#app .diligence-table th,#app .diligence-table td{padding:9px 5px;font-size:12px}.diligence-table th:first-child,.diligence-table td:first-child{width:34px}.diligence-rank{min-width:24px;height:24px}.diligence-rate{min-width:0}.diligence-meter{display:none}.diligence-rate strong{min-width:42px}.diligence-table td:nth-child(2){min-width:115px;overflow-wrap:anywhere}}
 </style>
 <link rel="stylesheet" href="ld-typography.css">
 </head><body>
@@ -961,7 +970,7 @@ body:has(#app:not(.hidden))>.portal-hero{display:none}
 <nav class="portal-task-nav" aria-label="Điều hướng HLV"><details class="portal-nav-group"><summary>Lịch dạy & điểm danh<span class="portal-chevron" aria-hidden="true"></span></summary><div class="portal-menu-list"><button type="button" class="portal-nav-item active" data-coach-target="coachWorkGroup">Lớp nhóm</button><button type="button" class="portal-nav-item" data-coach-target="coachPrivateGroup">Lớp kèm riêng 1-1</button></div></details><details class="portal-nav-group"><summary>Báo cáo<span class="portal-chevron" aria-hidden="true"></span></summary><div class="portal-menu-list"><button type="button" class="portal-nav-item" data-coach-target="coachProgressGroup">Tiến độ học viên</button><button type="button" class="portal-nav-item" data-coach-target="coachSummaryGroup">Tổng hợp công dạy</button></div></details></nav>
 <div id="coachSchedulePanel" class="panel"><div class="topline"><div><h2>Lịch dạy của tôi</h2><p class="muted small">Chỉ hiển thị các lớp ADMIN đã phân công cho tài khoản này.</p></div><input id="monthPick" type="month" style="max-width:190px"></div><label for="coachClassSelect">Chọn lớp đang phụ trách</label><select id="coachClassSelect" class="class-picker"></select><div id="coachClasses"></div><div class="group-roster-inline"><div class="topline" style="margin:16px 0 8px"><div><h3 style="margin:0;color:var(--g)">Điểm danh lớp đang mở</h3><p class="muted small" style="margin:4px 0 0">Điểm danh theo từng buổi học của lớp đang chọn; khóa theo gói hiển thị đủ số buổi đã đăng ký.</p></div><span class="tag">ĐIỂM DANH THEO BUỔI</span></div><div id="groupRoster"><p class="muted small">Chọn lớp để tải danh sách học viên.</p></div></div></div>
 <div id="coachProgressPanel" class="panel">
- <div class="topline"><div><h2>Sự chăm chỉ của học viên</h2><p class="muted small">Theo dõi số buổi học chính thức trong tháng hoặc lũy kế. Không tính buổi học thử.</p></div><div class="row" style="gap:8px"><button type="button" class="secondary" id="exportStudentProgress">↓ Tải báo cáo</button><button type="button" class="secondary" id="refreshStudentProgress">↻ Tra cứu</button></div></div>
+ <div class="topline"><div><h2>Xếp hạng chăm chỉ</h2><p class="muted small">Tỷ lệ số buổi đã học trên số buổi chính thức theo lịch. Không tính học thử hoặc ngày nghỉ Tết.</p></div><div class="row" style="gap:8px"><button type="button" class="secondary" id="exportStudentProgress">↓ Tải báo cáo</button><button type="button" class="secondary" id="refreshStudentProgress">↻ Tra cứu</button></div></div>
  <div class="row" style="align-items:end;gap:12px;flex-wrap:wrap;margin:12px 0">
   <label style="min-width:190px;flex:1">Phạm vi báo cáo<select id="progressMode"><option value="month">Theo tháng</option><option value="all">Từ ngày bắt đầu học đến hiện tại</option></select></label>
   <label id="progressMonthWrap" style="min-width:170px">Tháng báo cáo<input id="progressMonth" type="month"></label>
@@ -2472,28 +2481,61 @@ $('adminView').querySelectorAll('[data-admin-tab]').forEach(btn=>btn.addEventLis
  }
 })();
 
-function buildOfficialProgressRows(enrollments,marks,mode,startMonth,endMonth,today){
+function diligenceScheduledDates(classRow,start,end){
+ if(!start||!end||start>end)return [];
+ const result=[];
+ const [y,m]=start.slice(0,7).split('-').map(Number),cursor=new Date(y,m-1,1);
+ for(;localDate(cursor).slice(0,7)<=end.slice(0,7);cursor.setMonth(cursor.getMonth()+1)){
+  const month=localDate(cursor).slice(0,7);
+  for(const date of datesFor(classRow,month)){
+   if(date<start||date>end||isTetHoliday2027(classRow.id,date))continue;
+   if(classRow.id==='43e32928-f94a-4ac6-8733-36e98cb1da23'&&date==='2026-12-13')continue;
+   result.push(date);
+  }
+ }
+ return result;
+}
+function diligencePercent(value){return value==null?'—':new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1}).format(value)+'%'}
+function buildOfficialProgressRows(enrollments,marks,mode,startMonth,endMonth,today,classRow){
  const cutoff=mode==='month'?(endMonth<today?endMonth:today):today;
  const markByEnrollment=new Map();
  for(const m of marks){if(!m.session_date||m.session_date>cutoff)continue;if(!markByEnrollment.has(m.enrollment_id))markByEnrollment.set(m.enrollment_id,[]);markByEnrollment.get(m.enrollment_id).push(m)}
  const rows=[];
  for(const e of enrollments){
   const history=markByEnrollment.get(e.id)||[];
-  const official=history.filter(m=>['X','D'].includes(m.attendance_code));
+  const official=history.filter(m=>['X','D'].includes(m.attendance_code)&&!isTetHoliday2027(classRow.id,m.session_date));
   const firstOfficial=official.map(m=>m.session_date).sort()[0];
-  const hasTrial=history.some(m=>['TRIAL','1'].includes(m.attendance_code));
-  // Existing records don't have a separate registration-confirmation flag.
-  // A configured package or an existing explicit drop-in enrolment without trial-only history is registration evidence.
+  const trialDates=new Set(history.filter(m=>['TRIAL','1'].includes(m.attendance_code)).map(m=>m.session_date));
+  const hasTrial=trialDates.size>0;
   const configured=Number(e.package_sessions)>0||(/học buổi lẻ/i.test(e.package_name||'')&&!hasTrial);
   const configuredStart=configured&&e.start_date&&e.start_date<=cutoff?e.start_date:'';
-  const registrationStart=[firstOfficial,configuredStart].filter(Boolean).sort()[0];
+  let registrationStart=[firstOfficial,configuredStart].filter(Boolean).sort()[0];
   if(!registrationStart)continue;
+  // Imported 2026 attendance has a synthetic 01/01/2027 start date, not the original registration date.
+  // For established learners in this archive use the whole first recorded month; do not reward a later first mark as an earlier absence exemption.
+  if(classRow.id===MONTHLY_8_CLASS_ID&&firstOfficial&&firstOfficial<'2027-01-01'&&e.start_date>firstOfficial&&!hasTrial){
+   registrationStart=firstOfficial.slice(0,7)+'-01';
+  }
+  // If trial precedes official participation and the administrative start is on/before that trial, use the first actual official session.
+  if(firstOfficial&&[...trialDates].some(date=>date>=registrationStart&&date<firstOfficial))registrationStart=firstOfficial;
+  if(e.trial_session_date)trialDates.add(e.trial_session_date);
   const selected=official.filter(m=>mode==='month'?m.session_date>=startMonth&&m.session_date<=endMonth:m.session_date>=registrationStart);
-  // Historical completed/paused learners only appear in a month when they actually participated.
   if(mode==='month'&&e.status!=='active'&&!selected.length)continue;
-  rows.push({name:e.students?.full_name||'Chưa có tên',course:e.course_name||e.package_name||'Khóa học',start:registrationStart,present:selected.length});
+  const presentDates=new Set(selected.map(m=>m.session_date));
+  const from=mode==='month'&&startMonth>registrationStart?startMonth:registrationStart;
+  let to=mode==='month'?endMonth:today;
+  if(e.end_date&&e.end_date<to)to=e.end_date;
+  const expected=new Set(diligenceScheduledDates(classRow,from,to).filter(d=>!trialDates.has(d)));
+  // Count real additional official sessions without letting a rate exceed 100%.
+  for(const date of presentDates)expected.add(date);
+  const present=presentDates.size,target=expected.size,rate=target?100*present/target:null;
+  if(!target&&!present)continue;
+  rows.push({name:e.students?.full_name||'Chưa có tên',course:e.course_name||e.package_name||'Khóa học',start:registrationStart,present,target,rate});
  }
- return rows.sort((a,b)=>b.present-a.present||a.name.localeCompare(b.name,'vi'));
+ rows.sort((a,b)=>(b.rate??-1)-(a.rate??-1)||b.present-a.present||a.name.localeCompare(b.name,'vi'));
+ let rank=0,prev=null;
+ for(const row of rows){if(prev===null||Math.abs(row.rate-prev)>1e-9)rank++;row.rank=rank;prev=row.rate}
+ return rows;
 }
 let studentProgressExportRows=[],studentProgressLoad=0;
 async function loadStudentProgressReport(){
@@ -2505,11 +2547,12 @@ async function loadStudentProgressReport(){
  const month=$('progressMonth')?.value||localDate(new Date()).slice(0,7);
  const today=localDate(new Date());
  host.innerHTML='<p class="muted small">Đang tổng hợp tiến độ học viên...</p>';
- const {data:enrollments,error:eErr}=await sb.from('course_enrollments')
-  .select('id,student_id,course_name,package_name,package_sessions,start_date,status,students(full_name)')
-  .eq('class_id',classId).in('status',['active','completed','paused']).order('created_at');
+ const [{data:enrollments,error:eErr},{data:classRow,error:cErr}]=await Promise.all([
+  sb.from('course_enrollments').select('id,student_id,course_name,package_name,package_sessions,start_date,end_date,trial_session_date,status,students(full_name)').eq('class_id',classId).in('status',['active','completed','paused']).order('created_at'),
+  sb.from('classes').select('id,title,venue,weekdays,starts_on,ends_on').eq('id',classId).single()
+ ]);
  if(reportToken!==studentProgressLoad)return;
- if(eErr){host.innerHTML='<p class="notice error">'+escapeMessageHtml(eErr.message)+'</p>';return}
+ if(eErr||cErr){host.innerHTML='<p class="notice error">'+escapeMessageHtml((eErr||cErr).message)+'</p>';return}
  const ids=(enrollments||[]).map(e=>e.id);
  let marks=[];
  if(ids.length){
@@ -2521,18 +2564,22 @@ async function loadStudentProgressReport(){
   marks=data||[];
  }
  const startMonth=month+'-01',endMonth=lastDayOfMonth(month);
- const rows=buildOfficialProgressRows(enrollments||[],marks,mode,startMonth,endMonth,today);
+ const rows=buildOfficialProgressRows(enrollments||[],marks,mode,startMonth,endMonth,today,classRow);
+ const fullTarget=mode==='month'?diligenceScheduledDates(classRow,startMonth,endMonth).length:null;
  studentProgressExportRows=[
-  ['Học viên','Khóa học',...(mode==='month'?[]:['Ngày bắt đầu']),'Số buổi học chính thức (X)'],
-  ...rows.map(r=>[r.name,r.course,...(mode==='month'?[]:[r.start]),r.present])
+  ['Hạng','Học viên','Khóa học',...(mode==='month'?[]:['Ngày bắt đầu']),'Đã học','Số buổi theo lịch','Tỷ lệ chăm chỉ'],
+  ...rows.map(r=>[r.rank,r.name,r.course,...(mode==='month'?[]:[r.start]),r.present,r.target,diligencePercent(r.rate)])
  ];
  const sum=rows.reduce((n,r)=>n+r.present,0);
- const title=mode==='month'?'Sự chăm chỉ trong tháng '+month.slice(5)+'/'+month.slice(0,4):'Lũy kế từ khi học chính thức đến '+fmtDate(today);
- const cards='<div class="stats" style="margin:12px 0"><div class="stat"><span class="muted small">Học viên đã đăng ký</span><b>'+rows.length+'</b></div><div class="stat"><span class="muted small">Lượt học chính thức</span><b>'+sum+'</b></div></div>';
- const table=rows.length?'<div class="scroll"><table><thead><tr><th>Học viên</th>'+(mode==='month'?'':'<th>Bắt đầu</th>')+'<th>Số buổi học chính thức (X)</th></tr></thead><tbody>'+rows.map(r=>'<tr><td><strong>'+escapeMessageHtml(r.name)+'</strong><div class="muted small">'+escapeMessageHtml(r.course)+'</div></td>'+(mode==='month'?'':'<td>'+(r.start?fmtDate(r.start):'—')+'</td>')+'<td><strong>'+r.present+'</strong></td></tr>').join('')+'</tbody><tfoot><tr><th>Tổng '+rows.length+' học viên</th>'+(mode==='month'?'':'<td></td>')+'<td><strong>'+sum+'</strong></td></tr></tfoot></table></div>':'<p class="muted small">Chưa có học viên học chính thức trong kỳ này.</p>';
- host.innerHTML='<h3>'+escapeMessageHtml(title)+'</h3><p class="muted small">Chỉ tính buổi học chính thức của học viên đã đăng ký. Buổi học thử không được tính; ô chưa điểm danh không bị tính là nghỉ.</p>'+cards+table;
+ const title=mode==='month'?'Xếp hạng chăm chỉ · Tháng '+month.slice(5)+'/'+month.slice(0,4):'Xếp hạng chăm chỉ · Lũy kế đến '+fmtDate(today);
+ const cards='<div class="stats" style="margin:12px 0"><div class="stat"><span class="muted small">Học viên đã đăng ký</span><b>'+rows.length+'</b></div><div class="stat"><span class="muted small">Lượt học chính thức</span><b>'+sum+'</b></div><div class="stat"><span class="muted small">Đạt 100%</span><b>'+rows.filter(r=>r.rate===100).length+'</b></div>'+(fullTarget==null?'':'<div class="stat"><span class="muted small">Số buổi theo lịch tháng</span><b>'+fullTarget+'</b></div>')+'</div>';
+ const table=rows.length?'<div class="scroll"><table class="diligence-table"><thead><tr><th>Hạng</th><th>Học viên</th>'+(mode==='month'?'':'<th>Bắt đầu</th>')+'<th>Đã học / Lịch</th><th>Chăm chỉ</th></tr></thead><tbody>'+rows.map(r=>'<tr><td><span class="diligence-rank '+(r.rank===1?'first':'')+'">'+r.rank+'</span></td><td><strong>'+escapeMessageHtml(r.name)+'</strong><div class="muted small">'+escapeMessageHtml(r.course)+'</div></td>'+(mode==='month'?'':'<td>'+(r.start?fmtDate(r.start):'—')+'</td>')+'<td><strong>'+r.present+'/'+r.target+'</strong></td><td><div class="diligence-rate"><div class="diligence-meter" aria-hidden="true"><i style="width:'+Math.max(0,Math.min(100,r.rate||0))+'%"></i></div><strong>'+diligencePercent(r.rate)+'</strong></div></td></tr>').join('')+'</tbody><tfoot><tr><th></th><th>Tổng '+rows.length+' học viên</th>'+(mode==='month'?'':'<td></td>')+'<td>'+sum+' lượt</td><td></td></tr></tfoot></table></div>':'<p class="muted small">Chưa có học viên học chính thức trong kỳ này.</p>';
+ host.innerHTML='<h3>'+escapeMessageHtml(title)+'</h3><p class="muted small">Tỷ lệ = số buổi học chính thức / số buổi theo lịch dành cho học viên. '+(mode==='month'?'Tính theo lịch cả tháng; học viên mới tính từ khi đăng ký. ':'Tính lịch đã qua kể từ khi học chính thức. ')+'Không tính học thử hoặc nghỉ Tết. Bằng tỷ lệ thì đồng hạng.</p>'+cards+table;
+ const btn=$('exportStudentProgress');if(btn)btn.disabled=!rows.length;
+
 }
 $('refreshStudentProgress')?.addEventListener('click',loadStudentProgressReport);
+$('exportStudentProgress')?.addEventListener('click',()=>{if(studentProgressExportRows.length>1){const mode=$('progressMode')?.value||'month';downloadCsv(studentProgressExportRows,'xep-hang-cham-chi-'+(mode==='month'?($('progressMonth')?.value||'thang'):'luy-ke')+'.csv')}});
 document.querySelector('[data-coach-target="coachProgressGroup"]')?.addEventListener('click',()=>loadStudentProgressReport());
 $('coachClassSelect')?.addEventListener('change',()=>{
  if(!$('coachProgressPanel')?.classList.contains('hidden'))loadStudentProgressReport();
