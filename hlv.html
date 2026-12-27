@@ -769,6 +769,42 @@ th{font-weight:800;letter-spacing:.055em}
 .quick-group-heading{font-size:12px;font-weight:750;color:#387044;padding:5px 8px 0;margin-top:5px}
 .roster-main-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 10px;font-size:14px;color:#075d32}
 
+
+/* Monthly reporting — separate report indices and comparison cards. */
+#app #adminReportsPanel .report-index{display:flex;flex-wrap:wrap;gap:7px;border-bottom:1px solid #e1e9e3;padding:14px 0 12px;margin-bottom:16px}
+#app #adminReportsPanel .report-index button{flex:0 0 auto;min-height:40px;padding:8px 13px;background:#fff;color:#486151;border:1px solid #dce6df;border-radius:8px;box-shadow:none;font-size:13px;font-weight:550}
+#app #adminReportsPanel .report-index button.active{background:#e8f4eb;color:#10593a;border-color:#b9d8c1;font-weight:650}
+#app #adminReportsPanel .report-filters{display:grid;grid-template-columns:minmax(130px,1fr) minmax(125px,1fr) minmax(170px,1.5fr);gap:10px;margin-bottom:18px}
+#app #adminReportsPanel .report-filters label{display:block;min-width:0;margin:0;color:#52675a;font-size:12px}
+#app #adminReportsPanel .report-filters :is(input,select){display:block;width:100%;min-width:0;margin-top:5px}
+#app #adminReportsPanel .report-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:13px 0 18px}
+#app #adminReportsPanel .report-kpi{border:1px solid #e0e9e3;background:#f8fbf8;border-radius:10px;padding:13px;min-width:0}
+#app #adminReportsPanel .report-kpi>span{display:block;color:#526b5b;font-size:12px;line-height:1.4}
+#app #adminReportsPanel .report-kpi>strong{display:block;font-size:25px;font-weight:650;color:#155b3e;letter-spacing:-.6px;line-height:1.25;margin:5px 0}
+#app #adminReportsPanel .report-kpi>small{display:block;font-size:11px;line-height:1.5;color:#637568}
+#app #adminReportsPanel .report-kpi .report-up{color:#187044}
+#app #adminReportsPanel .report-kpi .report-down{color:#9b573c}
+#app #adminReportsPanel .report-chart{border:1px solid #e1e9e3;background:white;padding:14px;border-radius:10px;margin:12px 0 18px}
+#app #adminReportsPanel .report-chart h3{margin:0 0 12px}
+#app #adminReportsPanel .report-chart-row{display:grid;grid-template-columns:76px minmax(0,1fr) 55px;align-items:center;gap:9px;margin:8px 0;font-size:12px;color:#53695a}
+#app #adminReportsPanel .report-chart-row strong{text-align:right;white-space:nowrap;color:#244b35;font-variant-numeric:tabular-nums}
+#app #adminReportsPanel .report-chart-track{height:10px;border-radius:5px;background:#eef3ef;overflow:hidden}
+#app #adminReportsPanel .report-chart-track i{display:block;height:100%;border-radius:5px;background:#76b485}
+#app #adminReportsPanel .report-chart-row.latest .report-chart-track i{background:#147a47}
+#app #adminReportsPanel .report-table{min-width:570px}
+#app #adminReportsPanel .report-table :is(th,td):not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#app #adminReportsPanel .report-table tr.report-current td{background:#edf7ef;color:#17543a}
+#app #adminReportsPanel .report-table td:first-child{font-weight:600}
+#app #adminReportsPanel .report-note{color:#617568;font-size:12px;line-height:1.5;margin:12px 0 0}
+@media(max-width:700px){
+ #app #adminReportsPanel .report-index{gap:6px}
+ #app #adminReportsPanel .report-index button{flex:1 0 calc(33.333% - 6px);padding:8px 5px;font-size:12px}
+ #app #adminReportsPanel .report-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app #adminReportsPanel #reportClassField{grid-column:1/-1}
+ #app #adminReportsPanel .report-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app #adminReportsPanel .report-kpi>strong{font-size:22px}
+ #app #adminView .portal-task-nav{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-columns:auto}
+}
 </style><style id="annual-summary-style">
 .annual-summary-panel{border-color:#dce9de;background:linear-gradient(145deg,#fff,#f8fcf8)}
 .annual-summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
@@ -1079,7 +1115,15 @@ body:has(#app:not(.hidden))>.portal-hero{display:none}
  <div class="annual-summary-card annual-followup-card"><div class="topline"><div><h3>Theo dõi học viên lớp nhóm</h3><p class="muted small">Gợi ý dựa trên điểm danh đã ghi nhận; Admin có thể kiểm tra lý do trước khi liên hệ.</p></div><span class="tag">Dữ liệu điểm danh</span></div><div id="annualStudentCare"></div></div>
  <p class="muted small" id="annualDataNote" style="margin:12px 0 0"></p>
 </section>
-<nav class="portal-task-nav" aria-label="Điều hướng quản trị"><button type="button" class="portal-nav-item active" data-admin-tab="overview">Tổng quan</button><button type="button" class="portal-nav-item" data-admin-tab="roster">Điểm danh</button><details class="portal-nav-group"><summary>Quản lý đào tạo<span class="portal-chevron" aria-hidden="true"></span></summary><div class="portal-menu-list"><button type="button" class="portal-nav-item" data-admin-tab="students">Học viên & đăng ký</button><button type="button" class="portal-nav-item" data-admin-tab="centers">Cơ sở, lịch dạy & phân công</button><button type="button" class="portal-nav-item" data-admin-tab="private">Theo dõi lớp 1-1</button></div></details><details class="portal-nav-group"><summary>Điều hành<span class="portal-chevron" aria-hidden="true"></span></summary><div class="portal-menu-list"><button type="button" class="portal-nav-item" data-admin-tab="messages">Lời nhắn & khả năng nhận lịch</button><button type="button" class="portal-nav-item" data-admin-tab="payroll">Chấm công & bảng lương</button><button type="button" class="portal-nav-item" data-admin-tab="court-booking">Quản lý đặt sân</button></div></details></nav>
+<nav class="portal-task-nav" aria-label="Điều hướng quản trị"><button type="button" class="portal-nav-item active" data-admin-tab="overview">Tổng quan</button><button type="button" class="portal-nav-item" data-admin-tab="roster">Điểm danh</button><button type="button" class="portal-nav-item" data-admin-tab="reports">Báo cáo</button><details class="portal-nav-group"><summary>Quản lý đào tạo<span class="portal-chevron" aria-hidden="true"></span></summary><div class="portal-menu-list"><button type="button" class="portal-nav-item" data-admin-tab="students">Học viên & đăng ký</button><button type="button" class="portal-nav-item" data-admin-tab="centers">Cơ sở, lịch dạy & phân công</button><button type="button" class="portal-nav-item" data-admin-tab="private">Theo dõi lớp 1-1</button></div></details><details class="portal-nav-group"><summary>Điều hành<span class="portal-chevron" aria-hidden="true"></span></summary><div class="portal-menu-list"><button type="button" class="portal-nav-item" data-admin-tab="messages">Lời nhắn & khả năng nhận lịch</button><button type="button" class="portal-nav-item" data-admin-tab="payroll">Chấm công & bảng lương</button><button type="button" class="portal-nav-item" data-admin-tab="court-booking">Quản lý đặt sân</button></div></details></nav>
+<div class="panel" id="adminReportsPanel">
+ <div class="topline"><div><h2>Báo cáo trung tâm</h2><p class="muted small">So sánh theo từng tháng dựa trên dữ liệu đã ghi nhận.</p></div><button type="button" class="secondary" id="reportRefresh">Làm mới</button></div>
+ <div class="report-index" role="group" aria-label="Chỉ mục báo cáo">
+  <button type="button" class="active" data-report-topic="students" aria-pressed="true">Học viên</button><button type="button" data-report-topic="attendance" aria-pressed="false">Chuyên cần</button><button type="button" data-report-topic="trial" aria-pressed="false">Học thử</button><button type="button" data-report-topic="classes" aria-pressed="false">Lớp nhóm</button><button type="button" data-report-topic="private" aria-pressed="false">Lớp 1-1</button><button type="button" data-report-topic="annual" aria-pressed="false">Tổng kết năm</button>
+ </div>
+ <div id="reportComparisonBody"><div class="report-filters"><label>Tháng kết thúc<input id="reportEndMonth" type="month" min="2026-01"></label><label>Khoảng so sánh<select id="reportSpan"><option value="3">3 tháng</option><option value="6" selected>6 tháng</option><option value="12">12 tháng</option></select></label><label id="reportClassField">Lớp nhóm<select id="reportClass"><option value="all">Tất cả lớp</option></select></label></div>
+ <div id="reportResults" aria-live="polite"><p class="muted small">Đang tải dữ liệu báo cáo...</p></div></div>
+</div>
 <div class="panel court-ledger-panel"><div class="topline"><div><h2>Quản lý đặt sân</h2><p class="muted small">Theo dõi tiền thuê sân lớp nhóm và lớp 1-1 theo tháng.</p></div><button type="button" id="courtAdd" disabled>＋ Thêm đặt sân</button></div>
 <div class="admin-filter-row court-ledger-filters"><label>Tháng theo dõi<input id="courtMonth" type="month" min="2026-12"></label><label>Loại lớp<select id="courtFilterKind"><option value="all">Tất cả</option><option value="group">Lớp theo nhóm</option><option value="private">Lớp 1-1</option></select></label><label>Tình trạng<select id="courtFilterStatus"><option value="all">Tất cả</option><option value="pending">Cần đặt sân</option><option value="booked">Đã đặt sân</option><option value="unpaid">Chưa thanh toán đủ</option><option value="paid">Đã thanh toán đủ</option><option value="cancelled">Đã hủy</option></select></label><button type="button" id="courtRefresh" class="secondary">Làm mới</button></div>
 <div id="courtStats" class="stats"></div><div id="courtSplit" class="court-split"></div><p id="courtMessage" class="notice hidden" role="status"></p>
@@ -1091,7 +1135,7 @@ body:has(#app:not(.hidden))>.portal-hero{display:none}
 <div class="panel admin-work-panel"><div class="topline"><div><h2>Học viên & đăng ký khóa học</h2><p class="muted small">Danh sách tổng hợp theo từng lần đăng ký, số buổi đã học, còn lại và học phí.</p></div><button id="refreshEnrollmentList" type="button" class="secondary">Làm mới</button></div><div class="row" style="margin:12px 0"><label style="flex:2;min-width:220px">Tìm học viên<input id="enrollmentSearch" type="search" placeholder="Nhập tên hoặc số điện thoại..."></label><label style="min-width:160px">Trạng thái<select id="enrollmentStatusFilter"><option value="all">Tất cả trạng thái</option><option value="renewal">Cần nhắc gói 2027 (≤ 2 buổi)</option><option value="active">Đang học</option><option value="paused">Tạm dừng</option><option value="completed">Hoàn tất</option><option value="archive">Chỉ lưu lịch sử</option><option value="cancelled">Đã hủy</option></select></label></div><div id="enrollmentStats" class="stats"></div><div id="adminEnrollmentList" class="scroll"><p class="muted small">Đang tải danh sách đăng ký...</p></div><p id="enrollmentDataNote" class="muted small" style="margin-top:10px"></p></div>
  <div class="panel" id="adminOverviewPanel"><div class="topline"><div><h2>Tổng quan toàn trung tâm</h2><p class="muted small">Tình trạng hiện tại và lịch sử hoạt động theo tháng.</p></div><button type="button" class="secondary" id="overviewRefresh">Làm mới</button></div>
 <div class="overview-metrics"><div class="overview-metric"><small>Học viên lớp nhóm đang học</small><strong id="overviewActiveGroup">—</strong></div><div class="overview-metric"><small>Học viên 1-1 đang học</small><strong id="overviewActivePrivate">—</strong></div><div class="overview-metric"><small>HLV đang hoạt động</small><strong id="coachCount">—</strong></div><div class="overview-metric"><small>Lớp đang hoạt động</small><strong id="classCount">—</strong></div></div>
-<div class="overview-quick"><button type="button" data-overview-action="roster">Mở bảng điểm danh</button><button type="button" class="secondary" data-overview-action="students">Học viên & đăng ký</button><button type="button" class="secondary" data-overview-action="private">Lớp 1-1</button><button type="button" class="secondary" data-overview-action="payroll">Chấm công & lương</button><button type="button" class="secondary" data-overview-action="court-booking">Đặt sân</button><button type="button" class="secondary hidden" id="overviewRenewal">Gói cần nhắc</button></div>
+<div class="overview-quick"><button type="button" data-overview-action="roster">Mở bảng điểm danh</button><button type="button" class="secondary" data-overview-action="reports">So sánh các tháng</button><button type="button" class="secondary" data-overview-action="students">Học viên & đăng ký</button><button type="button" class="secondary" data-overview-action="private">Lớp 1-1</button><button type="button" class="secondary" data-overview-action="payroll">Chấm công & lương</button><button type="button" class="secondary" data-overview-action="court-booking">Đặt sân</button><button type="button" class="secondary hidden" id="overviewRenewal">Gói cần nhắc</button></div>
 <div class="overview-month-heading"><div><h3>Hoạt động lớp nhóm theo tháng</h3><p class="muted small">Số liệu từ các buổi đã ghi nhận, không suy ra vắng từ ô trống.</p></div><label>Tháng báo cáo<input id="overviewMonth" type="month"></label></div><div id="overviewMonthStats" class="overview-metrics"></div><div id="overviewClassReport"><p class="muted small">Đang tải dữ liệu...</p></div>
 <div class="topline" style="margin-top:20px"><h3>Lịch sử điểm danh đã có dữ liệu</h3><span class="muted small">Lượt có mặt gồm học thử</span></div><div id="overviewHistory" class="overview-history"></div>
 <p class="muted small" id="overviewCoachMonth" style="margin-top:12px">Ca HLV đã xác nhận trong tháng chấm công: <strong id="adminCount">—</strong><span id="overviewCoachMonthLabel"></span></p></div>
@@ -1332,7 +1376,8 @@ function monthlyEightSessions(c,month){
  const importedDates={
   '2026-08':['01','02','08','09','15','16','22'],
   '2026-09':['06','12','13','19','20','26','27'],
-  '2026-10':['03','04','10','11','17','18','24','25','31']
+  '2026-10':['03','04','10','11','17','18','24','25','31'],
+  '2026-11':['01','07','08','14','15','21','22','28','29']
  };
  const visibleDates=c.id===MONTHLY_8_CLASS_ID&&importedDates[month]?candidates.filter(date=>importedDates[month].includes(date.slice(8))):candidates;
  return visibleDates.map(date=>{
@@ -2203,6 +2248,7 @@ function organizeAdminWorkspace(){
   {id:'overview',match:'#coachCount'},
    {id:'students',match:'#adminEnrollmentList'},
   {id:'roster',match:'#adminGroupRoster'},
+  {id:'reports',match:'#adminReportsPanel, #annualYear'},
   {id:'messages',match:'#adminCoachMessages, #adminCoachAvailability'},
   {id:'centers',match:'#classDirectory'},
   {id:'private',match:'#privateRoster'},
@@ -2216,6 +2262,7 @@ function organizeAdminWorkspace(){
   else target.section.appendChild(panel);
  });
  const overview=sections.find(t=>t.id==='overview');const mainOverview=$('adminOverviewPanel');if(mainOverview)overview.section.prepend(mainOverview);
+ const reports=sections.find(t=>t.id==='reports');const reportPanel=$('adminReportsPanel');if(reportPanel)reports.section.prepend(reportPanel);$('annualSummary')?.classList.add('hidden');
  root.dataset.organized='yes';
  root.querySelectorAll('[data-admin-tab]').forEach(btn=>btn.onclick=()=>setAdminTab(btn.dataset.adminTab));
 }
@@ -2223,6 +2270,7 @@ function setAdminTab(id){
  $('adminView').querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===id));
  $('adminView').querySelectorAll('[data-admin-panel]').forEach(p=>p.classList.toggle('active',p.dataset.adminPanel===id));
  if(id==='court-booking'&&profile?.role==='admin')openCourtLedger();
+ if(id==='reports')renderAdminReports();
 }
 function initCoachProfile(){
  const img=$('coachAvatarImage'),fallback=$('coachAvatarFallback'),file=$('coachAvatarFile'),status=$('coachAvatarStatus');
@@ -2312,6 +2360,7 @@ async function loadAdmin(){
 }
 let adminEnrollmentCache=[];
 let adminGroupAttendanceCache=[];
+let adminReportGroupReady=false,adminReportPrivateReady=false,adminReportTopic='students';
 function isArchiveOnlyEnrollment(e){return e?.package_name==='Lịch sử điểm danh 2026'}
 function enrollmentStatusLabel(status){return status==='active'?'Đang học':status==='paused'?'Tạm dừng':status==='completed'?'Hoàn tất':'Đã hủy'}
 function renderAdminEnrollments(){
@@ -2325,7 +2374,7 @@ function renderAdminEnrollments(){
  $('enrollmentDataNote').textContent='Dữ liệu lớp T7/CN chiều chuyển tiếp từ THEO DÕI TỔNG HỢP; số dư 2027 tạm tính, học phí chưa đối soát. Tổng học phí/đã thu chỉ tính số tiền đã có dữ liệu. Từ 2027, màu vàng: còn 1–2 buổi; màu đỏ: hết/vượt gói. Gói chung chỉ nhắc một lần; số dư tạm tính cần đối soát trước khi thông báo.';
 }
 async function loadAdminEnrollments(){
- const host=$('adminEnrollmentList');if(!host)return;host.innerHTML='<p class="muted small">Đang tải danh sách đăng ký...</p>';
+ const host=$('adminEnrollmentList');if(!host)return;adminReportGroupReady=false;host.innerHTML='<p class="muted small">Đang tải danh sách đăng ký...</p>';
  const {data,error}=await sb.from('course_enrollments').select('id,student_id,class_id,course_name,package_name,package_sessions,package_price,paid_amount,start_date,end_date,status,notes,created_at,students(full_name,phone,parent_phone),classes(title,venue)').order('created_at',{ascending:false});
  if(error){host.innerHTML='<p class="notice error">Không tải được danh sách đăng ký: '+escapeMessageHtml(error.message)+'</p>';return}
  const ids=(data||[]).map(e=>e.id);let marks=[];
@@ -2334,7 +2383,7 @@ async function loadAdminEnrollments(){
  const openingResult=await sb.from('class_2027_opening_roster').select('*');
  if(openingResult.error){host.innerHTML='<p class="notice error">Không tải được số dư chuyển tiếp: '+escapeMessageHtml(openingResult.error.message)+'</p>';return}
  const opening=openingProgress(openingResult.data||[],marks);
- adminEnrollmentCache=(data||[]).map(e=>({...e,used_sessions:used.get(e.id)||0,opening2027:opening.byEnrollment.get(e.id)}));adminGroupAttendanceCache=marks;renderAdminEnrollments();renderAdminOverview();renderAnnualSummary();
+ adminEnrollmentCache=(data||[]).map(e=>({...e,used_sessions:used.get(e.id)||0,opening2027:opening.byEnrollment.get(e.id)}));adminGroupAttendanceCache=marks;adminReportGroupReady=true;renderAdminEnrollments();renderAdminOverview();renderAnnualSummary();renderAdminReports();
 }
 $('refreshEnrollmentList').onclick=loadAdminEnrollments;$('enrollmentSearch').oninput=renderAdminEnrollments;$('enrollmentStatusFilter').onchange=renderAdminEnrollments;
 
@@ -2376,13 +2425,13 @@ function renderAdminPrivateReminders(rows){
  $('adminPrivateReminderList').innerHTML=html||'<p class="muted small">Không có buổi cần nhắc.</p>';
 }
 async function loadPrivateRoster(){
- const host=$('privateRoster');
+ const host=$('privateRoster');adminReportPrivateReady=false;
  host.innerHTML='<p class="muted small">Đang tải danh sách học viên 1-1 toàn trung tâm...</p>';
  const {data:lessons,error}=await sb.from('private_lessons').select('id,student_name,coach_id,venue,schedule_note,session_target,payment_cycle_size,flexible_schedule,status,created_at,profiles:profiles!private_lessons_coach_id_fkey(full_name)').order('created_at');
  if(error){host.innerHTML='<p class="notice error">'+escapeMessageHtml(error.message)+'</p>';return}
  const ids=(lessons||[]).map(x=>x.id);
  let sessions=[];
- if(ids.length){const r=await sb.from('private_lesson_sessions').select('id,lesson_id,status,session_no,session_date,court_booking_status,court_booking_time,court_booking_note').in('lesson_id',ids).order('session_no');if(r.error){host.innerHTML='<p class="notice error">'+escapeMessageHtml(r.error.message)+'</p>';return}sessions=r.data||[]}
+ if(ids.length){const r=await readRosterPages(()=>sb.from('private_lesson_sessions').select('id,lesson_id,status,session_no,session_date,court_booking_status,court_booking_time,court_booking_note').in('lesson_id',ids).order('session_no').order('id'));if(r.error){host.innerHTML='<p class="notice error">'+escapeMessageHtml(r.error.message)+'</p>';return}sessions=r.data||[]}
  privateRosterCache=(lessons||[]).map(l=>{
   const own=sessions.filter(s=>s.lesson_id===l.id);
   const completed=own.filter(s=>s.status==='completed').length;
@@ -2414,7 +2463,7 @@ async function loadPrivateRoster(){
   }).join(''):'<div class="private-progress-card"><p class="muted small" style="margin:8px 0 0">Không có lớp kèm riêng phù hợp bộ lọc.</p></div>';
    bindAdminCourtBooking(host);
  };
- coachFilter.onchange=render;$('privateRosterSearch').oninput=render;$('privateRosterStatusFilter').onchange=render;render();
+ coachFilter.onchange=render;$('privateRosterSearch').oninput=render;$('privateRosterStatusFilter').onchange=render;render();adminReportPrivateReady=true;renderAdminReports();
 }
 function openAdminRoster(classId=MONTHLY_8_CLASS_ID,month=''){
  const select=$('adminGroupClassSelect'),host=$('adminGroupRoster');
@@ -2453,6 +2502,88 @@ function renderAdminOverview(){
  picker.onchange=renderAdminOverview;
  $('overviewRefresh').onclick=loadAdmin;
  host.querySelectorAll('[data-overview-action]').forEach(b=>b.onclick=()=>{const id=b.dataset.overviewAction;if(id==='roster')openAdminRoster(MONTHLY_8_CLASS_ID,month);else setAdminTab(id)});
+}
+
+
+function reportMonthOffset(month,offset){
+ const [y,m]=month.split('-').map(Number),d=new Date(y,m-1+offset,1);
+ return localDate(d).slice(0,7);
+}
+function reportMonthLabel(month){return month.slice(5)+'/'+month.slice(0,4)}
+function reportGroupMonthData(enrollments,marks,month,classId='all'){
+ const byId=new Map(enrollments.map(e=>[e.id,e])),rows=marks.filter(m=>String(m.session_date||'').slice(0,7)===month&&(classId==='all'||byId.get(m.enrollment_id)?.class_id===classId));
+ const code=m=>String(m.attendance_code||'').toUpperCase(),isTrial=m=>['1','TRIAL','1.0'].includes(code(m)),isOfficial=m=>['X','D'].includes(code(m)),id=m=>m.student_id||byId.get(m.enrollment_id)?.student_id||m.enrollment_id;
+ const present=rows.filter(m=>isTrial(m)||isOfficial(m)),official=rows.filter(isOfficial),trial=rows.filter(isTrial);
+ const people=list=>new Set(list.map(id).filter(Boolean));
+ const ids=people(present),officialIds=people(official),trialIds=people(trial);
+ const firstTrial=new Map();
+ for(const m of trial){const k=id(m),old=firstTrial.get(k);if(k&&(!old||m.session_date<old))firstTrial.set(k,m.session_date)}
+ const continued=new Set(official.filter(m=>firstTrial.has(id(m))&&m.session_date>firstTrial.get(id(m))).map(id));
+ const classDays=new Set(rows.map(m=>{const c=byId.get(m.enrollment_id)?.class_id;return c?c+'|'+m.session_date:null}).filter(Boolean));
+ const classes=new Set(present.map(m=>byId.get(m.enrollment_id)?.class_id).filter(Boolean));
+ return {has:rows.length>0,participants:ids.size,ids,officialStudents:officialIds.size,officialVisits:official.length,totalVisits:present.length,trialStudents:trialIds.size,trialVisits:trial.length,continued:continued.size,continuedRate:trialIds.size?100*continued.size/trialIds.size:null,days:new Set(rows.map(m=>m.session_date)).size,classDays:classDays.size,classes:classes.size,avgPerStudent:officialIds.size?official.length/officialIds.size:null,avgPerClassDay:classDays.size?present.length/classDays.size:null};
+}
+function reportPrivateMonthData(lessons,month){
+ const dated=lessons.flatMap(l=>(l.sessions||[]).filter(s=>String(s.session_date||'').slice(0,7)===month).map(s=>({l,s})));
+ const completed=dated.filter(x=>x.s.status==='completed');
+ const people=new Set(completed.map(x=>normalizePrivateSearch(x.l.student_name||x.l.id)).filter(Boolean));
+ return {has:dated.length>0,privateStudents:people.size,privateSessions:completed.length,privateCourses:new Set(completed.map(x=>x.l.id)).size,privateCoaches:new Set(completed.map(x=>x.l.coach_id).filter(Boolean)).size,privateDays:new Set(completed.map(x=>x.s.session_date)).size};
+}
+function reportMetricValue(value,style){
+ if(value==null||!Number.isFinite(Number(value)))return '—';
+ if(style==='percent')return new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1}).format(value)+'%';
+ return new Intl.NumberFormat('vi-VN',{maximumFractionDigits:style==='decimal'?1:0}).format(value);
+}
+function reportMetricChange(value,previous,style){
+ if(value==null||previous==null)return {text:'Chưa đủ dữ liệu tháng trước',tone:''};
+ const delta=value-previous;
+ if(Math.abs(delta)<0.00001)return {text:'Không đổi so với tháng trước',tone:''};
+ const n=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:style==='decimal'||style==='percent'?1:0}).format(Math.abs(delta));
+ return {text:(delta>0?'+':'−')+n+(style==='percent'?' điểm %':'')+' so với tháng trước',tone:delta>0?'report-up':'report-down'};
+}
+function reportRenderClassBreakdown(classes,months,chosen){
+ const list=classes.filter(c=>chosen==='all'||c.id===chosen);
+ if(!list.length)return '';
+ const rows=list.map(c=>({c,values:months.map(m=>reportGroupMonthData(adminEnrollmentCache,adminGroupAttendanceCache,m,c.id))})).filter(r=>r.values.some(v=>v.has));
+ if(!rows.length)return '<p class="muted small">Chưa có dữ liệu theo lớp trong khoảng đã chọn.</p>';
+ return '<h3 style="margin-top:18px">So sánh từng lớp</h3><p class="muted small">Mỗi ô: học viên có mặt / lượt học chính thức.</p><div class="scroll"><table class="report-table"><thead><tr><th>Lớp nhóm</th>'+months.map(m=>'<th>'+reportMonthLabel(m)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(({c,values})=>'<tr><td>'+escapeMessageHtml(c.label)+'</td>'+values.map(v=>'<td>'+(v.has?reportMetricValue(v.participants)+' / '+reportMetricValue(v.officialVisits):'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function renderAdminReports(){
+ const panel=$('adminReportsPanel');if(!panel)return;
+ const end=$('reportEndMonth'),span=$('reportSpan'),classPicker=$('reportClass'),body=$('reportComparisonBody'),result=$('reportResults');
+ end.max=currentMonthVN();if(!end.value||end.value>end.max)end.value=end.max;
+ panel.querySelectorAll('[data-report-topic]').forEach(b=>{const active=b.dataset.reportTopic===adminReportTopic;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));b.onclick=()=>{adminReportTopic=b.dataset.reportTopic;renderAdminReports()}});
+ $('annualSummary')?.classList.toggle('hidden',adminReportTopic!=='annual');body.classList.toggle('hidden',adminReportTopic==='annual');
+ $('reportRefresh').onclick=loadAdmin;
+ if(adminReportTopic==='annual'){if(adminReportGroupReady&&adminReportPrivateReady)renderAnnualSummary();return}
+ const isPrivate=adminReportTopic==='private';
+ $('reportClassField').classList.toggle('hidden',isPrivate);
+ const classes=[...new Map(adminEnrollmentCache.filter(e=>e.class_id).map(e=>[e.class_id,{id:e.class_id,label:e.classes?.title||e.course_name||'Lớp nhóm'}])).values()].sort((a,b)=>a.label.localeCompare(b.label,'vi'));
+ const prevClass=classPicker.value;classPicker.innerHTML='<option value="all">Tất cả lớp</option>'+classes.map(c=>'<option value="'+escapeMessageHtml(c.id)+'">'+escapeMessageHtml(c.label)+'</option>').join('');
+ classPicker.value=classes.some(c=>c.id===prevClass)?prevClass:'all';
+ end.onchange=renderAdminReports;span.onchange=renderAdminReports;classPicker.onchange=renderAdminReports;
+ if((isPrivate&&!adminReportPrivateReady)||(!isPrivate&&!adminReportGroupReady)){result.innerHTML='<p class="muted small">Đang chờ dữ liệu báo cáo. Nếu chưa hiển thị, chọn Làm mới.</p>';return}
+ const chosen=classPicker.value||'all',last=end.value||currentMonthVN(),count=[3,6,12].includes(Number(span.value))?Number(span.value):6;
+ const months=Array.from({length:count},(_,i)=>reportMonthOffset(last,i-count+1));
+ const records=months.map(m=>{
+  if(isPrivate)return {...reportPrivateMonthData(privateRosterCache,m),month:m};
+  const d=reportGroupMonthData(adminEnrollmentCache,adminGroupAttendanceCache,m,chosen),previous=reportGroupMonthData(adminEnrollmentCache,adminGroupAttendanceCache,reportMonthOffset(m,-1),chosen);
+  const returning=d.has&&previous.has?[...d.ids].filter(x=>previous.ids.has(x)).length:null;
+  return {...d,month:m,returning,notInPrevious:returning==null?null:d.participants-returning};
+ });
+ const defs={
+  students:{title:'Học viên có mặt theo tháng',metrics:[['participants','Học viên có mặt'],['officialStudents','Học viên học chính thức'],['returning','Có mặt cả hai tháng'],['notInPrevious','Không có mặt ở tháng trước']],note:'Đếm mỗi học viên một lần trong mỗi tháng. Hai chỉ mục cuối đối chiếu với tháng liền trước, dựa trên điểm danh đã lưu; không phải số đăng ký mới hoặc số bỏ học.'},
+  attendance:{title:'Lượt học chính thức theo tháng',metrics:[['officialVisits','Lượt học chính thức'],['totalVisits','Tổng lượt có mặt'],['days','Ngày có điểm danh'],['avgPerStudent','Lượt chính thức / học viên','decimal'],['avgPerClassDay','Lượt có mặt / ngày-lớp','decimal']],note:'Lượt chính thức bao gồm các buổi học thực tế, không tính học thử. Tổng lượt có mặt bao gồm học thử. Ngày-lớp là một lớp có dữ liệu trong một ngày; ô trống không được coi là vắng.'},
+  trial:{title:'Học viên học thử theo tháng',metrics:[['trialStudents','Học viên học thử'],['trialVisits','Lượt học thử'],['continued','Học chính thức sau thử trong tháng'],['continuedRate','Tỷ lệ đi học tiếp trong tháng','percent']],note:'Chỉ tính học viên có buổi học chính thức sau ngày học thử trong cùng tháng; không phải tỷ lệ đăng ký hay thanh toán. Học viên chỉ học thử không được đưa vào chuyên cần chính thức.'},
+  classes:{title:'Số lớp có học viên tham gia',metrics:[['classes','Lớp có học viên'],['classDays','Ngày-lớp có dữ liệu'],['participants','Học viên có mặt'],['officialVisits','Lượt học chính thức']],note:'Các lớp được thống kê theo điểm danh thực tế của tháng, không suy từ lịch dạy dự kiến.'},
+  private:{title:'Buổi 1-1 đã hoàn thành theo tháng',metrics:[['privateSessions','Buổi 1-1 đã hoàn thành'],['privateStudents','Học viên 1-1 có học'],['privateCourses','Khóa 1-1 có buổi học'],['privateCoaches','HLV có buổi đã hoàn thành'],['privateDays','Ngày có buổi hoàn thành']],note:'Chỉ tính buổi 1-1 đã xác nhận hoàn thành. Số học viên phân biệt theo tên đã lưu trong hồ sơ 1-1; không gộp cùng lớp nhóm.'}
+ },def=defs[adminReportTopic]||defs.students,[mainKey,mainLabel,mainStyle]=def.metrics[0];
+ const latest=records.at(-1),previous=records.at(-2),value=(r,key)=>r?.has?r[key]:null;
+ const kpis=def.metrics.map(([key,label,style])=>{const v=value(latest,key),delta=reportMetricChange(v,value(previous,key),style);return '<div class="report-kpi"><span>'+label+'</span><strong>'+reportMetricValue(v,style)+'</strong><small class="'+delta.tone+'">'+delta.text+'</small></div>'}).join('');
+ const max=Math.max(1,...records.map(r=>Number(value(r,mainKey)||0)));
+ const chart='<div class="report-chart"><h3>'+def.title+'</h3>'+records.map(r=>{const v=value(r,mainKey);return '<div class="report-chart-row '+(r.month===last?'latest':'')+'"><span>'+reportMonthLabel(r.month)+'</span><span class="report-chart-track" aria-hidden="true"><i style="width:'+(v==null?0:Math.max(0,Math.min(100,100*v/max)))+'%"></i></span><strong>'+reportMetricValue(v,mainStyle)+'</strong></div>'}).join('')+'</div>';
+ const table='<div class="scroll"><table class="report-table"><thead><tr><th>Tháng</th>'+def.metrics.map(([,label])=>'<th>'+label+'</th>').join('')+'</tr></thead><tbody>'+records.map(r=>'<tr class="'+(r.month===last?'report-current':'')+'"><td>'+reportMonthLabel(r.month)+'</td>'+def.metrics.map(([key,,style])=>'<td>'+reportMetricValue(value(r,key),style)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ result.innerHTML='<h3>Tháng '+reportMonthLabel(last)+'</h3><div class="report-kpis">'+kpis+'</div>'+chart+'<h3>Đối chiếu từng tháng</h3>'+table+(adminReportTopic==='classes'?reportRenderClassBreakdown(classes,months,chosen):'')+'<p class="report-note">'+def.note+' Dấu —: chưa có dữ liệu hoặc không đủ điều kiện tính. Tháng hiện tại chỉ tính đến dữ liệu đã cập nhật.</p>';
 }
 
 function renderAnnualSummary(){
