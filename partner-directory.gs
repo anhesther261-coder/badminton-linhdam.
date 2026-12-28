@@ -54,9 +54,9 @@ function ldmProfileData_(p){
  const mode=p.shareMode==='instant'?'instant':'approval';
  return {alias,age,gender,events,level,strengths,goal,phone:ldmPhone_(p.phone),shareMode:mode,active:true,updated:Date.now(),consentAt:Date.now()};
 }
-function ldmList_(){return {ok:true,suggestionVersion:1,profiles:ldmAll_(LDM_PROFILE_PREFIX).map(x=>x.value).filter(v=>v.active).sort((a,b)=>b.updated-a.updated).map(ldmPublic_)};}
+function ldmList_(){return {ok:true,suggestionVersion:2,profiles:ldmAll_(LDM_PROFILE_PREFIX).map(x=>x.value).filter(v=>v.active).sort((a,b)=>b.updated-a.updated).map(ldmPublic_)};}
 function ldmFind_(id){return ldmAll_(LDM_PROFILE_PREFIX).find(x=>x.value.id===String(id||''));}
-function ldmSuggestedCompat_(a,b,event){return a.active&&b.active&&a.id!==b.id&&['U16','U19'].includes(a.age)&&['U16','U19'].includes(b.age)&&a.events.includes(event)&&b.events.includes(event)&&((event==='Đôi nam'&&a.gender==='Nam'&&b.gender==='Nam')||(event==='Đôi nam nữ'&&((a.gender==='Nam'&&b.gender==='Nữ')||(a.gender==='Nữ'&&b.gender==='Nam'))));}
+function ldmSuggestedCompat_(a,b,event){if(!a.active||!b.active||a.id===b.id||!a.events.includes(event)||!b.events.includes(event))return false;const ages=[a.age,b.age],upper=ages.every(x=>['U16','U19'].includes(x)),junior=ages.every(x=>['U14','U16'].includes(x));return (event==='Đôi nam'&&a.gender==='Nam'&&b.gender==='Nam'&&(upper||junior))||(event==='Đôi nam nữ'&&upper&&((a.gender==='Nam'&&b.gender==='Nữ')||(a.gender==='Nữ'&&b.gender==='Nam')));}
 function ldmCompat_(a,b,event){return ldmSuggestedCompat_(a,b,event)||(a.active&&b.active&&a.age===b.age&&a.events.includes(event)&&b.events.includes(event)&&LDM_EVENTS.includes(event)&&(event!=='Đôi nam nữ'||a.gender!==b.gender));}
 function ldmSession_(p){
  const own=ldmAuth_(p).value;

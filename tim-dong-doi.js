@@ -73,7 +73,7 @@ function renderProfiles(){
 }
 async function refreshList(){
  $('refreshList').disabled=true;
- try{const data=await api('matchList');profiles=Array.isArray(data.profiles)?data.profiles:[];suggestionReady=data.suggestionVersion===1;renderProfiles();}
+ try{const data=await api('matchList');profiles=Array.isArray(data.profiles)?data.profiles:[];suggestionReady=data.suggestionVersion>=2;renderProfiles();}
  catch(e){$('listCount').textContent='Chưa tải được hồ sơ.';showMessage(e.message,true);}
  finally{$('refreshList').disabled=false;}
 }
@@ -133,15 +133,16 @@ function renderMine(){
 }
 const MATCH_EVENTS=['Đôi nam','Đôi nam nữ'];
 function matchGroup(a,b,event){
- if(!a?.active||!b?.active||a.id===b.id||a.matched||b.matched||!['U16','U19'].includes(a.age)||!['U16','U19'].includes(b.age)||!a.events.includes(event)||!b.events.includes(event))return '';
- if(event==='Đôi nam'&&a.gender==='Nam'&&b.gender==='Nam')return a.age==='U19'||b.age==='U19'?'U19':'U16';
- if(event==='Đôi nam nữ'&&((a.gender==='Nam'&&b.gender==='Nữ')||(a.gender==='Nữ'&&b.gender==='Nam')))return 'U19';
+ if(!a?.active||!b?.active||a.id===b.id||a.matched||b.matched||!a.events.includes(event)||!b.events.includes(event))return '';
+ const ages=[a.age,b.age],upper=ages.every(x=>['U16','U19'].includes(x)),junior=ages.every(x=>['U14','U16'].includes(x));
+ if(event==='Đôi nam'&&a.gender==='Nam'&&b.gender==='Nam'&&(upper||junior))return ages.includes('U19')?'U19':'U16';
+ if(event==='Đôi nam nữ'&&upper&&((a.gender==='Nam'&&b.gender==='Nữ')||(a.gender==='Nữ'&&b.gender==='Nam')))return 'U19';
  return '';
 }
 function commonEvents(p){
  const own=my?.profile;
  if(!own||my.excludedProfileIds?.includes(p.id))return [];
- return MATCH_EVENTS.filter(e=>matchGroup(own,p,e)&&(suggestionReady||own.age===p.age));
+ return MATCH_EVENTS.filter(e=>matchGroup(own,p,e)&&suggestionReady);
 }
 function renderSuggestions(){
  const own=my?.profile;
@@ -150,9 +151,9 @@ function renderSuggestions(){
   if(host.hidden)continue;
   host.append(node('h2','','Đồng đội gợi ý cho bạn'));
   if(!suggestionReady){host.append(node('p','muted','Đang cập nhật danh sách gợi ý. Hãy thử làm mới nếu chưa thấy kết quả.'));continue;}
-  if(own.age==='U14'){host.append(node('p','muted','Điều lệ hiện tại chưa có nội dung đôi U14. Hãy hỏi BTC về điều kiện lên nhóm tuổi trước khi tìm đồng đội.'));continue;}
+  if(own.age==='U14')host.append(node('p','muted','U14 có thể ghép Đôi nam với U14 hoặc U16 để thi đấu nhóm U16.'));
   host.append(node('p','muted','Tự động gợi ý theo nhu cầu đã đăng ký, không giới hạn trình độ. Cặp khác nhóm tuổi cần đáp ứng điều lệ ở nhóm thi đấu đề xuất.'));
-  const events=MATCH_EVENTS.filter(e=>own.events.includes(e));
+  const events=MATCH_EVENTS.filter(e=>own.events.includes(e)&&(own.age!=='U14'||e==='Đôi nam'));
   if(!events.length){host.append(node('p','muted','Hãy cập nhật nhu cầu Đôi nam hoặc Đôi nam nữ để nhận gợi ý.'));continue;}
   for(const event of events){
    const items=profiles.filter(p=>commonEvents(p).includes(event)).sort((a,b)=>Number(b.age===own.age)-Number(a.age===own.age)||a.alias.localeCompare(b.alias,'vi'));
@@ -175,7 +176,7 @@ function openInvite(p,preferredEvent){
  else if(!my.profile.active){body.append(node('p','','Hồ sơ của bạn đang ẩn. Hãy mở lại hồ sơ trước khi gửi lời mời.'),button('Mở lại hồ sơ','btn gold block',()=>{dialog.close();openEdit();}));}
  else{
   const options=commonEvents(p);
-  if(!options.length){body.append(node('p','','Hai hồ sơ cần có nhu cầu và giới tính phù hợp, thuộc nhóm U16 hoặc U19. Hãy kiểm tra điều lệ và nhu cầu trong hồ sơ của mình.'),button('Cập nhật hồ sơ','btn outline block',()=>{dialog.close();openEdit();}));}
+  if(!options.length){body.append(node('p','','Hai hồ sơ cần có nhu cầu, giới tính và nhóm tuổi thi đấu phù hợp. Hãy kiểm tra điều lệ và nhu cầu trong hồ sơ của mình.'),button('Cập nhật hồ sơ','btn outline block',()=>{dialog.close();openEdit();}));}
   else{
    body.append(node('p','','Chọn nội dung muốn kết nối. Khi lời mời được chấp nhận, hai bên sẽ thấy số Zalo đã đồng ý chia sẻ.'));
    const select=node('select');addOptions(select,options);if(options.includes(preferredEvent))select.value=preferredEvent;select.setAttribute('aria-label','Nội dung muốn ghép');
