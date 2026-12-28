@@ -4,7 +4,7 @@
     <meta property="og:url" content="https://badminton-linhdam.vercel.app/tim-dong-doi.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Trung Tâm Cầu Lông Linh Đàm">
-    <meta property="og:title" content="Tìm đồng đội | LINHDAM OPEN II 2027"><link rel="icon" href="logo.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="ld-navigation.css"><link rel="stylesheet" href="tim-dong-doi.css"><script src="ld-navigation.js" defer></script><script src="tim-dong-doi.js?v=20261226-match-status" defer></script><style>
+    <meta property="og:title" content="Tìm đồng đội | LINHDAM OPEN II 2027"><link rel="icon" href="logo.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="ld-navigation.css"><link rel="stylesheet" href="tim-dong-doi.css?v=20261228-suggestions"><script src="ld-navigation.js" defer></script><script src="tim-dong-doi.js?v=20261228-suggestions" defer></script><style>
 /* One continuous page, with the nebula confined to the hero rather than side panels. */
 body{background:#f3f6f3}
 body>.wrap{--gutter:clamp(18px,3.8vw,56px);width:100%;max-width:none;margin:0 auto;padding:0 var(--gutter) 42px}
@@ -99,11 +99,12 @@ input:not([type=checkbox]):not([type=radio]),select{font-size:16px;min-height:46
 <div class="main-tabs" role="tablist" aria-label="Tìm đồng đội"><button class="tab active" id="tabBrowse" role="tab" aria-selected="true" type="button">Tìm đồng đội</button><button class="tab" id="tabMine" role="tab" aria-selected="false" type="button">Hồ sơ &amp; lời mời của tôi <span class="unread" id="unread" hidden>0</span></button></div>
 <div id="globalMessage" role="status" class="message" hidden></div>
 <section id="browse" class="section" role="tabpanel" aria-labelledby="tabBrowse">
+<div class="panel suggest-panel" id="suggestBrowse" hidden></div>
 <div class="section-heading"><div><h2>Hồ sơ tìm đồng đội</h2><p>Lọc theo nhu cầu thi đấu. Hồ sơ chỉ hiển thị khi VĐV chủ động tham gia.</p></div><button type="button" id="refreshList" class="btn outline small">Làm mới</button></div>
 <div class="unregistered-cta"><div><strong>Chưa đăng ký đánh đơn hoặc chưa đăng ký giải?</strong><p>Tạo hồ sơ tìm đồng đội miễn phí, không cần mã đăng ký. Khi đã tìm được đồng đội, hai bạn mới đăng ký thi đấu đôi.</p></div><button type="button" id="createUnregistered" class="btn gold">Tạo hồ sơ khi chưa đăng ký</button></div>
 <div class="filters">
 <label>Nhóm tuổi<select id="filterAge"><option value="">Tất cả</option><option>U14</option><option>U16</option><option>U19</option></select></label>
-<label>Nội dung muốn ghép<select id="filterEvent"><option value="">Tất cả nội dung</option><option>Đôi nam</option><option>Đôi nữ</option><option>Đôi nam nữ</option></select></label>
+<label>Nội dung muốn ghép<select id="filterEvent"><option value="">Tất cả nội dung</option><option>Đôi nam</option><option>Đôi nam nữ</option></select></label>
 <label>Trình độ<select id="filterLevel"><option value="">Tất cả trình độ</option></select></label>
 <label>Tìm hồ sơ<input type="search" id="filterName" placeholder="Tên hiển thị…"></label>
 </div>
@@ -129,6 +130,7 @@ input:not([type=checkbox]):not([type=radio]),select{font-size:16px;min-height:46
 <button type="submit" class="btn gold block" id="saveProfile">Đăng hồ sơ tìm đồng đội</button><p class="message" id="formMessage" role="status" hidden></p></form></div>
 <div id="signedIn" hidden>
 <div class="panel" id="ownPanel"></div>
+<div class="panel suggest-panel" id="suggestMine" hidden></div>
 <div class="section-heading invites-title"><div><h2>Lời mời của tôi</h2><p>Chấp nhận để hai bên thấy số Zalo theo sự đồng ý. Sau khi thống nhất, nhấn Báo đã ghép cặp thành công. Mỗi cặp chỉ cần một hồ sơ đăng ký thi đấu đôi.</p></div><button type="button" id="refreshMine" class="btn outline small">Làm mới</button></div><div id="invites" class="invites"></div>
 </div>
 </section>

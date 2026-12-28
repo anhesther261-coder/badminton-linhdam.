@@ -54,9 +54,10 @@ function ldmProfileData_(p){
  const mode=p.shareMode==='instant'?'instant':'approval';
  return {alias,age,gender,events,level,strengths,goal,phone:ldmPhone_(p.phone),shareMode:mode,active:true,updated:Date.now(),consentAt:Date.now()};
 }
-function ldmList_(){return {ok:true,profiles:ldmAll_(LDM_PROFILE_PREFIX).map(x=>x.value).filter(v=>v.active).sort((a,b)=>b.updated-a.updated).map(ldmPublic_)};}
+function ldmList_(){return {ok:true,suggestionVersion:1,profiles:ldmAll_(LDM_PROFILE_PREFIX).map(x=>x.value).filter(v=>v.active).sort((a,b)=>b.updated-a.updated).map(ldmPublic_)};}
 function ldmFind_(id){return ldmAll_(LDM_PROFILE_PREFIX).find(x=>x.value.id===String(id||''));}
-function ldmCompat_(a,b,event){return a.active&&b.active&&a.age===b.age&&a.events.includes(event)&&b.events.includes(event)&&LDM_EVENTS.includes(event)&&(event!=='Đôi nam nữ'||a.gender!==b.gender);}
+function ldmSuggestedCompat_(a,b,event){return a.active&&b.active&&a.id!==b.id&&['U16','U19'].includes(a.age)&&['U16','U19'].includes(b.age)&&a.events.includes(event)&&b.events.includes(event)&&((event==='Đôi nam'&&a.gender==='Nam'&&b.gender==='Nam')||(event==='Đôi nam nữ'&&((a.gender==='Nam'&&b.gender==='Nữ')||(a.gender==='Nữ'&&b.gender==='Nam'))));}
+function ldmCompat_(a,b,event){return ldmSuggestedCompat_(a,b,event)||(a.active&&b.active&&a.age===b.age&&a.events.includes(event)&&b.events.includes(event)&&LDM_EVENTS.includes(event)&&(event!=='Đôi nam nữ'||a.gender!==b.gender));}
 function ldmSession_(p){
  const own=ldmAuth_(p).value;
  const profiles=ldmAll_(LDM_PROFILE_PREFIX).map(x=>x.value),byId={};profiles.forEach(x=>byId[x.id]=x);
@@ -64,7 +65,7 @@ function ldmSession_(p){
    const other=byId[i.from===own.id?i.to:i.from],canReveal=i.state==='accepted'&&own.active&&other&&other.active&&ldmCompat_(own,other,i.event);
    return {id:i.id,direction:i.from===own.id?'outgoing':'incoming',state:i.state,event:i.event,created:i.created,matchedByMe:own.matchedInvite===i.id,matchedByOther:!!other&&other.matchedInvite===i.id,other:other?ldmPublic_(other):null,phone:canReveal?other.phone:''};
  });
- return {ok:true,profile:{...ldmPublic_(own),phone:own.phone,shareMode:own.shareMode,hasPin:!!own.recoveryHash},invites};
+ return {ok:true,profile:{...ldmPublic_(own),phone:own.phone,shareMode:own.shareMode,hasPin:!!own.recoveryHash},invites,excludedProfileIds:profiles.filter(x=>x.phone===own.phone).map(x=>x.id)};
 }
 function ldmSave_(p){
  const found=ldmLookup_(p.token),key=found?found.key:ldmKey_(p.token),props=ldmProps_(),old=found?found.value:null,data=ldmProfileData_(p);
@@ -84,7 +85,7 @@ function ldmSave_(p){
 }
 function ldmInvite_(p){
  const own=ldmAuth_(p).value, otherRow=ldmFind_(p.target),other=otherRow&&otherRow.value,event=String(p.event||'');
- if(!other||own.matchedInvite||other.matchedInvite||own.id===other.id||!ldmCompat_(own,other,event))throw new Error('Hồ sơ hoặc nội dung không còn phù hợp.');
+ if(!other||own.matchedInvite||other.matchedInvite||own.id===other.id||!ldmSuggestedCompat_(own,other,event))throw new Error('Hồ sơ hoặc nội dung không còn phù hợp.');
  if(own.phone===other.phone)throw new Error('Không thể gửi lời mời đến cùng số liên hệ.');
  const all=ldmAll_(LDM_INVITE_PREFIX),existing=all.find(x=>x.value.event===event&&((x.value.from===own.id&&x.value.to===other.id)||(x.value.to===own.id&&x.value.from===other.id))&&['pending','accepted'].includes(x.value.state));
  if(existing)return {ok:true,state:existing.value.state,message:'Hai hồ sơ đã có lời mời. Xem mục Lời mời của tôi.',session:ldmSession_(p)};

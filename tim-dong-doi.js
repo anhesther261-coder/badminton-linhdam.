@@ -7,7 +7,7 @@ const GOALS=["Cùng trình độ","Trình độ nhỉnh hơn","Tấn công tốt
 const OLD_GOALS=['Giao lưu, tích lũy kinh nghiệm','Học hỏi, cải thiện kỹ thuật','Thi đấu hết mình','Hướng tới thành tích'];
 let avatarData='',avatarLoading=false,avatarVersion=0;
 const KEY='ldm27_private_access';
-let token='',pendingToken='',my=null,profiles=[],editing=false,newProfileMode=false,target=null;
+let token='',pendingToken='',my=null,profiles=[],editing=false,newProfileMode=false,target=null,suggestionReady=false;
 try{token=localStorage.getItem(KEY)||'';}catch(_){}
 function node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function button(text,cls,handler){const b=node('button',cls,text);b.type='button';b.addEventListener('click',handler);return b;}
@@ -33,7 +33,7 @@ function choices(host,items,name,selected=[]){host.replaceChildren();items.forEa
  const label=node('label','choice');const input=node('input');input.type='checkbox';input.name=name;input.value=item;input.checked=selected.includes(item);label.append(input,node('span','',item));host.append(label);
 });}
 function checked(name){return [...document.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>x.value);}
-function renderEvents(selected=[]){const gender=$('gender').value;const options=gender==='Nam'?['Đôi nam','Đôi nam nữ']:gender==='Nữ'?['Đôi nữ','Đôi nam nữ']:[];choices($('eventChoices'),options,'matchEvent',selected);if(!options.length)$('eventChoices').append(node('p','muted','Chọn giới tính trước.'));}
+function renderEvents(selected=[]){const gender=$('gender').value;const options=gender==='Nam'?['Đôi nam','Đôi nam nữ']:gender==='Nữ'?['Đôi nam nữ',...(selected.includes('Đôi nữ')?['Đôi nữ']:[])]:[];choices($('eventChoices'),options,'matchEvent',selected);if(!options.length)$('eventChoices').append(node('p','muted','Chọn giới tính trước.'));}
 $('gender').addEventListener('change',()=>renderEvents());
 choices($('strengthChoices'),STRENGTHS,'strength');
 $('strengthChoices').addEventListener('change',e=>{if(e.target.checked&&checked('strength').length>3){e.target.checked=false;message($('formMessage'),'Chỉ chọn tối đa 3 sở trường.',true);}else message($('formMessage'),'');});
@@ -60,7 +60,7 @@ $('avatarFile').addEventListener('change',async()=>{
 function heading(p){const top=node('div','profile-top'),text=node('div');text.append(node('h3','',p.alias),node('p','',p.age+' · '+p.gender));top.append(avatar(p.alias,p.avatar),text);return top;}
 function filtered(){const age=$('filterAge').value,e=$('filterEvent').value,l=$('filterLevel').value,t=$('filterName').value.trim().toLocaleLowerCase('vi-VN');return profiles.filter(p=>(!age||p.age===age)&&(!e||p.events.includes(e))&&(!l||p.level===l)&&(!t||p.alias.toLocaleLowerCase('vi-VN').includes(t)));}
 function renderProfiles(){
- const items=filtered(),host=$('profiles');host.replaceChildren();$('listCount').textContent=items.length+' hồ sơ phù hợp · '+profiles.filter(p=>!p.matched).length+' VĐV đang tìm đồng đội';
+ renderSuggestions();const items=filtered(),host=$('profiles');host.replaceChildren();$('listCount').textContent=items.length+' hồ sơ phù hợp · '+profiles.filter(p=>!p.matched).length+' VĐV đang tìm đồng đội';
  if(!items.length){const empty=node('div','empty'),box=node('div');box.append(node('h3','',profiles.length?'Chưa có hồ sơ phù hợp':'Chưa có VĐV đăng hồ sơ'),node('p','',profiles.length?'Thử thay đổi bộ lọc hoặc tạo hồ sơ để người khác tìm thấy bạn.':'Hãy là người đầu tiên tạo hồ sơ và mời bạn bè cùng tìm đồng đội.'));box.append(button(my?'Hồ sơ của tôi':'Tạo hồ sơ tìm đồng đội','btn gold',()=>my?showTab('mine'):openEdit()));empty.append(box);host.append(empty);return;}
  items.forEach(p=>{
   const card=node('article','profile-card');card.append(heading(p),node('div','profile-level','Trình độ: '+p.level),dataGroup('MUỐN GHÉP',tags(p.events)),...(p.strengths?.length?[dataGroup('SỞ TRƯỜNG',tags(p.strengths,true))]:[]),dataGroup('MONG MUỐN ĐỒNG ĐỘI',node('p','goal-text',p.goal)));
@@ -73,7 +73,7 @@ function renderProfiles(){
 }
 async function refreshList(){
  $('refreshList').disabled=true;
- try{const data=await api('matchList');profiles=Array.isArray(data.profiles)?data.profiles:[];renderProfiles();}
+ try{const data=await api('matchList');profiles=Array.isArray(data.profiles)?data.profiles:[];suggestionReady=data.suggestionVersion===1;renderProfiles();}
  catch(e){$('listCount').textContent='Chưa tải được hồ sơ.';showMessage(e.message,true);}
  finally{$('refreshList').disabled=false;}
 }
@@ -131,18 +131,54 @@ function renderMine(){
   card.append(actions);list.append(card);
  });
 }
-function commonEvents(p){const own=my?.profile;if(!own||own.age!==p.age||!own.active||own.matched||p.matched)return [];return own.events.filter(e=>p.events.includes(e)&&(e!=='Đôi nam nữ'||own.gender!==p.gender));}
-function openInvite(p){
+const MATCH_EVENTS=['Đôi nam','Đôi nam nữ'];
+function matchGroup(a,b,event){
+ if(!a?.active||!b?.active||a.id===b.id||a.matched||b.matched||!['U16','U19'].includes(a.age)||!['U16','U19'].includes(b.age)||!a.events.includes(event)||!b.events.includes(event))return '';
+ if(event==='Đôi nam'&&a.gender==='Nam'&&b.gender==='Nam')return a.age==='U19'||b.age==='U19'?'U19':'U16';
+ if(event==='Đôi nam nữ'&&((a.gender==='Nam'&&b.gender==='Nữ')||(a.gender==='Nữ'&&b.gender==='Nam')))return 'U19';
+ return '';
+}
+function commonEvents(p){
+ const own=my?.profile;
+ if(!own||my.excludedProfileIds?.includes(p.id))return [];
+ return MATCH_EVENTS.filter(e=>matchGroup(own,p,e)&&(suggestionReady||own.age===p.age));
+}
+function renderSuggestions(){
+ const own=my?.profile;
+ for(const id of ['suggestBrowse','suggestMine']){
+  const host=$(id);host.replaceChildren();host.hidden=!own||!own.active||own.matched;
+  if(host.hidden)continue;
+  host.append(node('h2','','Đồng đội gợi ý cho bạn'));
+  if(!suggestionReady){host.append(node('p','muted','Đang cập nhật danh sách gợi ý. Hãy thử làm mới nếu chưa thấy kết quả.'));continue;}
+  if(own.age==='U14'){host.append(node('p','muted','Điều lệ hiện tại chưa có nội dung đôi U14. Hãy hỏi BTC về điều kiện lên nhóm tuổi trước khi tìm đồng đội.'));continue;}
+  host.append(node('p','muted','Tự động gợi ý theo nhu cầu đã đăng ký, không giới hạn trình độ. Cặp khác nhóm tuổi cần đáp ứng điều lệ ở nhóm thi đấu đề xuất.'));
+  const events=MATCH_EVENTS.filter(e=>own.events.includes(e));
+  if(!events.length){host.append(node('p','muted','Hãy cập nhật nhu cầu Đôi nam hoặc Đôi nam nữ để nhận gợi ý.'));continue;}
+  for(const event of events){
+   const items=profiles.filter(p=>commonEvents(p).includes(event)).sort((a,b)=>Number(b.age===own.age)-Number(a.age===own.age)||a.alias.localeCompare(b.alias,'vi'));
+   const part=node('section','suggest-group');part.append(node('h3','',event+' · '+items.length+' gợi ý'));
+   if(!items.length){part.append(node('p','muted','Chưa có hồ sơ phù hợp. Gợi ý sẽ cập nhật khi có VĐV mới.'));host.append(part);continue;}
+   const list=node('div','suggest-grid');
+   for(const p of items){
+    const card=node('article','suggest-card');card.append(heading(p),node('p','suggest-age','Nhóm thi đấu đề xuất: '+matchGroup(own,p,event)),node('p','muted','Trình độ: '+p.level));
+    const invite=my.invites?.find(i=>i.other?.id===p.id&&i.event===event&&['pending','accepted'].includes(i.state));
+    card.append(invite?button('Xem lời mời','btn outline',()=>showTab('mine')):button('Gửi lời mời','btn gold',()=>openInvite(p,event)));list.append(card);
+   }
+   part.append(list);host.append(part);
+  }
+ }
+}
+function openInvite(p,preferredEvent){
  const dialog=$('inviteDialog'),body=$('inviteBody');target=p;$('inviteTitle').textContent='Gửi lời mời cho '+p.alias;body.replaceChildren();message($('inviteMessage'),'');
  if(!my){body.append(node('p','','Tạo hồ sơ tìm đồng đội của bạn trước khi gửi lời mời.'));body.append(button('Tạo hồ sơ','btn gold block',()=>{dialog.close();openEdit();}));}
  else if(my.profile.matched){body.append(node('p','','Bạn đã tìm được đồng đội. Bạn có thể mở lại trạng thái tìm đồng đội trong mục Lời mời của tôi.'),button('Xem lời mời của tôi','btn gold block',()=>{dialog.close();showTab('mine');}));}
  else if(!my.profile.active){body.append(node('p','','Hồ sơ của bạn đang ẩn. Hãy mở lại hồ sơ trước khi gửi lời mời.'),button('Mở lại hồ sơ','btn gold block',()=>{dialog.close();openEdit();}));}
  else{
   const options=commonEvents(p);
-  if(!options.length){body.append(node('p','','Hai hồ sơ cần cùng nhóm tuổi và có nội dung đôi phù hợp. Bạn có thể cập nhật nhu cầu trong hồ sơ của mình.'),button('Cập nhật hồ sơ','btn outline block',()=>{dialog.close();openEdit();}));}
+  if(!options.length){body.append(node('p','','Hai hồ sơ cần có nhu cầu và giới tính phù hợp, thuộc nhóm U16 hoặc U19. Hãy kiểm tra điều lệ và nhu cầu trong hồ sơ của mình.'),button('Cập nhật hồ sơ','btn outline block',()=>{dialog.close();openEdit();}));}
   else{
    body.append(node('p','','Chọn nội dung muốn kết nối. Khi lời mời được chấp nhận, hai bên sẽ thấy số Zalo đã đồng ý chia sẻ.'));
-   const select=node('select');addOptions(select,options);select.setAttribute('aria-label','Nội dung muốn ghép');
+   const select=node('select');addOptions(select,options);if(options.includes(preferredEvent))select.value=preferredEvent;select.setAttribute('aria-label','Nội dung muốn ghép');
    const consent=node('label','checkline'),check=node('input');check.type='checkbox';consent.append(check,node('span','','Tôi đồng ý chia sẻ số Zalo liên hệ đã đăng ký khi lời mời được chấp nhận.'));
    const send=button('Gửi lời mời','btn gold block',async()=>{
     if(!check.checked){message($('inviteMessage'),'Vui lòng xác nhận chia sẻ số Zalo khi kết nối.',true);return;}
@@ -155,7 +191,7 @@ function openInvite(p){
       body.append(button('Xem lời mời của tôi','btn outline block',()=>{dialog.close();showTab('mine');}));
     }catch(e){message($('inviteMessage'),e.message,true);send.disabled=false;}
    });
-   body.append(select,consent,send);
+   const groupNote=node('p','suggest-age','Nhóm thi đấu đề xuất: '+matchGroup(my.profile,p,select.value)+' (cần đủ điều kiện theo điều lệ).');select.addEventListener('change',()=>{groupNote.textContent='Nhóm thi đấu đề xuất: '+matchGroup(my.profile,p,select.value)+' (cần đủ điều kiện theo điều lệ).';});body.append(select,groupNote,consent,send);
   }
  }
  dialog.showModal();
@@ -184,4 +220,5 @@ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const form
 $('legacyForm').addEventListener('submit',async e=>{e.preventDefault();const candidate=$('accessCode').value.trim().toLowerCase();if(!/^[0-9a-f]{64}$/.test(candidate)){showMessage('Mã truy cập gồm 64 ký tự chữ/số. Vui lòng kiểm tra lại.',true);return;}try{const data=await api('matchSession',{token:candidate});saveToken(candidate);$('accessCode').value='';editing=false;setSession(data);showMessage('Đã mở hồ sơ cũ. Hãy cập nhật để tạo PIN riêng.');if(!data.profile.hasPin)openEdit();}catch(e){showMessage(e.message,true);}});
 refreshList();if(token)refreshSession(true);
 setInterval(()=>{if(token&&!editing&&!document.hidden)refreshSession(true);},25000);
+setInterval(()=>{if(token&&!editing&&!document.hidden&&!$('refreshList').disabled)refreshList();},60000);
 })();
