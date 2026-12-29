@@ -1207,7 +1207,20 @@ function msg(el,text,type='notice'){el.textContent=text;el.className='notice '+t
 function localDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function currentMonthVN(date=new Date()){const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit'}).formatToParts(date);return parts.find(p=>p.type==='year').value+'-'+parts.find(p=>p.type==='month').value}
 function adminMonthValue(){const input=$('adminMonth');return input.value||(input.value=currentMonthVN())}
-function monthValue(){return $('monthPick').value||localDate(new Date()).slice(0,7)}
+function coachHistoryMinMonth(){return profile?.username==='thaydat'?'2026-12':''}
+function allowedCoachMonth(value){const v=value||localDate(new Date()).slice(0,7),min=coachHistoryMinMonth();return min&&v<min?min:v}
+function monthValue(){const input=$('monthPick'),value=allowedCoachMonth(input.value);if(input.value!==value)input.value=value;return value}
+function canSeeStudentContacts(){return !!profile?.active&&['adminlinhdam','thaylam','camnhung'].includes(profile.username)}
+async function attachStudentContacts(rows){
+ if(!canSeeStudentContacts())return;
+ const ids=[...new Set((rows||[]).map(x=>x.student_id).filter(Boolean))],contacts=new Map();
+ for(let i=0;i<ids.length;i+=100){
+  const {data,error}=await sb.rpc('portal_student_contacts',{p_student_ids:ids.slice(i,i+100)});
+  if(error){console.warn('Không tải được liên hệ học viên:',error.message);return}
+  for(const c of data||[])contacts.set(c.student_id,c);
+ }
+ for(const row of rows||[]){const c=contacts.get(row.student_id);if(c&&row.students)Object.assign(row.students,{phone:c.phone,parent_phone:c.parent_phone})}
+}
 function datesFor(c,month){if(c.id===MONTHLY_8_CLASS_ID)return monthlyEightSessions(c,month).filter(x=>!x.holiday).map(x=>x.date);const [y,m]=month.split('-').map(Number);const first=new Date(y,m-1,1),last=new Date(y,m,0),out=[];for(let d=new Date(first);d<=last;d.setDate(d.getDate()+1)){if(c.weekdays.includes(d.getDay())&&localDate(d)>=c.starts_on&&(!c.ends_on||localDate(d)<=c.ends_on)&&!(c.id==='43e32928-f94a-4ac6-8733-36e98cb1da23'&&localDate(d)==='2026-12-20'))out.push(localDate(d))}return out}
 function fmtDate(s){return new Date(s+'T00:00:00').toLocaleDateString('vi-VN',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}
 function fmtTime(t){return t?String(t).slice(0,5):'—'}function classTime(c){return c.notes&&c.notes.startsWith('HISTORICAL_IMPORT')?'Lịch sử · không lưu giờ':fmtTime(c.start_time)+'–'+fmtTime(c.end_time)}
@@ -1342,7 +1355,7 @@ async function loadProfile(authUser=null){
    try{await loadManager()}catch(loadError){console.error('Lỗi tải khu vực quản lý lớp:',loadError);$('managerClassMeta').innerHTML='<p class="notice error">'+escapeMessageHtml(loadError.message)+'</p>'}
   }else{
    $('coachAccountbar').classList.remove('hidden');$('coachView').classList.remove('hidden');
-   try{initCoachProfile();initCoachTabs();$('monthPick').value=localDate(new Date()).slice(0,7);await loadCoach();await loadPrivateLessons();await loadCoachAdminMessage()}
+   try{initCoachProfile();initCoachTabs();$('monthPick').min=coachHistoryMinMonth();$('monthPick').value=allowedCoachMonth(localDate(new Date()).slice(0,7));await loadCoach();await loadPrivateLessons();await loadCoachAdminMessage()}
    catch(loadError){console.error('Lỗi tải khu vực HLV:',loadError);alert('Đã đăng nhập nhưng một số dữ liệu chưa tải được: '+loadError.message)}
   }
  }catch(error){
@@ -1607,12 +1620,12 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
  const reopenHistory=host.dataset.quickClass===classId&&host.dataset.quickHistoryOpen==='yes';
  const loadToken=String(Number(host.dataset.rosterLoad||0)+1);host.dataset.rosterLoad=loadToken;
  const monthlyClass=classId===MONTHLY_8_CLASS_ID;
- const selectedMonth=monthlyClass?(host.dataset.rosterMonth||(isAdmin?$('adminMonth')?.value:$('monthPick')?.value)||localDate(new Date()).slice(0,7)):null;
+ const selectedMonth=monthlyClass?allowedCoachMonth(host.dataset.rosterMonth||(isAdmin?$('adminMonth')?.value:$('monthPick')?.value)||localDate(new Date()).slice(0,7)):null;
  const archiveMonth=monthlyClass&&selectedMonth<'2027-01';
  const quickEditable=!isAdmin&&!readOnly&&!managerReadOnly&&!archiveMonth;
  const showFinance=attendanceFinanceOwner&&isAdmin&&!archiveMonth;
  const gridEditable=!archiveMonth&&((!readOnly&&!managerReadOnly&&!isAdmin)||(isAdmin&&attendanceFinanceOwner));
- const rosterQuery=sb.from('course_enrollments').select('id,student_id,package_sessions,package_price,paid_amount,start_date,trial_session_date,status,family_group_id,students(id,full_name,phone,parent_name,parent_phone)').eq('class_id',classId).order('created_at');
+ const rosterQuery=sb.from('course_enrollments').select('id,student_id,package_sessions,package_price,paid_amount,start_date,trial_session_date,status,family_group_id,students(id,full_name,parent_name)').eq('class_id',classId).order('created_at');
  if(!archiveMonth)rosterQuery.eq('status','active');
  host.innerHTML='<p class="muted small">Đang tải danh sách học viên...</p>';
  const [{data:classRow,error:cErr},{data:enrollmentsRaw,error:eErr},{data:marks,error:mErr},{data:classAttendance,error:aErr},openingResult]=await Promise.all([
@@ -1624,6 +1637,7 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
  ]);
  if(host.dataset.rosterLoad!==loadToken)return;
  if(cErr||eErr||mErr||aErr||openingResult.error){host.innerHTML='<p class="notice error">'+escapeMessageHtml((cErr||eErr||mErr||aErr||openingResult.error).message)+'</p>';return}
+ await attachStudentContacts(enrollmentsRaw||[]);if(host.dataset.rosterLoad!==loadToken)return;
  const isCarryMonth=monthlyClass&&selectedMonth>='2027-01';
  const opening=openingProgress(openingResult.data||[],marks||[]);
  const archivedIds=new Set((marks||[]).filter(m=>archiveMonth&&String(m.session_date).slice(0,7)===selectedMonth&&['X','D','TRIAL','1'].includes(m.attendance_code)).map(m=>m.enrollment_id));
@@ -1638,7 +1652,7 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
  const scheduledDates=monthlyClass?monthlyEightSessions(classRow||{},selectedMonth):scheduledClassSessions(classRow||{}).map((date,i)=>({date,sessionNo:i+1}));
  // Khóa này có 1 buổi học thử riêng (13/12), sau đó là đúng 10 buổi trong gói.
  // Bỏ lịch 20/12; giữ sessionNo gốc để các dấu X ngày 27/12 vẫn liên kết chính xác.
- const dates=isTenLessonIntroClass?scheduledDates.filter(entry=>entry.date!=='2026-12-20').slice(0,11):scheduledDates;
+ const dates=(isTenLessonIntroClass?scheduledDates.filter(entry=>entry.date!=='2026-12-20').slice(0,11):scheduledDates).filter(entry=>!coachHistoryMinMonth()||entry.date>=coachHistoryMinMonth()+'-01');
  const attendanceByDate=new Map();for(const x of classAttendance||[]){if(!attendanceByDate.has(x.session_date))attendanceByDate.set(x.session_date,new Set());attendanceByDate.get(x.session_date).add(x.coach_id)}
  const recorderIds=[...new Set((marks||[]).map(x=>x.recorded_by).filter(Boolean))];
  const confirmedNameById=new Map((classAttendance||[]).filter(x=>x.coach_id&&x.coach_name).map(x=>[x.coach_id,x.coach_name]));
@@ -1657,7 +1671,7 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
   return '<th title="'+escapeMessageHtml(names.length?'HLV đã chấm công: '+names.join(', '):'Chưa có HLV xác nhận chấm công')+'">'+label+'<small>'+fmtDate(date)+'</small><span class="roster-teachers">'+(names.length?escapeMessageHtml(teacherLabel||'Chưa rõ tên HLV'):'<span class="muted">Chưa chấm công</span>')+'</span></th>';
  }).join('');
  const studentRows=(enrollments||[]).map((en,i)=>{
-  const student=en.students||{},phone=displayContactPhone(student.parent_phone||student.phone);
+  const student=en.students||{},phone=canSeeStudentContacts()?displayContactPhone(student.parent_phone||student.phone):'Đã ẩn';
   const carry=opening.byEnrollment.get(en.id);
    const trialDate=carry?null:(en.trial_session_date||dates[0]?.date);
   const cells=dates.map((entry,j)=>{
@@ -1683,14 +1697,14 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
   return '<tr data-roster-enrollment="'+en.id+'" class="'+rosterGroupRowClass(group)+'"><td class="num">'+(i+1)+'</td><td style="text-align:left;min-width:170px"><strong>'+escapeMessageHtml(student.full_name||'')+'</strong>'+rosterGroupBadge(group)+'</td><td>'+escapeMessageHtml(phone)+'</td>'+cells+'<td class="att-total">'+monthX+'</td>'+(attendanceFinanceOwner?'<td class="att-dropin">'+monthD+'</td>':'')+financial+'</tr>';
  }).join('');
  const trialHint='<div class="roster-legend"><span>'+attendancePill('X')+' Có mặt</span><span>'+attendancePill('1')+' Học thử</span><span>'+attendancePill('—')+' Chưa ghi nhận</span>'+(attendanceFinanceOwner?'<span>'+attendancePill('D')+' Buổi lẻ đã thanh toán</span><span>'+attendancePill('N')+' Nghỉ</span>':'')+'</div>';
- const addForm=managerReadOnly||archiveMonth?'':'<form class="roster-add-form" id="addStudent-'+hostId+'"><input name="student_name" required placeholder="Họ tên học viên mới"><input name="parent_name" placeholder="Tên phụ huynh"><input name="parent_phone" type="tel" autocomplete="tel" maxlength="20" placeholder="SĐT phụ huynh"><button type="submit">＋ Thêm học viên</button></form>';
- const rosterFilters='<div class="roster-filter-bar"><label>Tìm học viên<input type="search" data-roster-search placeholder="Nhập tên hoặc SĐT phụ huynh" autocomplete="off"></label><label>Lọc theo ngày<select data-roster-day-filter><option value="all">Tất cả các buổi</option>'+dates.map(d=>'<option value="'+d.date+'">'+escapeMessageHtml(fmtDate(d.date)+(d.holiday?' · Nghỉ Tết':''))+'</option>').join('')+'</select></label><label>Điểm danh buổi chọn<select data-roster-state-filter disabled><option value="all">Tất cả học viên</option><option value="present">Có mặt (gồm học thử)</option><option value="trial">Học thử</option><option value="unmarked">Chưa điểm danh</option></select></label></div><p class="roster-filter-meta" data-roster-filter-meta role="status"></p>';
+ const addForm=managerReadOnly||archiveMonth?'':'<form class="roster-add-form" id="addStudent-'+hostId+'"><input name="student_name" required placeholder="Họ tên học viên mới"><input name="parent_name" placeholder="Tên phụ huynh">'+(canSeeStudentContacts()?'<input name="parent_phone" type="tel" autocomplete="tel" maxlength="20" placeholder="SĐT phụ huynh">':'')+'<button type="submit">＋ Thêm học viên</button></form>';
+ const rosterFilters='<div class="roster-filter-bar"><label>Tìm học viên<input type="search" data-roster-search placeholder="'+(canSeeStudentContacts()?'Nhập tên hoặc SĐT phụ huynh':'Nhập tên học viên')+'" autocomplete="off"></label><label>Lọc theo ngày<select data-roster-day-filter><option value="all">Tất cả các buổi</option>'+dates.map(d=>'<option value="'+d.date+'">'+escapeMessageHtml(fmtDate(d.date)+(d.holiday?' · Nghỉ Tết':''))+'</option>').join('')+'</select></label><label>Điểm danh buổi chọn<select data-roster-state-filter disabled><option value="all">Tất cả học viên</option><option value="present">Có mặt (gồm học thử)</option><option value="trial">Học thử</option><option value="unmarked">Chưa điểm danh</option></select></label></div><p class="roster-filter-meta" data-roster-filter-meta role="status"></p>';
  const financeHeaders=showFinance?'<th>GÓI (BUỔI)</th><th>ĐÃ HỌC</th><th>CÒN BUỔI</th><th>HỌC PHÍ</th><th>ĐÃ THU</th><th>CÒN THIẾU</th>':'';
  const totalTuition=(enrollments||[]).reduce((sum,en)=>sum+(Number(en.package_price)||0),0);
  const totalPaid=(enrollments||[]).reduce((sum,en)=>sum+(Number(en.paid_amount)||0),0);
  const adminSummary=archiveMonth?'<p class="muted small">'+(enrollments.length?'Lịch sử đã nhập từ Sheet tháng '+Number(selectedMonth.slice(5))+'/'+selectedMonth.slice(0,4)+'.':'Chưa có dữ liệu điểm danh tháng này.')+(attendanceFinanceOwner?' Không trừ lại số dư đầu 2027.':'')+'</p>':showFinance&&isCarryMonth?'<p class="muted small">Học phí chuyển tiếp chưa đối soát; không suy diễn từ ô HP hoặc số dư buổi.</p>':showFinance?'<div class="stats roster-admin-stats"><div class="stat"><span class="muted small">Học viên</span><b>'+(enrollments||[]).length+'</b></div><div class="stat"><span class="muted small">Tổng học phí</span><b>'+totalTuition.toLocaleString('vi-VN')+'đ</b></div><div class="stat"><span class="muted small">Đã thu</span><b>'+totalPaid.toLocaleString('vi-VN')+'đ</b></div><div class="stat"><span class="muted small">Còn phải thu</span><b>'+Math.max(0,totalTuition-totalPaid).toLocaleString('vi-VN')+'đ</b></div></div>':'';
  const help=archiveMonth?'Lịch sử điểm danh chỉ xem.':showFinance?'Admin theo dõi gói học, học phí và số tiền đã thu. Ô vàng là buổi học thử đầu tiên; cột HLV ở tiêu đề cho biết người dạy buổi đó.':(managerReadOnly?'Chế độ theo dõi: chỉ xem danh sách, tiến độ và lịch sử điểm danh; không thể thay đổi dữ liệu.':'HLV / Quản lý lớp Đại Từ chọn trạng thái điểm danh tại từng buổi. Ô vàng = buổi học thử đầu tiên; ô trắng = chưa ghi nhận.');
- const monthControl=monthlyClass?'<div class="row" style="align-items:end;justify-content:space-between;margin:8px 0 12px"><div><strong style="color:var(--g)">ĐIỂM DANH THEO THÁNG</strong><div class="muted small">'+(archiveMonth?'Hiển thị các buổi có dữ liệu lịch sử trong tháng':'Hiển thị lịch thứ 7/CN · NT = Nghỉ Tết')+'</div></div><label style="min-width:170px;margin:0">Tháng điểm danh<input type="month" data-roster-month-picker value="'+selectedMonth+'"></label></div>':'';
+ const monthControl=monthlyClass?'<div class="row" style="align-items:end;justify-content:space-between;margin:8px 0 12px"><div><strong style="color:var(--g)">ĐIỂM DANH THEO THÁNG</strong><div class="muted small">'+(archiveMonth?'Hiển thị các buổi có dữ liệu lịch sử trong tháng':'Hiển thị lịch thứ 7/CN · NT = Nghỉ Tết')+'</div></div><label style="min-width:170px;margin:0">Tháng điểm danh<input type="month" data-roster-month-picker min="'+coachHistoryMinMonth()+'" value="'+selectedMonth+'"></label></div>':'';
  host.innerHTML=monthControl+(quickEditable?'<section class="quick-attendance" data-quick-panel></section>':'')+(monthlyClass&&!isCarryMonth?'<button type="button" class="secondary" data-opening-jump style="margin:8px 0">Xem điểm danh tháng 1/2027</button>':'')+'<div class="roster-main-title"><strong>'+(archiveMonth?'Học viên tham gia trong tháng':'Học viên đang học')+'</strong><span>'+enrollments.length+' học viên</span></div>'+adminSummary+'<div class="roster-help"><p>'+help+'</p>'+trialHint+'</div>'+addForm+(quickEditable?'<details class="roster-history" data-roster-history '+(reopenHistory?'open':'')+'><summary>Xem bảng điểm danh đầy đủ / lịch sử</summary>':'') +rosterFilters+'<div class="scroll"><table class="matrix-table roster-matrix" style="min-width:max-content"><thead><tr><th>STT</th><th>Học viên</th><th>SĐT phụ huynh</th>'+sessionHeaders+'<th title="Tổng X trong kỳ đang xem">Tổng X<small>Cả kỳ</small></th>'+(attendanceFinanceOwner?'<th title="Tổng buổi lẻ trong cả kỳ đang xem">BUỔI LẺ D<small>Cả kỳ</small></th>':'')+financeHeaders+'</tr></thead><tbody>'+studentRows+'<tr data-roster-no-match style="display:none"><td colspan="'+(4+(attendanceFinanceOwner?1:0)+dates.length+(showFinance?6:0))+'" class="muted">Không có học viên phù hợp.</td></tr></tbody><tfoot></tfoot></table></div>'+(quickEditable?'</details>':'')+(isCarryMonth&&attendanceFinanceOwner?openingRosterSection(opening):'');
  bindRosterMatrix(host,{classId,enrollments,dates,markMap,displayedGroups,showFinance});
  if(quickEditable)mountQuickAttendance(host,{classId,hostId,readOnly,dates,enrollments,opening,markMap,isTenLessonIntroClass,monthlyClass,openingRows:openingResult.data||[],teacherNamesByDate});
@@ -1702,10 +1716,10 @@ async function loadGroupRoster(classId,hostId,readOnly=false){
  bindOpeningRoster(host);
  const openingJump=host.querySelector('[data-opening-jump]');if(openingJump)openingJump.onclick=()=>{host.dataset.rosterMonth='2027-01';loadGroupRoster(classId,hostId,readOnly)};
  const monthPicker=host.querySelector('[data-roster-month-picker]');
- if(monthPicker)monthPicker.onchange=()=>{host.dataset.rosterMonth=monthPicker.value;loadGroupRoster(classId,hostId,readOnly)};
+ if(monthPicker)monthPicker.onchange=()=>{host.dataset.rosterMonth=allowedCoachMonth(monthPicker.value);monthPicker.value=host.dataset.rosterMonth;loadGroupRoster(classId,hostId,readOnly)};
  const addFormEl=$('addStudent-'+hostId);
  if(addFormEl)addFormEl.onsubmit=async ev=>{
-  ev.preventDefault();const fd=new FormData(addFormEl),name=String(fd.get('student_name')||'').trim(),parentPhone=normalizeContactPhone(fd.get('parent_phone'));
+  ev.preventDefault();const fd=new FormData(addFormEl),name=String(fd.get('student_name')||'').trim(),parentPhone=canSeeStudentContacts()?normalizeContactPhone(fd.get('parent_phone')):'';
   if(!name)return;
   if(!validContactPhone(parentPhone)){alert('SĐT phụ huynh chưa đúng độ dài hoặc định dạng. Vui lòng kiểm tra lại.');return;}
   const today=localDate(new Date()),trialDate=dates.map(x=>x.date).find(d=>d>=today)||dates[0]?.date||today;
@@ -1884,7 +1898,7 @@ async function loadCoach(){
  const month=monthValue();$('monthLabel').textContent=month;
  const {data:as,error}=await sb.from('coach_assignments').select('class_id, classes(*)').eq('coach_id',user.id);
  if(error){$('coachClasses').textContent=error.message;return}
- const classes=(as||[]).map(a=>a.classes).filter(c=>c&&!(c.status==='planned'&&c.active===false)).sort((a,b)=>{const rank=c=>c.id===MONTHLY_8_CLASS_ID?0:(!c.active?2:1);return rank(a)-rank(b)||(a.starts_on||'').localeCompare(b.starts_on||'')});coachClassesCache=classes;renderGroupNotificationReminders();
+ const classes=(as||[]).map(a=>a.classes).filter(c=>c&&!(c.status==='planned'&&c.active===false)&&(!coachHistoryMinMonth()||c.active||!c.ends_on||c.ends_on>=coachHistoryMinMonth()+'-01')).sort((a,b)=>{const rank=c=>c.id===MONTHLY_8_CLASS_ID?0:(!c.active?2:1);return rank(a)-rank(b)||(a.starts_on||'').localeCompare(b.starts_on||'')});coachClassesCache=classes;renderGroupNotificationReminders();
  const {data:att}=await sb.from('attendance').select('*,classes(title,venue,start_time,end_time,notes)').eq('coach_id',user.id).gte('session_date',month+'-01').lte('session_date',lastDayOfMonth(month)).order('session_date');
  const confirmed=new Set((att||[]).map(a=>a.class_id+'|'+a.session_date));
  $('monthCount').textContent=(att||[]).length;
@@ -1909,7 +1923,7 @@ async function confirmClass(classId,date,button){const selectedClass=coachClasse
 let privateLessonsCache=[],privateSessionsCache=[],privateExpandedId=null;
 async function loadPrivateLessons(){
  const host=$('privateLessonCoach');
- const {data:lessons,error}=await sb.from('private_lessons').select('*').eq('coach_id',user.id).order('created_at');
+ const {data:lessons,error}=await sb.from('private_lessons').select('*').order('created_at');
  if(error){host.innerHTML='<p class="notice error">'+escapeMessageHtml(error.message)+'</p>';return}
  privateLessonsCache=(lessons||[]).filter(l=>l.status!=='paused');
  if(!privateLessonsCache.length){privateSessionsCache=[];privateScheduleReminderMarkup([]);host.innerHTML='<p class="muted small">Chưa có học viên kèm riêng được phân công cho tài khoản này.</p>';return}
@@ -2014,7 +2028,7 @@ $('togglePrivateRoster')?.addEventListener('click',async(event)=>{
  }
 });
 
-$('monthPick').onchange=loadCoach;
+$('monthPick').onchange=()=>{delete $('groupRoster').dataset.rosterMonth;return loadCoach()};
 function getCoachTabGroups(){return COACH_TAB_GROUPS;}
 function setCoachTab(id){const root=$('coachView'),visible=getCoachTabGroups()[id]||[id];root.querySelectorAll('[data-coach-target]').forEach(b=>b.classList.toggle('active',b.dataset.coachTarget===id));root.querySelectorAll('.coach-tab-panel').forEach(p=>p.classList.toggle('active',visible.includes(p.id)));root.dataset.activeTab=id;window.scrollTo({top:0,behavior:'smooth'});}
 function initCoachNotificationCenter(){
@@ -2375,8 +2389,9 @@ function renderAdminEnrollments(){
 }
 async function loadAdminEnrollments(){
  const host=$('adminEnrollmentList');if(!host)return;adminReportGroupReady=false;host.innerHTML='<p class="muted small">Đang tải danh sách đăng ký...</p>';
- const {data,error}=await sb.from('course_enrollments').select('id,student_id,class_id,course_name,package_name,package_sessions,package_price,paid_amount,start_date,end_date,status,notes,created_at,students(full_name,phone,parent_phone),classes(title,venue)').order('created_at',{ascending:false});
+ const {data,error}=await sb.from('course_enrollments').select('id,student_id,class_id,course_name,package_name,package_sessions,package_price,paid_amount,start_date,end_date,status,notes,created_at,students(full_name),classes(title,venue)').order('created_at',{ascending:false});
  if(error){host.innerHTML='<p class="notice error">Không tải được danh sách đăng ký: '+escapeMessageHtml(error.message)+'</p>';return}
+ await attachStudentContacts(data||[]);
  const ids=(data||[]).map(e=>e.id);let marks=[];
  if(ids.length){const result=await readRosterPages(()=>sb.from('student_attendance_display').select('enrollment_id,student_id,session_date,attendance_code').in('enrollment_id',ids).order('id'));if(result.error){host.innerHTML='<p class="notice error">Không tải được tiến độ điểm danh: '+escapeMessageHtml(result.error.message)+'</p>';return}marks=result.data||[]}
  const used=new Map();marks.forEach(m=>{if(m.attendance_code==='X'||m.attendance_code==='x')used.set(m.enrollment_id,(used.get(m.enrollment_id)||0)+1)});
