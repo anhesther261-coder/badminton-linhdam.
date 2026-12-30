@@ -3,7 +3,7 @@
   if(typeof module==='object'&&module.exports)module.exports=api;else root.TournamentRoster=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  const categories=[{age:'U14',event:'Đơn nam'},{age:'U16',event:'Đơn nam'},{age:'U16',event:'Đôi nam'},{age:'U16',event:'Đơn nữ'},{age:'U19',event:'Đơn nam'},{age:'U19',event:'Đôi nam'},{age:'U19',event:'Đôi nam nữ'}];
+  const categories=[{"age":"U14","event":"Đơn nam","sheetId":270100},{"age":"U14","event":"Đôi nam","sheetId":270109},{"age":"U16","event":"Đơn nam","sheetId":270101},{"age":"U16","event":"Đôi nam","sheetId":270102},{"age":"U16","event":"Đơn nữ","sheetId":270103},{"age":"U16","event":"Đôi nam nữ","sheetId":270110},{"age":"U19","event":"Đơn nam","sheetId":270104},{"age":"U19","event":"Đôi nam","sheetId":270105},{"age":"U19","event":"Đôi nam nữ","sheetId":270106}];
   const clean=v=>String(v??'').normalize('NFC').trim().replace(/\s+/g,' ');
   const norm=v=>clean(v).toLocaleLowerCase('vi');
   const identity=v=>norm(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
@@ -22,7 +22,7 @@
   const displayName=r=>isDoubleRecord(r)&&clean(r.partner)?[clean(r.name),clean(r.partner)].join(' – '):clean(r.name);
   function groups(rows){
     const source=rows.filter(valid);
-    return categories.map((c,i)=>{
+    return categories.map(c=>{
       const members=source.filter(r=>matches(r,c)), confirmed=members.filter(approved), doubles=isDouble(c);
       const entries=[],entryPhotos=[],waiting=[],used=new Set();
       const photo=(r,slot)=>{const v=r.avatarPublic?.[slot];return typeof v==='string'&&v.length<=11000&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(v)?v:'';};
@@ -33,7 +33,7 @@
         if(used.has(key))continue;
         used.add(key);entries.push([clean(r.name),clean(r.partner)]);entryPhotos.push([photo(r,'1'),photo(r,'2')]);
       }
-      return {...c,sheetId:270100+i,unit:doubles?'cặp':'VĐV',registrations:members.length,approvedAthletes:entries.reduce((sum,a)=>sum+a.length,0),eligible:entries.length,missing:Math.max(0,16-entries.length),qualified:entries.length>=16,entries,entryPhotos,waiting};
+      return {...c,sheetId:c.sheetId,unit:doubles?'cặp':'VĐV',registrations:members.length,approvedAthletes:entries.reduce((sum,a)=>sum+a.length,0),eligible:entries.length,missing:Math.max(0,16-entries.length),qualified:entries.length>=16,entries,entryPhotos,waiting};
     });
   }
   function publicRoster(rows){

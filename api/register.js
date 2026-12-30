@@ -1,5 +1,6 @@
 // Same-origin registration bridge. No credentials or registration data are logged.
 const APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec';
+const EVENTS_BY_AGE = {"U14":["Đơn nam","Đôi nam"],"U16":["Đơn nam","Đơn nữ","Đôi nam","Đôi nam nữ"],"U19":["Đơn nam","Đôi nam","Đôi nam nữ"]};
 const registrationFields = ['Ho_va_ten','So_dien_thoai','Noi_dung_thi_dau','Ngay_sinh','Ngay_sinh_dong_doi','Nhom_tuoi','Vuot_tuoi','Thanh_tich_vuot_tuoi','Dong_doi','SDT_dong_doi','Don_vi_cau_lac_bo','Ghi_chu','fileData','Xac_nhan_thong_tin'];
 // Accept a four-digit year; older cached forms may still pass an ISO date.
 function normalizeBirthYear(value) {
@@ -67,7 +68,10 @@ module.exports = async (req,res) => {
       const partnerYear=normalizeBirthYear(body.Ngay_sinh_dong_doi);
       const age=String(body.Nhom_tuoi||'');
       const from=String(body.Vuot_tuoi||'');
-      const doubles=String(body.Noi_dung_thi_dau||'').split(' + ').some(item=>item.startsWith('Đôi'));
+      const events=String(body.Noi_dung_thi_dau||'').split(' + ').map(item=>item.trim()).filter(Boolean);
+      const allowed=EVENTS_BY_AGE[age]||[];
+      if (!events.length||events.some(item=>!allowed.includes(item))||new Set(events).size!==events.length||events.filter(item=>item.startsWith('Đơn')).length>1||events.filter(item=>item.startsWith('Đôi')).length>1) return res.status(400).json({ok:false,message:'Nội dung thi đấu không phù hợp nhóm tuổi hoặc vượt số lượng cho phép.'});
+      const doubles=events.some(item=>item.startsWith('Đôi'));
       const eligible=year=>from?validPromoYear(year,age,from):validBirthYear(year,age);
       if (!eligible(birthYear)) return res.status(400).json({ok:false,message:'Năm sinh chưa phù hợp với nhóm tuổi thi đấu.'});
       if (doubles && !eligible(partnerYear)) return res.status(400).json({ok:false,message:'Năm sinh đồng đội chưa phù hợp với nhóm tuổi thi đấu.'});

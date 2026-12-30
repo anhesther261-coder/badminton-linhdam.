@@ -135,8 +135,8 @@ const MATCH_EVENTS=['Đôi nam','Đôi nam nữ'];
 function matchGroup(a,b,event){
  if(!a?.active||!b?.active||a.id===b.id||a.matched||b.matched||!a.events.includes(event)||!b.events.includes(event))return '';
  const ages=[a.age,b.age],upper=ages.every(x=>['U16','U19'].includes(x)),junior=ages.every(x=>['U14','U16'].includes(x));
- if(event==='Đôi nam'&&a.gender==='Nam'&&b.gender==='Nam'&&(upper||junior))return ages.includes('U19')?'U19':'U16';
- if(event==='Đôi nam nữ'&&upper&&((a.gender==='Nam'&&b.gender==='Nữ')||(a.gender==='Nữ'&&b.gender==='Nam')))return 'U19';
+ if(event==='Đôi nam'&&a.gender==='Nam'&&b.gender==='Nam'&&(upper||junior))return ages.includes('U19')?'U19':ages.includes('U16')?'U16':'U14';
+ if(event==='Đôi nam nữ'&&upper&&((a.gender==='Nam'&&b.gender==='Nữ')||(a.gender==='Nữ'&&b.gender==='Nam')))return ages.includes('U19')?'U19':'U16';
  return '';
 }
 function commonEvents(p){
@@ -155,7 +155,7 @@ function renderSuggestions(){
   const summary=node('summary','suggest-summary');summary.append(node('span','suggest-title','Đồng đội gợi ý cho bạn'),node('span','suggest-toggle-label',''));disclosure.append(summary);
   const content=node('div','suggest-content');disclosure.append(content);host.append(disclosure);
   if(!suggestionReady){content.append(node('p','muted','Đang cập nhật danh sách gợi ý. Hãy thử làm mới nếu chưa thấy kết quả.'));continue;}
-  if(own.age==='U14')content.append(node('p','muted','U14 có thể ghép Đôi nam với U14 hoặc U16 để thi đấu nhóm U16.'));
+  if(own.age==='U14')content.append(node('p','muted','U14 có thể ghép Đôi nam với U14 tại nhóm U14 (hoặc tự nguyện thi đấu U16), hoặc với U16 tại nhóm U16 nếu đủ điều kiện.'));
   content.append(node('p','muted','Tự động gợi ý theo nhu cầu đã đăng ký, không giới hạn trình độ. Cặp khác nhóm tuổi cần đáp ứng điều lệ ở nhóm thi đấu đề xuất.'));
   const events=MATCH_EVENTS.filter(e=>own.events.includes(e)&&(own.age!=='U14'||e==='Đôi nam'));
   if(!events.length){content.append(node('p','muted','Hãy cập nhật nhu cầu Đôi nam hoặc Đôi nam nữ để nhận gợi ý.'));continue;}

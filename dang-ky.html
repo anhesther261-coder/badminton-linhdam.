@@ -134,7 +134,7 @@ footer{line-height:1.8}
   <h2>Thông tin vận động viên</h2>
   <a href="dieu-le-2027.html" class="registration-rules"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Xem điều lệ</a>
 </div>
-<p class="registration-intro">Mỗi VĐV đăng ký một hồ sơ. Các mục có dấu * là bắt buộc.</p>
+<p class="registration-intro">Mỗi VĐV đăng ký một hồ sơ; nội dung đôi chỉ cần một người đại diện đăng ký cho cả cặp. Các mục có dấu * là bắt buộc.</p>
 <p class="registration-club-note">CLB đăng ký số lượng lớn vui lòng liên hệ BTC.</p>
 <form id="registrationForm" action="https://script.google.com/macros/s/AKfycbxhm2yy024ymCBfmd2e8xB0HU-WYm05deut-kKy03aa7eaHI1hMC-_H2AmCrCD_lYDj/exec" method="POST" target="submitFrame">
 <input type="hidden" name="action" value="register">
@@ -142,6 +142,7 @@ footer{line-height:1.8}
 <input type="hidden" name="_subject" value="Đăng ký Giải cầu lông Linh Đàm Mở rộng lần thứ II – LINHDAM OPEN II – 2027">
 <input type="hidden" name="Su_kien" value="Giải cầu lông Linh Đàm Mở rộng lần thứ II – LINHDAM OPEN II – 2027 | 17/01/2027 | Sân cầu lông Đại Thanh">
 <div class="grid" id="registrationFields">
+<div class="field full" style="background:#edf6ee;border:1px solid #d5e6d9;padding:14px;border-radius:12px"><b style="color:#07552f">Đã mở thêm Đôi nam U14 và Đôi nam nữ U16</b><span class="hint">Giải nhất 2.000.000đ, nhì 1.200.000đ, ba 800.000đ/cặp. Mỗi VĐV đạt nhất/nhì nhận thêm 01 áo Yonex từ Tiến Đinh Sport.</span></div>
 <div class="field"><label for="name">Họ và tên vận động viên <em>*</em></label><input id="name" name="Ho_va_ten" autocomplete="name" required placeholder="Nhập họ và tên"></div>
 <div class="field"><label for="birthYear">Năm sinh <em>*</em></label><input id="birthYear" name="Ngay_sinh" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="bday-year" required placeholder="VD: 2012"><span class="hint">Nhập năm sinh gồm 4 chữ số để BTC kiểm tra nhóm tuổi.</span></div>
 <div class="field"><label for="phone">Số điện thoại / Zalo <em>*</em></label><input id="phone" name="So_dien_thoai" type="tel" autocomplete="tel" required placeholder="Nhập số điện thoại"></div>
@@ -150,6 +151,7 @@ footer{line-height:1.8}
 <div class="field full" id="findPartnerField" style="background:#edf6ee;border:1px solid #d5e6d9;padding:13px 15px;border-radius:12px"><strong style="color:#07552f">Chưa có đồng đội đánh đôi?</strong><span class="hint">Tạo hồ sơ, xem trình độ và sở trường của VĐV khác rồi gửi lời mời kết nối. Khi đã thống nhất, quay lại đăng ký nội dung đôi.</span><a href="tim-dong-doi.html" target="_blank" rel="noopener" style="color:#07552f;font-weight:800;text-decoration:underline">Tìm đồng đội trên website ↗</a></div><div class="field"><label for="feePreview">Tổng lệ phí dự kiến</label><input id="feePreview" value="Chọn nội dung thi đấu" readonly><input type="hidden" name="Le_phi_du_kien" id="feeAmount" value="0"></div>
 <div class="field" id="partnerField" style="display:none"><label for="partner">Họ tên đồng đội <em>*</em></label><input id="partner" name="Dong_doi" placeholder="Nhập họ tên đồng đội"><label for="partnerBirthYear">Năm sinh đồng đội <em>*</em></label><input id="partnerBirthYear" name="Ngay_sinh_dong_doi" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="VD: 2012"><span class="hint">Một người đại diện đăng ký cho cả cặp; đồng đội không cần gửi hồ sơ riêng hoặc thanh toán thêm. BTC kiểm tra năm sinh của cả hai.</span><label for="partnerPhone">Số điện thoại đồng đội <em>*</em></label><input id="partnerPhone" name="SDT_dong_doi" type="tel" placeholder="Số điện thoại để BTC đối chiếu"></div>
 <div class="field"><label for="club">Đơn vị / câu lạc bộ</label><input id="club" name="Don_vi_cau_lac_bo" placeholder="Tên CLB hoặc đơn vị (nếu có)"></div>
+<div class="field full" style="background:#fff8e3;border:1px solid #ead9a6;padding:13px 15px;border-radius:12px"><b>Kiểm tra điều kiện trước khi thanh toán</b><span class="hint">VĐV/cặp VĐV từng đạt nhất, nhì tại các giải theo điều lệ, gồm Trường Giang Bắc Giang, VMH, Batigon, Hoàng Hương Sport, Tuấn Trần, phải thi đấu vượt tuổi: U14 → U16, U16 → U19; U19 không được tham gia. Áp dụng thành tích từ năm 2024 đến nay. Vui lòng khai báo thành tích của cả hai VĐV (nếu đánh đôi) để BTC xác minh. <a href="dieu-le-2027.html#quy-dinh-len-nhom-tuoi">Xem đầy đủ điều kiện</a>.</span></div>
 <div class="field full"><label for="note">Ghi chú cho Ban tổ chức <span id="ageUpNoteRequired" style="color:#bd1010" hidden>*</span></label><textarea id="note" name="Ghi_chu" placeholder="Ghi chú hoặc câu hỏi gửi Ban tổ chức..."></textarea><span id="ageUpNoteHint" class="hint" hidden>Ghi tên giải đã đạt nhất/nhì, nhóm tuổi và thành tích để BTC xác nhận.</span></div>
 </div>
 <section id="paymentSection" class="form-card" style="margin-top:20px;border:2px dashed #e7dba0">
@@ -167,7 +169,7 @@ footer{line-height:1.8}
 <input type="hidden" name="fileData" id="fileData">
 <p class="hint" style="margin-top:10px"><strong>Lưu ý:</strong> Ban tổ chức sẽ đối soát ảnh chuyển khoản và xác nhận lệ phí. Sau khi đăng ký, bạn có thể theo dõi hồ sơ tại mục <strong>Tra cứu đăng ký</strong>.</p>
 </div>
-<label class="consent"><input type="checkbox" name="Xac_nhan_thong_tin" value="Đồng ý" required><span>Tôi xác nhận thông tin đã cung cấp là chính xác và đồng ý để Ban tổ chức liên hệ về việc đăng ký giải đấu.</span></label>
+<label class="consent"><input type="checkbox" name="Xac_nhan_thong_tin" value="Đồng ý" required><span>Tôi xác nhận thông tin đã cung cấp là chính xác, đã đọc và đáp ứng điều lệ (kể cả điều kiện về thành tích và đánh vượt tuổi của cả hai VĐV nếu đăng ký đôi), đồng ý để Ban tổ chức liên hệ về việc đăng ký giải đấu.</span></label>
 <div id="individualSubmit"><h2 style="margin-bottom:12px">Bước 3. Gửi hồ sơ đăng ký</h2><button class="submit" type="submit"><i class="fa-solid fa-paper-plane"></i> GỬI ĐĂNG KÝ</button></div>
 </form>
 <div id="regResult" class="form-card" style="display:none;margin-top:20px;border:1px solid #dce9dd;background:#f7fbf7"></div>
@@ -258,8 +260,8 @@ function updatePromotion(){
 birthYearInput.addEventListener('input',updatePromotion);
 partnerYearInputEl.addEventListener('input',updatePromotion);
 const eventOptionsByAge={
- U14:['Đơn nam'],
- U16:['Đơn nam','Đơn nữ','Đôi nam'],
+ U14:['Đơn nam','Đôi nam'],
+ U16:['Đơn nam','Đơn nữ','Đôi nam','Đôi nam nữ'],
  U19:['Đơn nam','Đôi nam','Đôi nam nữ']
 };
 function selectedEvents(){return [...eventChoices.querySelectorAll('input:checked')].map(x=>x.value);}

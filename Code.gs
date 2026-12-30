@@ -145,6 +145,8 @@ function register_(p) {
     if (!name || phone.length<9 || phone.length>15 || !events.length) throw new Error('Vui lòng kiểm tra họ tên, số điện thoại và nội dung thi đấu.');
     if (events.length>2 || singles.length>1 || doubles.length>1) throw new Error('Mỗi vận động viên chỉ được đăng ký tối đa 01 nội dung đơn và 01 nội dung đôi.');
     if (!birthDate || !ageGroup) throw new Error('Thiếu năm sinh hoặc nhóm tuổi.');
+    const allowedEvents=({"U14":["Đơn nam","Đôi nam"],"U16":["Đơn nam","Đơn nữ","Đôi nam","Đôi nam nữ"],"U19":["Đơn nam","Đôi nam","Đôi nam nữ"]})[ageGroup]||[];
+    if(events.some(item=>!allowedEvents.includes(item))||new Set(events).size!==events.length)throw new Error('Nội dung thi đấu không phù hợp nhóm tuổi.');
     const from=String(p.Vuot_tuoi||'').trim();
     const achievement=String(p.Thanh_tich_vuot_tuoi||'').trim();
     const normalizeYear=value=>{const m=String(value||'').trim().match(/^([0-9]{4})(?:-[0-9]{2}-[0-9]{2})?$/);return m?Number(m[1]):0;};
