@@ -1115,7 +1115,14 @@ body:has(#app:not(.hidden))>.portal-hero{display:none}
  <div class="annual-summary-card annual-followup-card"><div class="topline"><div><h3>Theo dõi học viên lớp nhóm</h3><p class="muted small">Gợi ý dựa trên điểm danh đã ghi nhận; Admin có thể kiểm tra lý do trước khi liên hệ.</p></div><span class="tag">Dữ liệu điểm danh</span></div><div id="annualStudentCare"></div></div>
  <p class="muted small" id="annualDataNote" style="margin:12px 0 0"></p>
 </section>
-<nav class="portal-task-nav" aria-label="Điều hướng quản trị"><button type="button" class="portal-nav-item active" data-admin-tab="overview">Tổng quan</button><button type="button" class="portal-nav-item" data-admin-tab="roster">Điểm danh</button><button type="button" class="portal-nav-item" data-admin-tab="reports">Báo cáo</button><details class="portal-nav-group"><summary>Quản lý đào tạo<span class="portal-chevron" aria-hidden="true"></span></summary><div class="portal-menu-list"><button type="button" class="portal-nav-item" data-admin-tab="students">Học viên & đăng ký</button><button type="button" class="portal-nav-item" data-admin-tab="centers">Cơ sở, lịch dạy & phân công</button><button type="button" class="portal-nav-item" data-admin-tab="private">Theo dõi lớp 1-1</button></div></details><details class="portal-nav-group"><summary>Điều hành<span class="portal-chevron" aria-hidden="true"></span></summary><div class="portal-menu-list"><button type="button" class="portal-nav-item" data-admin-tab="messages">Lời nhắn & khả năng nhận lịch</button><button type="button" class="portal-nav-item" data-admin-tab="payroll">Chấm công & bảng lương</button><button type="button" class="portal-nav-item" data-admin-tab="court-booking">Quản lý đặt sân</button></div></details></nav>
+<nav class="portal-task-nav" aria-label="Điều hướng quản trị"><button type="button" class="portal-nav-item active" data-admin-tab="overview">Tổng quan</button><button type="button" class="portal-nav-item" data-admin-tab="roster">Điểm danh</button><button type="button" class="portal-nav-item" data-admin-tab="parent-slip">Phiếu học viên</button><button type="button" class="portal-nav-item" data-admin-tab="reports">Báo cáo</button><details class="portal-nav-group"><summary>Quản lý đào tạo<span class="portal-chevron" aria-hidden="true"></span></summary><div class="portal-menu-list"><button type="button" class="portal-nav-item" data-admin-tab="students">Học viên & đăng ký</button><button type="button" class="portal-nav-item" data-admin-tab="centers">Cơ sở, lịch dạy & phân công</button><button type="button" class="portal-nav-item" data-admin-tab="private">Theo dõi lớp 1-1</button></div></details><details class="portal-nav-group"><summary>Điều hành<span class="portal-chevron" aria-hidden="true"></span></summary><div class="portal-menu-list"><button type="button" class="portal-nav-item" data-admin-tab="messages">Lời nhắn & khả năng nhận lịch</button><button type="button" class="portal-nav-item" data-admin-tab="payroll">Chấm công & bảng lương</button><button type="button" class="portal-nav-item" data-admin-tab="court-booking">Quản lý đặt sân</button></div></details></nav>
+<div class="panel" id="parentSlipPanel">
+<div class="topline"><div><h2>Phiếu theo dõi khóa học</h2><p class="muted small">Chọn học viên để xem ngày đã học theo tháng, tiến độ toàn khóa và xuất ảnh gửi phụ huynh.</p></div><button type="button" class="secondary" id="parentSlipRefresh">Làm mới dữ liệu</button></div>
+<div class="admin-filter-row" style="margin:16px 0"><label>Loại lớp<select id="parentSlipType"><option value="group">Lớp nhóm</option><option value="private">Lớp 1-1</option></select></label><label>Tìm học viên<input id="parentSlipSearch" type="search" placeholder="Nhập tên học viên" autocomplete="off"></label><label>Lớp / cơ sở<select id="parentSlipClass"><option value="">Tất cả</option></select></label></div>
+<div class="admin-filter-row"><label>Học viên / khóa<select id="parentSlipStudent"><option value="">Chọn học viên</option></select></label><label>Tháng hiển thị<select id="parentSlipMonth"><option value="">Toàn bộ khóa</option></select></label></div>
+<p id="parentSlipStatus" class="muted small" role="status" style="margin:12px 0"></p>
+<div id="parentSlipOutput" hidden style="max-width:660px;margin:16px auto"><canvas id="parentSlipCanvas" style="display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 6px 24px #123b2120" role="img" aria-label="Phiếu theo dõi khóa học"></canvas><div style="display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap"><button type="button" id="parentSlipDownload">Tải ảnh PNG</button></div></div>
+</div>
 <div class="panel" id="adminReportsPanel">
  <div class="topline"><div><h2>Báo cáo trung tâm</h2><p class="muted small">So sánh theo từng tháng dựa trên dữ liệu đã ghi nhận.</p></div><button type="button" class="secondary" id="reportRefresh">Làm mới</button></div>
  <div class="report-index" role="group" aria-label="Chỉ mục báo cáo">
@@ -2262,6 +2269,7 @@ function organizeAdminWorkspace(){
   {id:'overview',match:'#coachCount'},
    {id:'students',match:'#adminEnrollmentList'},
   {id:'roster',match:'#adminGroupRoster'},
+  {id:'parent-slip',match:'#parentSlipPanel, #parentSlipCanvas'},
   {id:'reports',match:'#adminReportsPanel, #annualYear'},
   {id:'messages',match:'#adminCoachMessages, #adminCoachAvailability'},
   {id:'centers',match:'#classDirectory'},
@@ -2285,6 +2293,7 @@ function setAdminTab(id){
  $('adminView').querySelectorAll('[data-admin-panel]').forEach(p=>p.classList.toggle('active',p.dataset.adminPanel===id));
  if(id==='court-booking'&&profile?.role==='admin')openCourtLedger();
  if(id==='reports')renderAdminReports();
+ if(id==='parent-slip'&&profile?.role==='admin')parentSlipRefresh();
 }
 function initCoachProfile(){
  const img=$('coachAvatarImage'),fallback=$('coachAvatarFallback'),file=$('coachAvatarFile'),status=$('coachAvatarStatus');
@@ -2403,6 +2412,104 @@ async function loadAdminEnrollments(){
 $('refreshEnrollmentList').onclick=loadAdminEnrollments;$('enrollmentSearch').oninput=renderAdminEnrollments;$('enrollmentStatusFilter').onchange=renderAdminEnrollments;
 
 let privateRosterCache=[];
+
+let parentSlipLoading=false;
+function parentSlipRefresh(){
+ if(profile?.role!=='admin'||parentSlipLoading)return;
+ parentSlipLoading=true;$('parentSlipRefresh').disabled=true;$('parentSlipType').disabled=true;$('parentSlipStatus').textContent='Đang cập nhật dữ liệu...';$('parentSlipOutput').hidden=true;
+ const refresh=$('parentSlipType').value==='private'?loadPrivateRoster:loadAdminEnrollments;
+ Promise.resolve().then(refresh).then(()=>{
+  const ready=$('parentSlipType').value==='private'?adminReportPrivateReady:adminReportGroupReady;
+  if(!ready){$('parentSlipStatus').textContent='Không tải được dữ liệu. Vui lòng làm mới.';return}
+  parentSlipFilters();
+ }).catch(()=>{$('parentSlipStatus').textContent='Không tải được dữ liệu. Vui lòng làm mới.'}).finally(()=>{parentSlipLoading=false;$('parentSlipRefresh').disabled=false;$('parentSlipType').disabled=false});
+}
+function parentSlipRows(){
+ const one=$('parentSlipType').value==='private';
+ return one?privateRosterCache.map(l=>({id:l.id,name:l.student_name||'Chưa có tên',where:l.venue||'Chưa ghi sân',course:l.course_label||'Lớp 1-1',label:'1-1 · '+(l.session_target||'?')+' buổi',raw:l,one:true})):adminEnrollmentCache.map(e=>({id:e.id,name:e.students?.full_name||'Chưa có tên',where:[e.classes?.title||e.course_name,e.classes?.venue].filter(Boolean).join(' · ')||'Chưa gắn lớp',course:e.course_name||e.classes?.title||'Lớp nhóm',label:e.package_name||((e.package_sessions||0)+' buổi'),raw:e,one:false}));
+}
+function parentSlipFilters(resetClass=false){
+ if(profile?.role!=='admin')return;
+ const rows=parentSlipRows(),sel=$('parentSlipClass'),old=resetClass?'':sel.value;
+ const opts=[...new Set(rows.map(r=>r.where))].sort((a,b)=>a.localeCompare(b,'vi'));
+ sel.replaceChildren(new Option('Tất cả', ''),...opts.map(v=>new Option(v,v)));sel.value=opts.includes(old)?old:'';
+ const search=normalizePrivateSearch($('parentSlipSearch').value),filtered=rows.filter(r=>(!sel.value||r.where===sel.value)&&(!search||normalizePrivateSearch(r.name).includes(search))).sort((a,b)=>a.name.localeCompare(b.name,'vi'));
+ const student=$('parentSlipStudent'),oldId=student.value;
+ student.replaceChildren(new Option('Chọn học viên / khóa',''),...filtered.map(r=>new Option(r.name+' · '+r.label+(r.raw.start_date?' · '+r.raw.start_date:''),r.id)));
+ student.value=filtered.some(r=>r.id===oldId)?oldId:filtered.length===1?filtered[0].id:'';
+ $('parentSlipStatus').textContent=filtered.length+' hồ sơ phù hợp';parentSlipMonths();
+}
+function parentSlipModel(row){
+ const e=row.raw,c=e.opening2027,one=row.one,archive=!one&&isArchiveOnlyEnrollment(e);
+ const marks=one?(e.sessions||[]).filter(x=>x.status==='completed').map(x=>({session_date:x.session_date,attendance_code:'X'})):adminGroupAttendanceCache.filter(x=>x.enrollment_id===e.id);
+ const dates=new Map(),undated={count:0};
+ for(const m of marks){const code=String(m.attendance_code||'').toUpperCase();if(!['X','D','1','TRIAL'].includes(code))continue;if(!m.session_date){undated.count++;continue}if(!one&&isTetHoliday2027(e.class_id,m.session_date))continue;const normalized=code==='TRIAL'?'1':code,key=m.session_date+'|'+normalized;if(!dates.has(key))dates.set(key,{date:m.session_date,code:normalized});}
+ const items=[...dates.values()].sort((a,b)=>a.date.localeCompare(b.date));const byMonth={};
+ for(const i of items){const m=i.date.slice(0,7);(byMonth[m]??=[]).push(i)}
+ const target=one?Number(e.session_target||0):c?Number(c.renewalPackage||0):Number(e.package_sessions||0);
+ const used=one?e.completed:c?c.used:e.used_sessions;
+ const remaining=one?e.remaining:c?c.remaining:target?Math.max(0,target-used):null;
+ const notices=[];if(c){notices.push('Số dư chuyển tiếp 2027: '+(c.known?'theo bảng đối chiếu'+(c.balance_status==='provisional'?' (tạm tính)':''):'chưa đối soát')+'.');if(c.pool_key)notices.push('Số buổi còn lại thuộc gói chung.');if(c.dropin)notices.push('Học lẻ, thu cuối tháng.');}
+ if(archive)notices.push('Hồ sơ lịch sử điểm danh; không phải gói học đối soát.');
+ if(undated.count)notices.push(undated.count+' buổi đã ghi nhận nhưng chưa có ngày.');
+ if(c&&used!=null&&items.filter(i=>i.code==='X').length!==used)notices.push('Ngày học chỉ liệt kê theo hồ sơ đã ghi nhận; tiến độ có thể gồm số buổi chuyển tiếp.');
+ let finance='';
+ if(attendanceFinanceOwner&&!one){const amount=Number(e.package_price),paid=Number(e.paid_amount);if(c||archive||e.package_price==null||e.paid_amount==null||amount<=0)finance='Học phí: chưa có số liệu đối soát';else finance='Học phí: '+moneyVnd(amount)+'  ·  Đã thu: '+moneyVnd(paid)+'  ·  Còn: '+moneyVnd(Math.max(0,amount-paid));}
+ if(attendanceFinanceOwner&&one)finance='Học phí: chưa có số liệu trên hồ sơ 1-1';
+ return {row,target,used,remaining,byMonth,notices,finance,shared:!!c?.pool_key};
+}
+function parentSlipMonths(){
+ const row=parentSlipRows().find(r=>r.id===$('parentSlipStudent').value),m=$('parentSlipMonth'),old=m.value;
+ const model=row?parentSlipModel(row):null,months=Object.keys(model?.byMonth||{});
+ m.replaceChildren(new Option('Toàn bộ khóa',''),...months.map(v=>new Option(v.slice(5)+'/'+v.slice(0,4),v)));m.value=months.includes(old)?old:'';
+ parentSlipDraw();
+}
+function parentSlipDraw(){
+ const row=parentSlipRows().find(r=>r.id===$('parentSlipStudent').value),out=$('parentSlipOutput'),canvas=$('parentSlipCanvas');
+ if(profile?.role!=='admin'||!row){out.hidden=true;return}
+ const m=parentSlipModel(row),month=$('parentSlipMonth').value,rows=Object.entries(m.byMonth).filter(([v])=>!month||v===month);
+ const W=1080,P=56,CW=W-2*P,ctx=canvas.getContext('2d');
+ function font(size=30,bold=false){ctx.font=(bold?'700 ':'500 ')+size+'px Arial, sans-serif'}
+ function wrap(text,width,size=30,bold=false){font(size,bold);const lines=[];let line='';for(const word of String(text||'').split(/\s+/)){const next=line?line+' '+word:word;if(line&&ctx.measureText(next).width>width){lines.push(line);line=word}else line=next}if(line)lines.push(line);return lines}
+ function txt(text,x,y,size=30,color='#123a28',bold=false,align='left'){font(size,bold);ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='top';ctx.fillText(String(text),x,y)}
+ function block(lines,x,y,size=30,color='#123a28',bold=false,lineH=size+10){for(const line of lines){txt(line,x,y,size,color,bold);y+=lineH}return y}
+ const nameLines=wrap(row.name,CW,48,true),classLines=wrap(row.where,CW,27,false),labelLines=wrap(row.label,CW,27,true),feeLines=wrap(m.finance,CW-48,25,true);
+ const sectionRows=rows.map(([key,dates])=>{const groups=[['X','Trong gói'],['D','Học lẻ đã thanh toán'],['1','Học thử']];const lines=groups.filter(([code])=>dates.some(d=>d.code===code)).flatMap(([code,label])=>wrap(label+': '+dates.filter(d=>d.code===code).map(d=>d.date.slice(8,10)).join(', '),CW-355,28));return {key,dates,lines,h:Math.max(70,lines.length*38+24)}});
+ const noteLines=m.notices.flatMap(n=>wrap(n,CW,23));
+ const headH=130+nameLines.length*57+classLines.length*35+labelLines.length*36+42;
+ const contentH=160+sectionRows.reduce((sum,r)=>sum+r.h,0)+(sectionRows.length?0:60)+noteLines.length*32+(feeLines.length?feeLines.length*35+40:0)+220;
+ canvas.width=W;canvas.height=headH+contentH;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,canvas.height);ctx.fillStyle='#07552f';ctx.fillRect(0,0,W,headH);ctx.fillStyle='#f2ca57';ctx.fillRect(0,headH-8,W,8);
+ txt('TRUNG TÂM CẦU LÔNG LINH ĐÀM',P,32,26,'#dceee1',true);
+ txt('PHIẾU THEO DÕI KHÓA HỌC',P,72,37,'#ffe28b',true);
+ let y=132;y=block(nameLines,P,y,48,'#fff',true,57);y=block(classLines,P,y,27,'#dbede1',false,35);block(labelLines,P,y+8,27,'#ffe28b',true,36);
+ y=headH+28;
+ txt('ĐÃ HỌC',P,y,23,'#57715f',true);txt('CÒN LẠI'+(m.shared?' (GÓI CHUNG)':''),W-P,y,23,'#57715f',true,'right');
+ txt(m.used==null?'Chưa rõ':String(m.used)+(m.target&&!m.shared?' / '+m.target:'')+' buổi',P,y+36,37,'#07552f',true);
+ txt(m.remaining==null?'Chưa rõ':m.remaining<0?'Vượt '+Math.abs(m.remaining)+' buổi':m.remaining+' buổi',W-P,y+36,37,'#07552f',true,'right');
+ ctx.fillStyle='#e5efe8';ctx.fillRect(P,y+89,CW,13);if(m.target&&m.used!=null&&!m.shared){ctx.fillStyle='#25834b';ctx.fillRect(P,y+89,CW*Math.min(1,Math.max(0,m.used/m.target)),13)}y+=130;
+ ctx.fillStyle='#edf5ef';ctx.fillRect(P,y,CW,45);txt('THÁNG',P+16,y+10,23,'#356349',true);txt('NGÀY ĐÃ HỌC',P+235,y+10,23,'#356349',true);txt('BUỔI',W-P-16,y+10,23,'#356349',true,'right');y+=45;
+ for(const r of sectionRows){txt(r.key.slice(5)+'/'+r.key.slice(0,4),P+16,y+12,27,'#123a28',true);block(r.lines,P+235,y+10,28,'#123a28',false,38);txt(r.dates.filter(d=>d.code==='X').length+'/'+r.dates.length,W-P-16,y+12,26,'#07552f',true,'right');y+=r.h;ctx.strokeStyle='#e2ebe4';ctx.beginPath();ctx.moveTo(P,y);ctx.lineTo(W-P,y);ctx.stroke()}
+ if(!sectionRows.length){txt('Chưa có ngày học được ghi nhận.',P+16,y+12,27,'#627568');y+=60}
+ txt('Cột buổi: trong gói / tổng lượt học',P,y+10,22,'#627568');y+=44;
+ if(feeLines.length){ctx.fillStyle='#eef6ee';ctx.fillRect(P,y,CW,feeLines.length*35+22);block(feeLines,P+24,y+11,25,'#154b2c',true,35);y+=feeLines.length*35+34}
+ if(noteLines.length)y=block(noteLines,P,y,23,'#795918',false,32);
+ txt('Linh Đàm Badminton  ·  '+(month?'Tháng '+month.slice(5)+'/'+month.slice(0,4):'Toàn bộ khóa'),P,canvas.height-46,22,'#627568');
+ canvas.setAttribute('aria-label',row.name+' — '+(m.used??'Chưa rõ')+' buổi đã học; '+(m.remaining??'chưa rõ')+' buổi còn lại. '+rows.map(([key,ds])=>key+': '+ds.map(d=>d.date).join(', ')).join('; '));
+ out.hidden=false;
+}
+$('parentSlipType').onchange=()=>{if(parentSlipLoading)return;parentSlipRefresh()};
+$('parentSlipSearch').oninput=()=>parentSlipFilters();
+$('parentSlipClass').onchange=()=>parentSlipFilters();
+$('parentSlipStudent').onchange=parentSlipMonths;
+$('parentSlipMonth').onchange=parentSlipDraw;
+$('parentSlipRefresh').onclick=parentSlipRefresh;
+$('parentSlipDownload').onclick=()=>{
+ if(profile?.role!=='admin'||$('parentSlipOutput').hidden)return;
+ const row=parentSlipRows().find(r=>r.id===$('parentSlipStudent').value);if(!row)return;
+ $('parentSlipCanvas').toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='phieu-hoc-tap-'+normalizePrivateSearch(row.name).replace(/[^a-z0-9]+/g,'-')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)},'image/png');
+};
+
 function normalizePrivateSearch(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim()}
 function filterAdminPrivateRoster(rows){const selected=$('privateRosterCoachFilter').value,query=normalizePrivateSearch($('privateRosterSearch').value),status=$('privateRosterStatusFilter').value;return rows.filter(l=>(selected==='all'||l.profiles?.full_name===selected)&&(status==='all'?l.status!=='paused':(status==='completed'?l.finished:l.status===status&&!l.finished))&&(!query||normalizePrivateSearch(l.student_name).includes(query)))}
 function adminCourtBookingMarkup(l){
